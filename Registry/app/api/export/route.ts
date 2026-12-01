@@ -53,6 +53,8 @@ export async function GET(req: Request) {
     // Older Sinhala ratings (Rubric v1) had decoration and crossings-out answers; only show those columns if any exist.
     const oldFlags = studyRatings.some((r) => r.decoration || r.alterations);
     const v12 = main && study.script === "si";
+    // Tamil v0.5.1.5: C7's level comes from the lines and affected line gaps the rater wrote; keep both.
+    const lineGaps = main && studyRatings.some((r) => r.lineGaps);
     const rows = studyRatings
       .sort((a, b) => a.submittedAt - b.submittedAt)
       .map((r) => {
@@ -77,6 +79,8 @@ export async function GET(req: Request) {
           unscorable: r.unscorable ? 1 : 0,
           unscorable_reason: r.unscorableReason ?? "",
           not_applicable: (r.notApplicable ?? []).join(";"),
+          c7_lines: r.lineGaps?.lines ?? "",
+          c7_affected_gaps: r.lineGaps?.affected ?? "",
           comment: r.comment,
           liked_text: r.likedText,
           disliked_text: r.dislikedText,
@@ -110,6 +114,7 @@ export async function GET(req: Request) {
           "participant_code", "page_no", "part", "sample_id", "writer_id", "rater", "kind", "batch", "block", "position",
           "score", "legibility", ...(oldFlags ? ["decoration", "alterations"] : []), ...crit.map((c) => c.key),
           ...(v12 ? ["copy_error", "unscorable", "unscorable_reason", "not_applicable"] : []),
+          ...(lineGaps ? ["c7_lines", "c7_affected_gaps"] : []),
           "comment", "n_regions", "regions_json", "duration_ms", "submitted_at",
         ]
       : ["participant_code", "page_no", "part", "sample_id", "writer_id", "rater", "kind", "score", "legibility", "liked_text", "disliked_text", "n_regions", "marks_json", "duration_ms", "submitted_at"];

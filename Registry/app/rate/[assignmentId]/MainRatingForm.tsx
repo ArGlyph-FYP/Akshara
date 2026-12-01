@@ -88,6 +88,8 @@ export function MainRatingForm(props: {
   const [copyError, setCopyError] = useState(false);
   const [unscorable, setUnscorable] = useState(false);
   const [unscorableReason, setUnscorableReason] = useState("");
+  /** Tamil C7: the number of lines and of affected line gaps the rater wrote (their level goes into `scores`). */
+  const [lineGaps, setLineGaps] = useState<{ lines: number; affected: number } | null>(null);
   const [regions, setRegions] = useState<Mark[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [drawMode, setDrawMode] = useState(false);
@@ -138,7 +140,7 @@ export function MainRatingForm(props: {
   const missing: { id: string; label: string }[] = unscorable
     ? unscorableReason.trim()
       ? []
-      : [{ id: "q-unscorable", label: `${R.choices?.unscorable.label} — ${R.choices?.unscorable.reason}` }]
+      : [{ id: "q-unscorable", label: `${R.choices?.unscorable?.label} — ${R.choices?.unscorable?.reason}` }]
     : [
         ...(overall === null ? [{ id: "q-O", label: R.overall.code }] : []),
         ...(R.legibilityFirst ? missingL : []),
@@ -251,6 +253,7 @@ export function MainRatingForm(props: {
       unscorable,
       unscorableReason: unscorable ? unscorableReason : "",
       regions: unscorable ? [] : regions.map(toRegion),
+      lineGaps: unscorable ? null : lineGaps,
       comment,
       durationMs: Date.now() - started.current,
     });
@@ -492,7 +495,9 @@ export function MainRatingForm(props: {
           <p className="rounded-xl border bg-muted/60 p-3 text-sm whitespace-pre-line">{props.instructions}</p>
         )}
 
-        {unscorable && R.choices && <p className="rounded-xl border border-primary/30 bg-brand-soft p-3 text-sm">{R.choices.unscorable.question}</p>}
+        {unscorable && R.choices?.unscorable && (
+          <p className="rounded-xl border border-primary/30 bg-brand-soft p-3 text-sm">{R.choices.unscorable.question}</p>
+        )}
 
         <section inert={unscorable} className={cn("space-y-4 rounded-xl border bg-card p-4", unscorable && "opacity-40")}>
           <ScoreQuestion
@@ -519,7 +524,28 @@ export function MainRatingForm(props: {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
               if (R.choices && choice) {
-                const q = (
+                const gaps = R.choices.lineGaps;
+                const q =
+                  gaps && gaps.key === c.key ? (
+                    <LineGapsQuestion
+                      key={c.id}
+                      id={`q-${c.id}`}
+                      code={choice.code}
+                      label={choice.label}
+                      question={choice.question}
+                      lookFor={choice.lookFor}
+                      notJudged={choice.notJudged}
+                      options={R.choices.options(c.key)}
+                      text={gaps.text}
+                      levelOf={gaps.level}
+                      value={lineGaps}
+                      onChange={(v, level) => {
+                        setLineGaps(v);
+                        if (level === null) setScores(({ [c.id]: _, ...rest }) => (void _, rest));
+                        else setAnswer(c.id, level);
+                      }}
+                    />
+                  ) : (
                   <LevelQuestion
                     key={c.id}
                     id={`q-${c.id}`}
@@ -535,12 +561,12 @@ export function MainRatingForm(props: {
                     onNa={() => toggleNa(c.id)}
                     sub={!!choice.group}
                   />
-                );
-                // A6a opens the A6 block: heading and shared guidance, then the three spacing questions.
-                if (choice.key !== "a6a") return q;
-                const g = R.choices.group;
+                  );
+                // The first criterion of a block (Sinhala A6a; each Tamil group) opens it with a heading and shared guidance.
+                const g = R.choices.groups.find((x) => x.first === choice.key);
+                if (!g) return q;
                 return (
-                  <div key="a6" className="space-y-3">
+                  <div key={`group-${g.first}`} className="space-y-3">
                     <GroupHeading code={g.code} label={g.label} question={g.question} help={g.lookFor} />
                     {q}
                   </div>
@@ -567,7 +593,7 @@ export function MainRatingForm(props: {
 
         {!R.legibilityFirst && <section className="rounded-xl border bg-card p-4">{legibilityQuestion}</section>}
 
-        {R.choices && (
+        {R.choices?.copyError && R.choices.unscorable && (
           <section className="space-y-3 rounded-xl border bg-card p-4">
             <Check2 id="q-copy" checked={copyError} onChange={setCopyError} label={R.choices.copyError.label} hint={R.choices.copyError.question} />
             <div id="q-unscorable" className="scroll-mt-24 space-y-2">
@@ -848,25 +874,118 @@ function LevelQuestion(props: {
             {o.name}
           </button>
         ))}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={props.na}
-          onClick={props.onNa}
-          className={cn(
-            "rounded-md border border-dashed px-2.5 py-1.5 text-xs transition",
-            props.na ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:border-primary/50",
-          )}
-        >
-          {choices?.na}
-        </button>
+        {choices?.na && (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={props.na}
+            onClick={props.onNa}
+            className={cn(
+              "rounded-md border border-dashed px-2.5 py-1.5 text-xs transition",
+              props.na ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:border-primary/50",
+            )}
+          >
+            {choices.na}
+          </button>
+        )}
       </div>
       {chosen && !props.na && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
     </div>
   );
 }
 
-/** Heading for a block of sub-questions (A6), with its shared guidance behind the look-for toggle. */
+/**
+ * Tamil C7: the rater writes the number of lines and of line gaps with a problem; the level (None … Many) follows from
+ * them and shows as soon as both fit together.
+ */
+function LineGapsQuestion(props: {
+  id: string;
+  code: string;
+  label: string;
+  question: string;
+  lookFor: string;
+  notJudged: string;
+  options: Option[];
+  text: NonNullable<ChoiceRubric["lineGaps"]>["text"];
+  levelOf: (lines: number, affected: number) => number | null;
+  value: { lines: number; affected: number } | null;
+  onChange: (v: { lines: number; affected: number } | null, level: number | null) => void;
+}) {
+  const { ui } = useContext(RubricCtx);
+  const [open, setOpen] = useState(false);
+  const [lines, setLines] = useState(props.value ? String(props.value.lines) : "");
+  const [affected, setAffected] = useState(props.value ? String(props.value.affected) : "");
+  const n = Number(lines);
+  const k = Number(affected);
+  const level = lines !== "" && affected !== "" ? props.levelOf(n, k) : null;
+  const chosen = level === null ? null : props.options.find((o) => o.value === level);
+  const gaps = Number.isInteger(n) && n >= 1 ? n - 1 : null;
+  const update = (l: string, a: string) => {
+    setLines(l);
+    setAffected(a);
+    const lv = l !== "" && a !== "" ? props.levelOf(Number(l), Number(a)) : null;
+    props.onChange(lv === null ? null : { lines: Number(l), affected: Number(a) }, lv);
+  };
+  const field = "h-9 w-20 rounded-md border bg-card px-2 text-sm tabular-nums";
+  return (
+    <div id={props.id} className="scroll-mt-24">
+      <div className="flex items-baseline gap-1.5 text-sm">
+        <span className="font-mono text-xs text-muted-foreground">{props.code}</span>
+        <span className="font-semibold">{props.label}</span>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-xs text-primary"
+          aria-expanded={open}
+        >
+          {ui.lookFor} <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
+        </button>
+      </div>
+      {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
+      {open && (
+        <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
+          <p className="whitespace-pre-line">{props.lookFor}</p>
+          {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            {props.options.map((o) => (
+              <div key={o.value} className="contents">
+                <dt className="font-medium whitespace-nowrap">{o.name}</dt>
+                <dd>{o.description}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      <div className="mt-1.5 flex flex-wrap items-end gap-3">
+        <label className="space-y-1 text-xs text-muted-foreground">
+          <span className="block">{props.text.lines}</span>
+          <input type="number" inputMode="numeric" min={1} max={50} className={field} value={lines} onChange={(e) => update(e.target.value, affected)} />
+        </label>
+        <label className="space-y-1 text-xs text-muted-foreground">
+          <span className="block">
+            {props.text.affected}
+            {gaps !== null && <span className="ml-1">(0–{gaps})</span>}
+          </span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={gaps ?? undefined}
+            className={field}
+            value={affected}
+            onChange={(e) => update(lines, e.target.value)}
+          />
+        </label>
+        {chosen && <span className="rounded-md border border-primary bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground">{chosen.name}</span>}
+      </div>
+      {gaps !== null && <p className="mt-1 text-xs text-muted-foreground">{props.text.hint(gaps)}</p>}
+      {lines !== "" && affected !== "" && level === null && gaps !== null && <p className="mt-1 text-xs text-destructive">{props.text.invalid(gaps)}</p>}
+      {chosen && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+    </div>
+  );
+}
+
+/** Heading for a block of questions (Sinhala A6; the Tamil groups), with its shared guidance behind the look-for toggle. */
 function GroupHeading(props: { code: string; label: string; question: string; help: string }) {
   const { ui } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
