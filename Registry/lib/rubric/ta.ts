@@ -4,7 +4,9 @@
  * C7 the number of lines and of affected line gaps, which the form turns into one of four levels.
  * Tamil text is taken from the rubric document. Where the document gives a passage only in English (most "what to judge"
  * text, several questions, the problem table), it is kept in English; a native Tamil reviewer should check the wording.
- * Codes (H1, L1, C1–C8, D1, D2) and stored values stay in English so exports line up with the rubric document.
+ * Codes (H1, L1, C1–C8, D1, D2) and stored values stay in English so exports line up with the rubric document. Raters
+ * never see the codes: the form shows criterion names, and the text below refers to criteria by name.
+ * INSTRUCTIONS keeps the rubric's own wording with codes; the form shows the help groups instead.
  */
 import type { Bands, ScoreQuestion, SiCriterion } from "./si";
 
@@ -68,7 +70,7 @@ export const CRITERIA: TaCriterion[] = [
     lookFor:
       "Whether each letter has its conventional parts and balanced curves, loops and openings, using accepted adult forms rather than a printed font. Look for: a small end stroke or curve left out (for example in க, ச, த); a squeezed or distorted loop that makes the letter look like another (ண → ன, ல → வ, ழ → ம; the arrow shows a possible misreading, not an equivalence); an extra line or curve (for example in ம).",
     notJudged:
-      "C1 does not judge sign placement (C2), size (C3), stroke tidiness (C8), a letter written correctly but in different ways (D2) or whether a letter can be read (L1). A different letter written correctly is not rated; the team checks copying.",
+      "Not judged here: sign placement (Pulli and vowel signs), size (Letter size and proportion), stroke tidiness (Stroke neatness), a letter written correctly but in different ways (Consistency of style) or whether a letter can be read (Legibility). A different letter written correctly is not rated; the team checks copying.",
     options: [
       "எழுத்துகளின் உறுப்புகள் முழுமையாக உள்ளன; அவற்றின் வடிவங்கள் பந்தி முழுவதும் சீராகவும் முறையாகவும் அமைந்துள்ளன.",
       "எழுத்துகளின் உறுப்புகளும் வடிவங்களும் பெரும்பாலும் சீராக உள்ளன; சில எழுத்துகளில் மட்டும் சிறிய வடிவக் குறைபாடுகள் காணப்படுகின்றன.",
@@ -98,7 +100,7 @@ export const CRITERIA: TaCriterion[] = [
     lookFor:
       "The placement and visual grouping of each புள்ளி or vowel sign with its own consonant, including both parts of two-part signs. A sign need not touch its consonant. Look for: the புள்ளி as a solid dot just above the middle of its consonant, not hollow, touching or drifting; both parts of கொ, கோ and கௌ close to their consonant; the கொம்பு of கெ not nearer the previous letter; the signs of கி, கீ, கு, கூ, சு, சூ written in that consonant's own form.",
     notJudged:
-      "A missing or extra mark is not rated here; the team checks copying separately. A sign touching the next line is C7. How long or large a sign is relative to its consonant is C3.",
+      "A missing or extra mark is not rated here; the team checks copying separately. A sign touching the next line belongs to Line spacing. How long or large a sign is relative to its consonant belongs to Letter size and proportion.",
     options: [
       "புள்ளிகளும் உயிர்க்குறிகளும் உரிய இடத்தில் உள்ளன; தொடர்பு தெளிவாக உள்ளது.",
       "குறிகளின் அமைவு பெரும்பாலும் சீராக உள்ளது; சில சிறிய இடமாற்றங்கள் உள்ளன.",
@@ -125,7 +127,7 @@ export const CRITERIA: TaCriterion[] = [
     questionEn: "Is the letter body a steady height, with tails, curls and signs such as the கொம்பு, அரவு and புள்ளி in proportion to it?",
     lookFor:
       "Only size and proportion: the height of letter bodies, and the size of each extension or sign relative to its own consonant. Compare similar letter bodies across the paragraph, and the balance between each body and its own extensions: the tails of கு, கூ, the curl of கீ, and signs such as the கொம்பு of கெ and the அரவு of கா relative to their consonant, and the size of a புள்ளி. Small or large writing overall is fine, and Tamil letters naturally differ in width and height; school four-line proportions inform anatomy but are not an adult size target.",
-    notJudged: "C3 does not judge sign placement (C2), where a letter sits on the line (C6) or the shape inside a letter (C1).",
+    notJudged: "Not judged here: sign placement (Pulli and vowel signs), where a letter sits on the line (Line alignment) or the shape inside a letter (Letter formation).",
     options: [
       "ஒத்த எழுத்துகளின் அளவு சீராக உள்ளது; உடற்பகுதியும் நீட்சிகளும் சமநிலையில் உள்ளன.",
       "அளவும் விகிதமும் பெரும்பாலும் சீராக உள்ளன; சிறிய மாற்றங்கள் மட்டும் உள்ளன.",
@@ -153,7 +155,7 @@ export const CRITERIA: TaCriterion[] = [
     lookFor:
       "Whether strokes are steady and clean: a letter written over itself instead of being written once; shaky or wobbly lines; retraced or doubled strokes; tails and hooks that overshoot where they should stop; blots and stray marks. A mistake crossed out cleanly with a line is not a fault; a word scribbled over until it becomes a blot is. Do not judge pen colour or scanner shading.",
     notJudged:
-      "A whole stretch that looks darker or fainter is D1. C8 does not judge the letter's shape (C1); score C1 too only if an overwritten letter ends with the wrong shape.",
+      "A whole stretch that looks darker or fainter belongs to Paragraph texture. The letter's shape is not judged here (Letter formation); rate Letter formation down too only if an overwritten letter ends with the wrong shape.",
     options: [
       "கோடுகள் சீராகவும் தெளிவாகவும் உள்ளன; மேல் எழுதுதலோ தேவையற்ற குறிகளோ இல்லை.",
       "கோடுகள் பெரும்பாலும் சீராக உள்ளன; ஓரிரு எழுத்துகளில் மட்டும் மேல் எழுதுதல் அல்லது சிறிய நடுக்கம் உள்ளது.",
@@ -180,7 +182,7 @@ export const CRITERIA: TaCriterion[] = [
     questionEn: "Inside words, are letters evenly spaced, without touching or false splits?",
     lookFor:
       "Judge against the writer's own spacing rhythm, not an ideal gap: a problem is a place that clearly breaks that rhythm. Count only problems clearly visible at normal viewing size, across the whole paragraph. One problem place is: two letters that touch or chain (Tamil letters are written separately); two letters crowded so close that they read as one unit; or a gap so wide that one word looks split.",
-    notJudged: "Treat a consonant and its signs as one unit; space inside that unit is C2.",
+    notJudged: "Treat a consonant and its signs as one unit; space inside that unit belongs to Pulli and vowel signs.",
     options: COUNT_PLACES,
     optionsEn: COUNT_PLACES_EN,
   },
@@ -210,7 +212,7 @@ export const CRITERIA: TaCriterion[] = [
     questionEn: "Do letters sit on a steady line, with straight lines and a steady slant?",
     lookFor:
       "Drift in the line of letter bodies, and changes in letter orientation. Look for: letter bodies bouncing above or dropping below the line; lines that rise, fall or wave across the unruled page; slant that changes from word to word, or mixes left and right lean. Ignore natural tails and upper extensions when estimating the body line. Tamil is traditionally written upright, but a steady mild slant in any direction is not penalised.",
-    notJudged: "C6 does not judge letter size (C3) or line gaps (C7).",
+    notJudged: "Not judged here: letter size (Letter size and proportion) or line gaps (Line spacing).",
     options: [
       "வரிகள் சீராகச் செல்கின்றன; எழுத்துகளின் சாய்வும் நிலையாக உள்ளது.",
       "சிறிய ஏற்ற இறக்கங்கள் இருந்தாலும் வரி ஒழுங்கும் சாய்வும் பெரும்பாலும் சீராக உள்ளன.",
@@ -237,7 +239,7 @@ export const CRITERIA: TaCriterion[] = [
     questionEn: "Are the lines clearly and evenly separated, with steady line starts?",
     lookFor:
       "Count the line gaps (the spaces between neighbouring lines) that show a problem: the tails of கு, கூ, the curl of கீ or a sign from one line touching the next line; two lines squeezed together; a gap clearly wider or narrower than the writer's other line gaps; or a line whose start drifts clearly in or out, or that is crushed against the edge of the writing area. A ragged right edge and a short last line are normal. A problem between two lines is counted on that gap; a problem that belongs to one line is counted on the gap above it (for the first line, the gap below). Count each gap once, even if it has several problems.",
-    notJudged: "A sign displaced from its own consonant is C2; the same sign colliding with the next line is C7.",
+    notJudged: "A sign displaced from its own consonant belongs to Pulli and vowel signs; the same sign colliding with the next line is counted here.",
     options: [
       "எல்லா வரிகளும் தெளிவாகவும் சீராகவும் பிரிந்துள்ளன.",
       "வரி இடைவெளிகளில் மூன்றில் ஒரு பங்கு வரை பாதிக்கப்பட்டுள்ளன.",
@@ -263,7 +265,7 @@ export const CRITERIA: TaCriterion[] = [
     lookFor:
       "Judge the whole paragraph from arm's length, before looking at single letters. The texture (or colour) of a block of text is the overall balance of dark strokes and white space. Look for: words or lines that look clearly darker because of heavy pressure or thick strokes; stretches that look faint or thin; crowded patches that look dense next to open patches. Judge evenness, not darkness: a light, even paragraph and a dark, even paragraph can both be Excellent.",
     notJudged:
-      "A single overwritten letter is C8; spacing problems are counted under C4, C5 and C7 and only affect D1 when they make the paragraph look patchy as a whole. Ink colour is not rated.",
+      "A single overwritten letter belongs to Stroke neatness; spacing problems are counted under the spacing criteria (within words, between words, line spacing) and only count here when they make the paragraph look patchy as a whole. Ink colour is not rated.",
     options: [
       "பந்தி முழுவதும் எழுத்தின் அடர்த்தி சீராக உள்ளது; கருமையான அல்லது வெளிறிய பகுதிகள் இல்லை.",
       "அடர்த்தி பெரும்பாலும் சீராக உள்ளது; ஓரிரு இடங்களில் மட்டும் சிறிய மாற்றம் உள்ளது.",
@@ -289,8 +291,8 @@ export const CRITERIA: TaCriterion[] = [
     question: "ஒரே எழுத்து எல்லா இடங்களிலும் ஒரே முறையில் எழுதப்பட்டுள்ளதா?",
     questionEn: "Is the same letter written the same way each time, with the same kind of stroke ends throughout?",
     lookFor:
-      "Whether the paragraph looks like the work of one steady hand. Look for: the same letter written in two or more different ways (for example து sometimes with and sometimes without its lower bowl); loops present in some letters and missing in others of the same kind; stroke starts and ends that change style (hooked, blunt, flicked) without reason. Either form of a letter is accepted; switching between forms is what D2 notices. Compare letters inside this paragraph only.",
-    notJudged: "A letter that is wrong is C1; a letter that changes size is C3; a changing slant is C6.",
+      "Whether the paragraph looks like the work of one steady hand. Look for: the same letter written in two or more different ways (for example து sometimes with and sometimes without its lower bowl); loops present in some letters and missing in others of the same kind; stroke starts and ends that change style (hooked, blunt, flicked) without reason. Either form of a letter is accepted; switching between forms is what this criterion notices. Compare letters inside this paragraph only.",
+    notJudged: "A letter that is wrong belongs to Letter formation; a letter that changes size to Letter size and proportion; a changing slant to Line alignment.",
     options: [
       "ஒரே எழுத்து எல்லா இடங்களிலும் ஒரே முறையில் எழுதப்பட்டுள்ளது; கோடுகளின் தொடக்கமும் முடிவும் ஒரே பாணியில் உள்ளன.",
       "நடை பெரும்பாலும் ஒரே மாதிரி உள்ளது; சில எழுத்துகளில் மட்டும் சிறிய மாற்றம் உள்ளது.",
@@ -318,7 +320,7 @@ export const GROUPS: { key: TaGroup; first: string; label: string; labelEn: stri
     label: "எழுத்து நிலை",
     labelEn: "Letter legibility",
     question: "Is each letter well made?",
-    lookFor: "C1, C2, C3 and C8 look at single letters. These criteria carry most of the Tamil letter-form knowledge.",
+    lookFor: "These four criteria look at single letters. They carry most of the Tamil letter-form knowledge.",
   },
   {
     key: "layout",
@@ -327,7 +329,7 @@ export const GROUPS: { key: TaGroup; first: string; label: string; labelEn: stri
     labelEn: "Readability",
     question: "Is the writing arranged so that it reads smoothly?",
     lookFor:
-      "C4, C5, C6 and C7 look at the arrangement. The common thread is steady rhythm: even gaps, straight lines, even line spacing. For C4 and C5, count the places with a clearly visible problem and tick one level. For C7, write the number of lines and of affected line gaps.",
+      "These four criteria look at the arrangement. The common thread is steady rhythm: even gaps, straight lines, even line spacing. For spacing within words and between words, count the places with a clearly visible problem and tick one level. For line spacing, write the number of lines and of affected line gaps.",
   },
   {
     key: "design",
@@ -336,7 +338,7 @@ export const GROUPS: { key: TaGroup; first: string; label: string; labelEn: stri
     labelEn: "Visual design",
     question: "Does the paragraph look even, and like the work of one steady hand?",
     lookFor:
-      "D1 and D2 look at the paragraph as a whole. Consistency creates visual harmony, and the texture of the writing is part of aesthetics. Ink colour is not rated.",
+      "These two criteria look at the paragraph as a whole. Consistency creates visual harmony, and the texture of the writing is part of aesthetics. Ink colour is not rated.",
   },
 ];
 
@@ -393,8 +395,8 @@ export const INSTRUCTIONS: string[] = [
 ];
 
 export const BAND_HOWTO =
-  "H1, L1: முதலில் பொருந்தும் பிரிவைத் தேர்ந்தெடுங்கள்; பின்னர் அதில் குறைந்த அல்லது உயர்ந்த எண்ணைத் தேர்ந்தெடுங்கள்.";
-export const BAND_HOWTO_EN = "H1 and L1: first choose the band whose description fits the paragraph, then its lower or higher number.";
+  "முழுமையான அழகு, வாசிப்புத் தெளிவு: முதலில் பொருந்தும் பிரிவைத் தேர்ந்தெடுங்கள்; பின்னர் அதில் குறைந்த அல்லது உயர்ந்த எண்ணைத் தேர்ந்தெடுங்கள்.";
+export const BAND_HOWTO_EN = "Overall aesthetics and Legibility: first choose the band whose description fits the paragraph, then its lower or higher number.";
 
 export const WITHIN_BAND_HOWTO =
   "குறைகள் அதிகமாகவோ கடுமையாகவோ இருந்தால் குறைந்த எண்ணையும், அடுத்த சிறந்த பிரிவுக்கு அருகில் இருந்தால் உயர்ந்த எண்ணையும் தேர்ந்தெடுங்கள்.";
@@ -436,7 +438,7 @@ export const LEGIBILITY: ScoreQuestion = {
   label: "வாசிப்புத் தெளிவு",
   question: "மூலப் பந்தியைப் பார்க்காமல் இந்தக் கையெழுத்தை எவ்வளவு எளிதாக வாசிக்க முடிகிறது?",
   help:
-    "How easily the letters and words can be read, separately from beauty. Score how easily the text reads as written: a letter you can read only because you know the passage counts against L1.",
+    "How easily the letters and words can be read, separately from beauty. Score how easily the text reads as written: a letter you can read only because you know the passage counts against legibility.",
   bands: [
     "கையெழுத்து முழுவதும் தெளிவாக உள்ளது; எழுத்துகளையும் சொற்களையும் சரளமாக வாசிக்க முடிகிறது.",
     "கையெழுத்து பெரும்பாலும் தெளிவாக உள்ளது; சில எழுத்துகளையோ சொற்களையோ மீண்டும் வாசித்து உறுதிப்படுத்த வேண்டியுள்ளது.",
@@ -515,16 +517,16 @@ export const PROBLEM_MAP: { problem: string; code: string }[] = [
 ];
 
 export const PROBLEM_MAP_NOTE =
-  "Count each problem once. Use a second criterion only if the same spot also shows a genuinely different problem. H1 and L1 are overall judgements, so they may reflect any problem.";
+  "Count each problem once. Use a second criterion only if the same spot also shows a genuinely different problem. Overall aesthetics and Legibility are overall judgements, so they may reflect any problem.";
 
 export const TIE_BREAKS: string[] = [
-  "A sign displaced from its own consonant → C2; the same sign colliding with the next line → C7.",
-  "A distorted letter that reads as another → C1; a different letter written correctly → not rated (team copy check).",
-  "The size of a கொம்பு or புள்ளி relative to its consonant → C3; its position and which consonant it belongs to → C2.",
-  "One overwritten letter → C8; a whole stretch that looks darker → D1.",
-  "A letter that is wrong once → C1; a letter that is correct but written differently each time → D2.",
-  "A steady lean → not a fault; a changing lean or a sloping line → C6.",
-  "Whether a letter can be read → L1.",
+  "A sign displaced from its own consonant → Pulli and vowel signs; the same sign colliding with the next line → Line spacing.",
+  "A distorted letter that reads as another → Letter formation; a different letter written correctly → not rated (team copy check).",
+  "The size of a கொம்பு or புள்ளி relative to its consonant → Letter size and proportion; its position and which consonant it belongs to → Pulli and vowel signs.",
+  "One overwritten letter → Stroke neatness; a whole stretch that looks darker → Paragraph texture.",
+  "A letter that is wrong once → Letter formation; a letter that is correct but written differently each time → Consistency of style.",
+  "A steady lean → not a fault; a changing lean or a sloping line → Line alignment.",
+  "Whether a letter can be read → Legibility.",
 ];
 
 export const COMMENT_Q = "கருத்து";
