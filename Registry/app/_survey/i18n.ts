@@ -1,8 +1,10 @@
+import { CRITERIA as TA_CRITERIA } from "@/lib/rubric/ta";
 import type { Script, StudyType } from "@/lib/types";
 
 /**
  * Reader-facing text for the public survey pages and the main-study form.
- * Sinhala is a draft for proofreading; Tamil uses English until the Tamil text arrives.
+ * Sinhala is a draft for proofreading; Tamil uses English until the Tamil text arrives (the English describes the
+ * Tamil main study, rubric v0.5.1.5).
  */
 export interface SurveyText {
   greeting: string;
@@ -71,7 +73,7 @@ const en: SurveyText = {
   greeting: "Hello!",
   intro: (type, count, minutes) =>
     type === "rubric"
-      ? `You'll rate ${count} handwriting samples, one at a time: how good each looks overall, how easy it is to read, and eight listed qualities, each 1–10. You can also box the weak parts. It takes about ${minutes} minutes.`
+      ? `You'll rate ${count} handwriting samples, one at a time. For each, give two scores from 1 to 10 (how good it looks overall and how easy it is to read), then answer ${TA_CRITERIA.length} short questions about the letters, the spacing and the paragraph as a whole by picking the description that fits. You can also box the weak parts. It takes about ${minutes} minutes.`
       : `A research study on how handwriting looks. You'll see ${count} handwriting samples, one at a time. For each, give a score and say in your own words what makes it look good or bad. It takes about ${minutes} minutes.`,
   name: "Your name",
   age: "Age",

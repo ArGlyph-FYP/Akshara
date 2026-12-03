@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, PanelRightClose, SquareDashedMousePointer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, PanelRightClose, SquareDashedMousePointer, X } from "lucide-react";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -151,6 +151,14 @@ export function MainRatingForm(props: {
         ...criteria.filter((c) => scores[c.id] === undefined && !na.has(c.id)).map((c) => ({ id: `q-${c.id}`, label: code(c.id) })),
         ...(R.legibilityFirst ? [] : missingL),
       ];
+
+  /** Questions on this page (overall, legibility, criteria) and how many have an answer, for the progress line. */
+  const questionCount = 2 + criteria.length;
+  const answeredCount = questionCount - missing.length;
+  const isAnswered = (key: string) => {
+    const c = criteria.find((x) => x.key === key);
+    return !c || scores[c.id] !== undefined || na.has(c.id);
+  };
 
   const setAnswer = (id: string, v: number) => {
     setScores((s) => ({ ...s, [id]: v }));
@@ -505,6 +513,8 @@ export function MainRatingForm(props: {
           <p className="rounded-xl border border-primary/30 bg-brand-soft p-3 text-sm">{R.choices.unscorable.question}</p>
         )}
 
+        {!unscorable && <AnsweredBar done={answeredCount} of={questionCount} label={ui.answered(answeredCount, questionCount)} />}
+
         <section inert={unscorable} className={cn("space-y-4 rounded-xl border bg-card p-4", unscorable && "opacity-40")}>
           <ScoreQuestion
             id="q-O"
@@ -573,7 +583,7 @@ export function MainRatingForm(props: {
                 if (!g) return q;
                 return (
                   <div key={`group-${g.first}`} className="space-y-3">
-                    <GroupHeading code={g.code} label={g.label} question={g.question} help={g.lookFor} />
+                    <GroupHeading code={g.code} label={g.label} question={g.question} help={g.lookFor} done={g.keys.every(isAnswered)} />
                     {q}
                   </div>
                 );
@@ -832,6 +842,7 @@ function LevelQuestion(props: {
   sub?: boolean;
 }) {
   const { ui, choices, showCodes } = useContext(RubricCtx);
+  const worstFirst = !!choices?.worstFirst;
   const [open, setOpen] = useState(false);
   const chosen = props.options.find((o) => o.value === props.value);
   return (
@@ -863,7 +874,13 @@ function LevelQuestion(props: {
           </dl>
         </div>
       )}
-      <div className="mt-1.5 flex flex-wrap gap-1" role="radiogroup" aria-label={showCodes ? `${props.code} ${props.label}` : props.label}>
+      <div
+        className={cn("mt-1.5 gap-1", worstFirst ? "grid" : "flex flex-wrap")}
+        // Worst-first scales sit on one row of equal cells, so they read as a scale like the 1–10 buttons.
+        style={worstFirst ? { gridTemplateColumns: `repeat(${props.options.length}, minmax(0, 1fr))` } : undefined}
+        role="radiogroup"
+        aria-label={showCodes ? `${props.code} ${props.label}` : props.label}
+      >
         {props.options.map((o) => (
           <button
             key={o.value}
@@ -874,6 +891,7 @@ function LevelQuestion(props: {
             onClick={() => props.onChange(o.value)}
             className={cn(
               "rounded-md border px-2.5 py-1.5 text-xs font-medium transition",
+              worstFirst && "flex min-h-10 items-center justify-center px-1 text-center leading-tight",
               props.value === o.value && !props.na ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50",
             )}
           >
@@ -895,7 +913,44 @@ function LevelQuestion(props: {
           </button>
         )}
       </div>
+      {worstFirst && <ScaleBar />}
       {chosen && !props.na && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+    </div>
+  );
+}
+
+/** A red → green strip under a worst-first scale, so its direction reads at a glance (same colours as the 1–10 ends). */
+function ScaleBar() {
+  return (
+    <div aria-hidden className="mt-1 flex items-center gap-1">
+      <ArrowLeft className="size-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+      <span className="h-1 flex-1 rounded-full" style={{ background: "linear-gradient(to right, #e11d48, #f59e0b, #059669)" }} />
+      <ArrowRight className="size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+    </div>
+  );
+}
+
+/** How many questions on this page have an answer; sticks to the top while the rater scrolls the questions. */
+function AnsweredBar(props: { done: number; of: number; label: string }) {
+  const complete = props.done === props.of;
+  return (
+    <div
+      className={cn(
+        "sticky top-12 z-20 space-y-1.5 rounded-xl border bg-card/95 px-3 py-2 backdrop-blur lg:top-0",
+        complete && "border-emerald-600/40",
+      )}
+      role="status"
+    >
+      <div className={cn("flex items-center gap-1.5 text-sm font-medium", complete ? "text-emerald-700 dark:text-emerald-400" : "text-foreground")}>
+        {complete && <Check className="size-4" aria-hidden />}
+        <span className="tabular-nums">{props.label}</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full transition-all", complete ? "bg-emerald-600" : "bg-primary")}
+          style={{ width: `${(props.done / props.of) * 100}%` }}
+        />
+      </div>
     </div>
   );
 }
@@ -992,7 +1047,7 @@ function LineGapsQuestion(props: {
 }
 
 /** Heading for a block of questions (Sinhala A6; the Tamil groups), with its shared guidance behind the look-for toggle. */
-function GroupHeading(props: { code: string; label: string; question: string; help: string }) {
+function GroupHeading(props: { code: string; label: string; question: string; help: string; done?: boolean }) {
   const { ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
   return (
@@ -1000,6 +1055,7 @@ function GroupHeading(props: { code: string; label: string; question: string; he
       <div className="flex items-baseline gap-1.5 text-sm">
         {showCodes && props.code && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
+        {props.done && <Check className="size-4 shrink-0 self-center text-emerald-600" aria-hidden />}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}

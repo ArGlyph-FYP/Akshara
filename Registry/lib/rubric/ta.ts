@@ -370,14 +370,19 @@ export function asChoice(c: TaCriterion, english: boolean): SiCriterion {
   };
 }
 
-/** The options of a criterion in display order, with the value each one stores. */
+/**
+ * The options of a criterion in display order, with the value each one stores. Shown worst first, so every scale on
+ * the form (1–10, levels, counts) runs from worst on the left to best on the right. Stored values do not change.
+ */
 export function optionsFor(c: TaCriterion, english: boolean) {
   const descriptions = english ? c.optionsEn : c.options;
   const levels = english ? LEVEL_NAMES_EN : LEVEL_NAMES;
   const counts = english ? COUNT_NAMES_EN : COUNT_NAMES;
-  return descriptions.map((description, i) =>
-    c.kind === "level" ? { value: 5 - i, name: levels[i], description } : { value: i, name: `${i}: ${counts[i]}`, description },
-  );
+  return descriptions
+    .map((description, i) =>
+      c.kind === "level" ? { value: 5 - i, name: levels[i], description } : { value: i, name: counts[i], description },
+    )
+    .reverse();
 }
 
 /** "How to rate" from the rubric (English); the form shows the shortened help groups instead. */

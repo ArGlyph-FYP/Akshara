@@ -22,6 +22,8 @@ export interface Hint {
 /** A heading shown above the first criterion of a block (Sinhala A6; the three Tamil groups). */
 export interface ChoiceGroup {
   first: string;
+  /** Criterion keys in the block, so its heading can show a tick once all are answered. */
+  keys: string[];
   code: string;
   label: string;
   question: string;
@@ -41,6 +43,8 @@ export interface ChoiceRubric {
   na: string | null;
   copyError: typeof si.COPY_ERROR_Q | null;
   unscorable: typeof si.UNSCORABLE_Q | null;
+  /** Options run worst → best, left to right (Tamil), like the 1–10 scale; Sinhala lists the best option first. */
+  worstFirst: boolean;
   /** The criterion answered with lines and affected line gaps (Tamil C7), and how those become its level. */
   lineGaps: { key: string; level: (lines: number, affected: number) => number | null; text: typeof ta.LINE_GAPS } | null;
   required: string;
@@ -99,6 +103,8 @@ export interface FormUi {
   removedAll: string;
   removedOne: string;
   missing: string;
+  /** Progress line above the questions, e.g. "8 / 12 answered". */
+  answered: (done: number, of: number) => string;
   weakTitle: string;
   weakHint: string;
   clearAll: string;
@@ -158,7 +164,8 @@ const SI: FormRubric = {
       const c = si.criterionText(key);
       return c ? si.optionsFor(c) : [];
     },
-    groups: [{ first: "a6a", ...si.A6_GROUP }],
+    groups: [{ first: "a6a", keys: si.CRITERIA.filter((c) => c.group === "a6").map((c) => c.key), ...si.A6_GROUP }],
+    worstFirst: false,
     na: si.NA_LABEL,
     copyError: si.COPY_ERROR_Q,
     unscorable: si.UNSCORABLE_Q,
@@ -196,6 +203,7 @@ const SI: FormRubric = {
     removedAll: "කොටු සියල්ල ඉවත් කළා",
     removedOne: "කොටුව ඉවත් කළා",
     missing: "තවම පිළිතුරු නොදුන්: ",
+    answered: (done, of) => `පිළිතුරු දුන්: ${done} / ${of}`,
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
     clearAll: "සියල්ල clear කරන්න",
@@ -308,11 +316,13 @@ function taChoices(english: boolean): ChoiceRubric {
     },
     groups: ta.GROUPS.map((g) => ({
       first: g.first,
+      keys: ta.CRITERIA.filter((c) => c.group === g.key).map((c) => c.key),
       code: "",
       label: english ? g.labelEn : g.label,
       question: g.question,
       lookFor: g.lookFor,
     })),
+    worstFirst: true,
     na: null,
     copyError: null,
     unscorable: null,
@@ -388,6 +398,7 @@ const TA: FormRubric = {
     removedAll: "எல்லாப் பெட்டிகளும் நீக்கப்பட்டன",
     removedOne: "பெட்டி நீக்கப்பட்டது",
     missing: "இன்னும் பதிலளிக்கவில்லை: ",
+    answered: (done, of) => `பதிலளித்தவை: ${done} / ${of}`,
     weakTitle: "குறைபாடுள்ள பகுதிகள்",
     weakHint: "— ஒன்றைத் தட்டி விவரங்களைத் தேர்ந்தெடுக்கவும்",
     clearAll: "எல்லாவற்றையும் நீக்கு",
@@ -471,6 +482,7 @@ const TA_EN: FormRubric = {
     removedAll: "All boxes removed",
     removedOne: "Box removed",
     missing: "Not answered yet: ",
+    answered: (done, of) => `${done} / ${of} answered`,
     weakTitle: "Weak areas",
     weakHint: "— tap one to choose details",
     clearAll: "Clear all",
