@@ -4,7 +4,7 @@ import * as si from "./si";
 import * as ta from "./ta";
 import type { Bands, ScoreQuestion } from "./si";
 
-/** One short block of the help dialog: a code badge (H1, L1, C1–C8…), a title and a few short points. */
+/** One short block of the help dialog: a badge (a step number, or ✕), a title and a few short points. */
 export interface HelpGroup {
   code: string;
   /** Card colour (strip, tint, badge and title). */
@@ -54,6 +54,8 @@ export interface ChoiceRubric {
 
 /** Everything the main-study form shows that depends on the script: rubric text, box tags and the form's own wording. */
 export interface FormRubric {
+  /** Show criterion codes (A1, O, L…) to raters. Off for Tamil: raters see criterion names only. */
+  showCodes: boolean;
   instructions: string[];
   /** When set, the help dialog shows these short groups instead of the instruction list. */
   helpGroups: HelpGroup[] | null;
@@ -134,6 +136,7 @@ export interface FormUi {
 }
 
 const SI: FormRubric = {
+  showCodes: true,
   instructions: si.INSTRUCTIONS,
   helpGroups: null,
   hints: null,
@@ -240,37 +243,37 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     pointsEn: ["Look at the whole paragraph first, then zoom.", "Rate every paragraph you are given; there is no skip option."],
   },
   {
-    code: "H1",
+    code: "2",
     color: "#4f46e5",
     title: "முழுமையான அழகு",
     titleEn: "Overall aesthetics",
-    points: ["சுமார் 10 வினாடிகள் பார்த்து, முதல் பார்வையை வைத்து H1 வழங்குங்கள்.", "பின்னர் அதை மாற்ற வேண்டாம்."],
-    pointsEn: ["Give H1 from your first impression, after about 10 seconds.", "Do not change it afterwards."],
+    points: ["சுமார் 10 வினாடிகள் பார்த்து, முதல் பார்வையை வைத்து மதிப்பெண் வழங்குங்கள்.", "பின்னர் அதை மாற்ற வேண்டாம்."],
+    pointsEn: ["Give this score from your first impression, after about 10 seconds.", "Do not change it afterwards."],
   },
   {
-    code: "L1",
+    code: "3",
     color: "#059669",
     title: "வாசிப்புத் தெளிவு",
     titleEn: "Legibility",
     points: [
       "அழகைப் பொருட்படுத்தாமல், எழுதியுள்ளபடி எவ்வளவு எளிதாக வாசிக்க முடிகிறது என்பதை மட்டும் மதிப்பிடுங்கள்.",
-      "உரை தெரிந்ததால் மட்டுமே வாசிக்க முடியும் எழுத்து L1-ஐக் குறைக்கும்.",
+      "உரை தெரிந்ததால் மட்டுமே வாசிக்க முடியும் எழுத்து இந்த மதிப்பெண்ணைக் குறைக்கும்.",
     ],
-    pointsEn: ["Rate only how easily it reads as written, not how beautiful it is.", "A letter you can read only because you know the passage counts against L1."],
+    pointsEn: ["Rate only how easily it reads as written, not how beautiful it is.", "A letter you can read only because you know the passage counts against this score."],
   },
   {
-    code: "C · D",
+    code: "4",
     color: "#d97706",
     title: "மூன்று பிரிவுகள்",
     titleEn: "Three groups",
     points: [
-      "வரிசையாக மதிப்பிடுங்கள்: எழுத்து நிலை (C1, C2, C3, C8), சொல், வரி அமைப்பு நிலை (C4–C7), பந்தி நிலை (D1, D2).",
-      "பெரும்பாலானவற்றுக்கு ஐந்து விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுங்கள்; C4, C5-க்கு குறையுள்ள இடங்களை எண்ணுங்கள்; C7-க்கு வரிகளையும் பாதிக்கப்பட்ட இடைவெளிகளையும் எழுதுங்கள்.",
+      "வரிசையாக மதிப்பிடுங்கள்: எழுத்து நிலை → சொல், வரி அமைப்பு நிலை → பந்தி நிலை.",
+      "பெரும்பாலானவற்றுக்கு ஐந்து விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுங்கள்; சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும் குறையுள்ள இடங்களை எண்ணுங்கள்; வரி இடைவெளிக்கு வரிகளையும் பாதிக்கப்பட்ட இடைவெளிகளையும் எழுதுங்கள்.",
       "ஒவ்வொரு குறையையும் அதற்குரிய அளவுகோலில் ஒருமுறை மட்டும் கணக்கிடுங்கள்.",
     ],
     pointsEn: [
-      "Rate in order: letter legibility (C1, C2, C3, C8), readability (C4–C7), visual design (D1, D2).",
-      "Most take one of five options; for C4 and C5 count the problem places; for C7 write the lines and affected line gaps.",
+      "Rate in order: letter legibility, then readability, then visual design.",
+      "Most take one of five options; for spacing within words and between words, count the problem places; for line spacing, write the lines and affected line gaps.",
       "Count each problem once, under the criterion that owns it.",
     ],
   },
@@ -305,7 +308,7 @@ function taChoices(english: boolean): ChoiceRubric {
     },
     groups: ta.GROUPS.map((g) => ({
       first: g.first,
-      code: g.key === "letter" ? "C1 C2 C3 C8" : g.key === "layout" ? "C4–C7" : "D1 D2",
+      code: "",
       label: english ? g.labelEn : g.label,
       question: g.question,
       lookFor: g.lookFor,
@@ -317,7 +320,11 @@ function taChoices(english: boolean): ChoiceRubric {
     required: english ? "(required)" : "(கட்டாயம்)",
     withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
     problemTitle: english ? "Which criterion owns a problem" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
-    problemMap: ta.PROBLEM_MAP,
+    // Raters see the criterion's name (in the form's language) instead of its code.
+    problemMap: ta.PROBLEM_MAP.map((p) => {
+      const c = ta.CRITERIA.find((x) => x.code === p.code);
+      return { ...p, code: c ? (english ? c.labelEn : c.label) : p.code };
+    }),
     problemNote: ta.PROBLEM_MAP_NOTE,
     tieBreaksTitle: english ? "Quick tie-breaks" : "விரைவுத் தீர்வுகள்",
     tieBreaks: ta.TIE_BREAKS,
@@ -332,6 +339,7 @@ const taCriterionText = (english: boolean) => (key: string) => {
 
 /** Tamil form wording is a first draft; a native Tamil reviewer must check it before the pilot. */
 const TA: FormRubric = {
+  showCodes: false,
   instructions: ta.INSTRUCTIONS,
   helpGroups: TA_HELP.map(({ code, color, title, points }) => ({ code, color, title, points })),
   hints: {
