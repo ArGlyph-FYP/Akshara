@@ -106,6 +106,11 @@ export interface FormUi {
   /** Phones: the floating button that shows the scan in a panel at the bottom while the questions are on screen. */
   showScan: string;
   hideScan: string;
+  /** Show every level with what it means (cards) or only the level names (one row); and the toggle between them. */
+  meaningsShow: string;
+  meaningsHide: string;
+  /** A block of questions ("Part 1 of 3"). */
+  partOf: (i: number, of: number) => string;
   /** Progress line above the questions, e.g. "8 / 12 answered". */
   answered: (done: number, of: number) => string;
   weakTitle: string;
@@ -209,6 +214,9 @@ const SI: FormRubric = {
     answered: (done, of) => `පිළිතුරු දුන්: ${done} / ${of}`,
     showScan: "රූපය පෙන්වන්න",
     hideScan: "රූපය සඟවන්න",
+    meaningsShow: "තේරුම් සමඟ පෙන්වන්න",
+    meaningsHide: "නම් පමණක් පෙන්වන්න",
+    partOf: (i, of) => `කොටස ${i} / ${of}`,
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
     clearAll: "සියල්ල clear කරන්න",
@@ -406,6 +414,9 @@ const TA: FormRubric = {
     answered: (done, of) => `பதிலளித்தவை: ${done} / ${of}`,
     showScan: "படத்தைக் காட்டு",
     hideScan: "படத்தை மறை",
+    meaningsShow: "விளக்கங்களுடன் காட்டு",
+    meaningsHide: "பெயர்களை மட்டும் காட்டு",
+    partOf: (i, of) => `பகுதி ${i} / ${of}`,
     weakTitle: "குறைபாடுள்ள பகுதிகள்",
     weakHint: "— ஒன்றைத் தட்டி விவரங்களைத் தேர்ந்தெடுக்கவும்",
     clearAll: "எல்லாவற்றையும் நீக்கு",
@@ -492,6 +503,9 @@ const TA_EN: FormRubric = {
     answered: (done, of) => `${done} / ${of} answered`,
     showScan: "Show scan",
     hideScan: "Hide scan",
+    meaningsShow: "Show what each level means",
+    meaningsHide: "Show level names only",
+    partOf: (i, of) => `Part ${i} of ${of}`,
     weakTitle: "Weak areas",
     weakHint: "— tap one to choose details",
     clearAll: "Clear all",

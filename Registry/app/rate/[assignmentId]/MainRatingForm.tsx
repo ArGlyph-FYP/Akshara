@@ -90,6 +90,25 @@ export function MainRatingForm(props: {
   const [unscorableReason, setUnscorableReason] = useState("");
   /** Tamil C7: the number of lines and of affected line gaps the rater wrote (their level goes into `scores`). */
   const [lineGaps, setLineGaps] = useState<{ lines: number; affected: number } | null>(null);
+  /**
+   * Worst-first level questions (Tamil): show each level with what it means, as cards, so raters read the definition
+   * before they choose. On by default for the first two paragraphs, then one compact row; the rater's own choice of
+   * the toggle is remembered on this device.
+   */
+  const [meanings, setMeanings] = useState(props.position <= 2);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("akshara.levelMeanings");
+      if (v) setMeanings(v === "on");
+    } catch {}
+  }, []);
+  const toggleMeanings = () => {
+    const v = !meanings;
+    setMeanings(v);
+    try {
+      localStorage.setItem("akshara.levelMeanings", v ? "on" : "off");
+    } catch {}
+  };
   const [regions, setRegions] = useState<Mark[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [drawMode, setDrawMode] = useState(false);
@@ -442,6 +461,8 @@ export function MainRatingForm(props: {
             boxes={annotBoxes}
           />
           </div>
+          {/* The layers only matter once there is a box to show or hide. */}
+          {regions.length > 0 && (
           <LayersPanel
             layers={layers.map(({ tag: t }) => ({
               tag: t,
@@ -468,6 +489,7 @@ export function MainRatingForm(props: {
             onSelect={(i) => setSelected(selected === i ? null : i)}
             onRemove={removeRegion}
           />
+          )}
         </div>
         {regions.length > 0 && (
           <section ref={listRef} className="relative shrink-0 rounded-lg border bg-card lg:max-h-[45%] lg:overflow-y-auto">
@@ -559,7 +581,14 @@ export function MainRatingForm(props: {
 
         {criteria.length > 0 && (
           <section inert={unscorable} className={cn("space-y-4 rounded-xl border bg-card p-4", unscorable && "opacity-40")}>
-            <p className="text-xs text-muted-foreground">{R.criteriaIntro}</p>
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+              <p className="min-w-0 flex-1 text-xs text-muted-foreground">{R.criteriaIntro}</p>
+              {R.choices?.worstFirst && (
+                <Button variant="outline" size="sm" className="h-8 shrink-0 text-xs" aria-pressed={meanings} onClick={toggleMeanings}>
+                  {meanings ? ui.meaningsHide : ui.meaningsShow}
+                </Button>
+              )}
+            </div>
             {criteria.map((c) => {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
@@ -600,14 +629,24 @@ export function MainRatingForm(props: {
                     na={na.has(c.id)}
                     onNa={() => toggleNa(c.id)}
                     sub={!!choice.group}
+                    detailed={meanings}
                   />
                   );
                 // The first criterion of a block (Sinhala A6a; each Tamil group) opens it with a heading and shared guidance.
-                const g = R.choices.groups.find((x) => x.first === choice.key);
+                const gi = R.choices.groups.findIndex((x) => x.first === choice.key);
+                const g = R.choices.groups[gi];
                 if (!g) return q;
+                const groupCount = R.choices.groups.length;
                 return (
                   <div key={`group-${g.first}`} className="space-y-3">
-                    <GroupHeading code={g.code} label={g.label} question={g.question} help={g.lookFor} done={g.keys.every(isAnswered)} />
+                    <GroupHeading
+                      code={g.code}
+                      label={g.label}
+                      question={g.question}
+                      help={g.lookFor}
+                      done={g.keys.every(isAnswered)}
+                      part={groupCount > 1 ? ui.partOf(gi + 1, groupCount) : undefined}
+                    />
                     {q}
                   </div>
                 );
@@ -901,9 +940,12 @@ function LevelQuestion(props: {
   onNa: () => void;
   /** One of the A6 sub-questions (indented under the A6 heading). */
   sub?: boolean;
+  /** Worst-first scales: show each level as a card with what it means, instead of one row of names. */
+  detailed?: boolean;
 }) {
   const { ui, choices, showCodes } = useContext(RubricCtx);
   const worstFirst = !!choices?.worstFirst;
+  const cards = worstFirst && !!props.detailed;
   const [open, setOpen] = useState(false);
   const chosen = props.options.find((o) => o.value === props.value);
   return (
@@ -935,6 +977,33 @@ function LevelQuestion(props: {
           </dl>
         </div>
       )}
+      {cards ? (
+        <div className="mt-1.5 space-y-1" role="radiogroup" aria-label={showCodes ? `${props.code} ${props.label}` : props.label}>
+          {props.options.map((o, i) => {
+            const on = props.value === o.value && !props.na;
+            return (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => props.onChange(o.value)}
+                className={cn(
+                  "flex w-full items-stretch gap-2.5 overflow-hidden rounded-md border text-left text-xs transition",
+                  on ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50",
+                )}
+              >
+                {/* Red (worst) to green (best), the same colours as the scale bar. */}
+                <span aria-hidden className="w-1.5 shrink-0" style={{ background: scaleColor(i, props.options.length) }} />
+                <span className="min-w-0 flex-1 py-1.5 pr-2">
+                  <span className="font-semibold">{o.name}</span>
+                  <span className={cn("block leading-snug", on ? "text-primary-foreground/90" : "text-muted-foreground")}>{o.description}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
       <div
         className={cn("mt-1.5 gap-1", worstFirst ? "grid" : "flex flex-wrap")}
         // Worst-first scales sit on one row of equal cells, so they read as a scale like the 1–10 buttons.
@@ -974,10 +1043,22 @@ function LevelQuestion(props: {
           </button>
         )}
       </div>
-      {worstFirst && <ScaleBar />}
-      {chosen && !props.na && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+      )}
+      {worstFirst && !cards && <ScaleBar />}
+      {chosen && !props.na && !cards && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
     </div>
   );
+}
+
+/** Colour of step i of n on a worst-first scale: rose → amber → emerald, as in ScaleBar. */
+function scaleColor(i: number, n: number) {
+  const stops = ["#e11d48", "#f59e0b", "#059669"];
+  const t = n <= 1 ? 1 : i / (n - 1);
+  return t <= 0.5 ? mix(stops[0], stops[1], t * 2) : mix(stops[1], stops[2], (t - 0.5) * 2);
+}
+function mix(a: string, b: string, t: number) {
+  const c = (h: string, k: number) => parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16);
+  return `rgb(${[0, 1, 2].map((k) => Math.round(c(a, k) + (c(b, k) - c(a, k)) * t)).join(", ")})`;
 }
 
 /** A red → green strip under a worst-first scale, so its direction reads at a glance (same colours as the 1–10 ends). */
@@ -1151,12 +1232,14 @@ function LineGapsQuestion(props: {
 }
 
 /** Heading for a block of questions (Sinhala A6; the Tamil groups), with its shared guidance behind the look-for toggle. */
-function GroupHeading(props: { code: string; label: string; question: string; help: string; done?: boolean }) {
+function GroupHeading(props: { code: string; label: string; question: string; help: string; done?: boolean; part?: string }) {
   const { ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
+  // A coloured band across the card, so a block reads as a section and not as one more question.
   return (
-    <div>
-      <div className="flex items-baseline gap-1.5 text-sm">
+    <div className="-mx-4 mt-2 border-y border-primary/20 bg-brand-soft px-4 py-2.5">
+      {props.part && <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">{props.part}</p>}
+      <div className="flex items-baseline gap-1.5 text-base">
         {showCodes && props.code && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
         {props.done && <Check className="size-4 shrink-0 self-center text-emerald-600" aria-hidden />}
