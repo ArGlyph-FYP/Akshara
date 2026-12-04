@@ -93,11 +93,11 @@ export function Tour({ studyId }: { studyId: string }) {
       body: (
         <div className="space-y-3">
           <p>
-            <b>A1–A5, A7, A8</b> සඳහා ඡේදයට වඩාත්ම ගැළපෙන විස්තරය ඇති විකල්පය තෝරන්න:
+            <b>A1–A5, A7, A8b</b> සඳහා ඡේදයට වඩාත්ම ගැළපෙන විස්තරය ඇති විකල්පය තෝරන්න:
           </p>
           <p className="rounded-lg bg-muted/60 p-3">{LEVEL_NAMES.join(" · ")}</p>
           <p>
-            <b>A6 පරතරය</b> හි කෙටි ප්‍රශ්න තුනක් ඇත (වචනය තුළ, වචන අතර, පේළි අතර). පැහැදිලිව පෙනෙන ගැටලු ඇති තැන් ගණන අනුව මට්ටමක් තෝරන්න:
+            <b>A6 පරතරය</b> හි කෙටි ප්‍රශ්න තුනක් ඇත (අකුරු අතර, වචන අතර, පේළි අතර). A6a–A6c සහ <b>A8a ඇලවීම</b> සඳහා, පැහැදිලිව පෙනෙන ගැටලු ඇති තැන් ගණන අනුව මට්ටමක් තෝරන්න:
           </p>
           <p className="rounded-lg bg-muted/60 p-3">{COUNT_NAMES.map((n, i) => `${i}: ${n}`).join(" · ")}</p>
           <p className="text-muted-foreground">

@@ -128,7 +128,7 @@ const SI: FormRubric = {
   bandNames: si.BAND_NAMES,
   overall: si.OVERALL,
   legibility: si.LEGIBILITY,
-  // v12 order: O, L, then A1–A8.
+  // Order: O, L, then A1–A8b.
   legibilityFirst: true,
   criteriaIntro: si.CRITERIA_INTRO,
   criterionText: (key) => {

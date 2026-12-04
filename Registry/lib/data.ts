@@ -119,7 +119,7 @@ export async function getUsersByIds(uids: string[]): Promise<(UserDoc & { uid: s
   return out;
 }
 
-/** The fixed main-study criteria (A1–A8, Rubric v1). */
+/** The fixed main-study criteria (Sinhala A1–A8b, Tamil C1–C8). */
 export function criteriaFor(script: Script): Criterion[] {
   return rubricCriteria(script);
 }
