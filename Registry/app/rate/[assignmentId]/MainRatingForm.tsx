@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, PanelRightClose, SquareDashedMousePointer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, Minus, PanelRightClose, Plus, SquareDashedMousePointer, X } from "lucide-react";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -1017,9 +1017,11 @@ function AnsweredBar(props: { done: number; of: number; label: string }) {
 }
 
 /**
- * Tamil C7: the rater writes the number of lines and of line gaps with a problem; the level (None … Many) follows from
- * them and shows as soon as both fit together.
+ * Tamil C7: the rater sets the number of lines with − / +, then taps each line gap with a problem while looking at the
+ * scan. The form counts the tapped gaps, so nobody has to count in their head; the level (None … Many) follows from the
+ * two numbers. Only the two numbers are saved, as before.
  */
+const MAX_LINES = 50; // the most lineGapLevel accepts
 function LineGapsQuestion(props: {
   id: string;
   code: string;
@@ -1035,20 +1037,30 @@ function LineGapsQuestion(props: {
 }) {
   const { ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
-  const [lines, setLines] = useState(props.value ? String(props.value.lines) : "");
-  const [affected, setAffected] = useState(props.value ? String(props.value.affected) : "");
-  const n = Number(lines);
-  const k = Number(affected);
-  const level = lines !== "" && affected !== "" ? props.levelOf(n, k) : null;
+  const [lines, setLines] = useState<number | null>(props.value?.lines ?? null);
+  /** Tapped gaps: gap g lies between lines g and g + 1. Only their count is saved. */
+  const [marked, setMarked] = useState<Set<number>>(
+    () => new Set(Array.from({ length: props.value?.affected ?? 0 }, (_, i) => i + 1)),
+  );
+  const gaps = lines === null ? 0 : lines - 1;
+  const level = lines === null ? null : props.levelOf(lines, marked.size);
   const chosen = level === null ? null : props.options.find((o) => o.value === level);
-  const gaps = Number.isInteger(n) && n >= 1 ? n - 1 : null;
-  const update = (l: string, a: string) => {
+  const update = (l: number | null, m: Set<number>) => {
+    // Fewer lines: drop taps on gaps that no longer exist.
+    const kept = l === null ? new Set<number>() : new Set([...m].filter((g) => g < l));
     setLines(l);
-    setAffected(a);
-    const lv = l !== "" && a !== "" ? props.levelOf(Number(l), Number(a)) : null;
-    props.onChange(lv === null ? null : { lines: Number(l), affected: Number(a) }, lv);
+    setMarked(kept);
+    const lv = l === null ? null : props.levelOf(l, kept.size);
+    props.onChange(lv === null || l === null ? null : { lines: l, affected: kept.size }, lv);
   };
-  const field = "h-9 w-20 rounded-md border bg-card px-2 text-sm tabular-nums";
+  const setLineCount = (raw: number) => update(Number.isFinite(raw) ? Math.min(MAX_LINES, Math.max(1, Math.round(raw))) : null, marked);
+  const toggle = (g: number) => {
+    const m = new Set(marked);
+    if (m.has(g)) m.delete(g);
+    else m.add(g);
+    update(lines, m);
+  };
+  const step = "flex size-10 shrink-0 items-center justify-center rounded-md border bg-card transition hover:bg-muted disabled:opacity-40";
   return (
     <div id={props.id} className="scroll-mt-24">
       <div className="flex items-baseline gap-1.5 text-sm">
@@ -1078,31 +1090,62 @@ function LineGapsQuestion(props: {
           </dl>
         </div>
       )}
-      <div className="mt-1.5 flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-xs text-muted-foreground">
-          <span className="block">{props.text.lines}</span>
-          <input type="number" inputMode="numeric" min={1} max={50} className={field} value={lines} onChange={(e) => update(e.target.value, affected)} />
-        </label>
-        <label className="space-y-1 text-xs text-muted-foreground">
-          <span className="block">
-            {props.text.affected}
-            {gaps !== null && <span className="ml-1">(0–{gaps})</span>}
-          </span>
+      <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+        <span className="block">{props.text.lines}</span>
+        <div className="flex items-center gap-1.5">
+          <button type="button" className={step} aria-label={props.text.fewer} disabled={lines === null || lines <= 1} onClick={() => lines !== null && setLineCount(lines - 1)}>
+            <Minus className="size-4" />
+          </button>
           <input
             type="number"
             inputMode="numeric"
-            min={0}
-            max={gaps ?? undefined}
-            className={field}
-            value={affected}
-            onChange={(e) => update(lines, e.target.value)}
+            min={1}
+            max={MAX_LINES}
+            aria-label={props.text.lines}
+            className="h-10 w-16 rounded-md border bg-card px-2 text-center text-base font-semibold text-foreground tabular-nums"
+            value={lines ?? ""}
+            onChange={(e) => setLineCount(e.target.value === "" ? NaN : Number(e.target.value))}
           />
-        </label>
-        {chosen && <span className="rounded-md border border-primary bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground">{chosen.name}</span>}
+          <button type="button" className={step} aria-label={props.text.more} disabled={lines !== null && lines >= MAX_LINES} onClick={() => setLineCount((lines ?? 0) + 1)}>
+            <Plus className="size-4" />
+          </button>
+        </div>
       </div>
-      {gaps !== null && <p className="mt-1 text-xs text-muted-foreground">{props.text.hint(gaps)}</p>}
-      {lines !== "" && affected !== "" && level === null && gaps !== null && <p className="mt-1 text-xs text-destructive">{props.text.invalid(gaps)}</p>}
-      {chosen && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+      {lines !== null && gaps === 0 && <p className="mt-2 text-xs text-muted-foreground">{props.text.oneLine}</p>}
+      {gaps > 0 && (
+        <div className="mt-3 space-y-1.5">
+          <p className="text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{props.text.affected}.</span> {props.text.tapGaps}
+          </p>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={props.text.affected}>
+            {Array.from({ length: gaps }, (_, i) => i + 1).map((g) => {
+              const on = marked.has(g);
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(g)}
+                  className={cn(
+                    "flex h-10 min-w-12 items-center justify-center gap-1 rounded-md border px-2 text-sm font-medium tabular-nums transition",
+                    on ? "border-rose-600 bg-rose-600 text-white" : "bg-card hover:border-primary",
+                  )}
+                >
+                  {on && <X className="size-3.5" aria-hidden />}
+                  {g}–{g + 1}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs font-medium text-foreground tabular-nums">{props.text.count(marked.size, gaps)}</p>
+        </div>
+      )}
+      {chosen && (
+        <p className="mt-2 text-xs">
+          <span className="rounded-md border border-primary bg-primary px-2 py-0.5 font-medium text-primary-foreground">{chosen.name}</span>{" "}
+          <span className="text-primary">{chosen.description}</span>
+        </p>
+      )}
     </div>
   );
 }

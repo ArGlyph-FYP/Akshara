@@ -541,17 +541,27 @@ export const CRITERIA_INTRO = "மூன்று பிரிவுகளைய
 export const CRITERIA_INTRO_EN = "Rate the three groups in order. Choose one answer for each criterion; tap “Look for” to see what to judge.";
 
 /** C7 inputs: the number of lines, and of line gaps with a problem. */
+/**
+ * C7 on the form: the rater sets the number of lines with − / +, then taps each line gap with a problem
+ * ("1–2" is the gap between lines 1 and 2); the form counts the tapped gaps.
+ */
 export const LINE_GAPS = {
   lines: "வரிகளின் எண்ணிக்கை",
+  fewer: "ஒரு வரி குறைவு",
+  more: "ஒரு வரி கூடுதல்",
   affected: "பாதிக்கப்பட்ட வரி இடைவெளிகள்",
-  hint: (n: number) => `${n} வரி இடைவெளிகள்`,
-  invalid: (n: number) => `பாதிக்கப்பட்ட இடைவெளிகள் 0 முதல் ${n} வரை இருக்க வேண்டும்.`,
+  tapGaps: "படத்தைப் பார்த்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள் (1–2 = வரி 1-க்கும் வரி 2-க்கும் இடையே). குறை இல்லையெனில் எதையும் தட்ட வேண்டாம்.",
+  count: (k: number, n: number) => `பாதிக்கப்பட்டவை: ${k} / ${n} இடைவெளிகள்`,
+  oneLine: "ஒரே வரி: வரி இடைவெளி இல்லை.",
 };
 export const LINE_GAPS_EN: typeof LINE_GAPS = {
   lines: "Number of lines",
+  fewer: "One line fewer",
+  more: "One line more",
   affected: "Affected line gaps",
-  hint: (n) => `${n} line gap${n === 1 ? "" : "s"}`,
-  invalid: (n) => `Affected gaps must be from 0 to ${n}.`,
+  tapGaps: "Look at the scan and tap each gap with a problem (1–2 = between lines 1 and 2). If there is none, tap nothing.",
+  count: (k, n) => `${k} of ${n} gap${n === 1 ? "" : "s"} affected`,
+  oneLine: "One line: there are no line gaps.",
 };
 
 /** Which criterion owns a problem (help dialog). The rubric gives this table in English. */
