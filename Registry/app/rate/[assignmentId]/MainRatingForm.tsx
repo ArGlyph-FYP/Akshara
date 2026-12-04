@@ -384,7 +384,7 @@ export function MainRatingForm(props: {
                 !drawMode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Hand className="size-4" /> {ui.move}
+              <Hand className="size-4 shrink-0" /> {ui.move}
             </button>
             <button
               type="button"
@@ -396,11 +396,12 @@ export function MainRatingForm(props: {
                 showMarks();
               }}
               className={cn(
-                "flex items-center gap-1.5 rounded px-2.5 py-1 text-sm",
+                // A long label (Tamil) wraps to two lines on phones: keep the icon full size and the text left-aligned.
+                "flex items-center gap-1.5 rounded px-2.5 py-1 text-left text-sm leading-tight",
                 drawMode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <SquareDashedMousePointer className="size-4" /> {ui.draw}
+              <SquareDashedMousePointer className="size-4 shrink-0" /> {ui.draw}
             </button>
           </div>
           {regions.length > 0 && (
