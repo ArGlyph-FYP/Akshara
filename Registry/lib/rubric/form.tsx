@@ -103,6 +103,9 @@ export interface FormUi {
   removedAll: string;
   removedOne: string;
   missing: string;
+  /** Phones: the floating button that shows the scan in a panel at the bottom while the questions are on screen. */
+  showScan: string;
+  hideScan: string;
   /** Progress line above the questions, e.g. "8 / 12 answered". */
   answered: (done: number, of: number) => string;
   weakTitle: string;
@@ -204,6 +207,8 @@ const SI: FormRubric = {
     removedOne: "කොටුව ඉවත් කළා",
     missing: "තවම පිළිතුරු නොදුන්: ",
     answered: (done, of) => `පිළිතුරු දුන්: ${done} / ${of}`,
+    showScan: "රූපය පෙන්වන්න",
+    hideScan: "රූපය සඟවන්න",
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
     clearAll: "සියල්ල clear කරන්න",
@@ -319,8 +324,8 @@ function taChoices(english: boolean): ChoiceRubric {
       keys: ta.CRITERIA.filter((c) => c.group === g.key).map((c) => c.key),
       code: "",
       label: english ? g.labelEn : g.label,
-      question: g.question,
-      lookFor: g.lookFor,
+      question: english ? g.question : g.questionTa,
+      lookFor: english ? g.lookFor : g.lookForTa,
     })),
     worstFirst: true,
     na: null,
@@ -331,20 +336,20 @@ function taChoices(english: boolean): ChoiceRubric {
     withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
     problemTitle: english ? "Which criterion owns a problem" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
     // Raters see the criterion's name (in the form's language) instead of its code.
-    problemMap: ta.PROBLEM_MAP.map((p) => {
+    problemMap: (english ? ta.PROBLEM_MAP : ta.PROBLEM_MAP_TA).map((p) => {
       const c = ta.CRITERIA.find((x) => x.code === p.code);
       return { ...p, code: c ? (english ? c.labelEn : c.label) : p.code };
     }),
-    problemNote: ta.PROBLEM_MAP_NOTE,
+    problemNote: english ? ta.PROBLEM_MAP_NOTE : ta.PROBLEM_MAP_NOTE_TA,
     tieBreaksTitle: english ? "Quick tie-breaks" : "விரைவுத் தீர்வுகள்",
-    tieBreaks: ta.TIE_BREAKS,
+    tieBreaks: english ? ta.TIE_BREAKS : ta.TIE_BREAKS_TA,
   };
 }
 
-/** Tamil criterion text for the form (labels Tamil; "what to judge" stays English, as in the rubric). */
+/** Tamil criterion text for the form, in Tamil or English. */
 const taCriterionText = (english: boolean) => (key: string) => {
   const c = ta.criterionText(key);
-  return c && { code: c.code, label: english ? c.labelEn : c.label, lookFor: c.lookFor, bands: null };
+  return c && { code: c.code, label: english ? c.labelEn : c.label, lookFor: english ? c.lookFor : c.lookForTa, bands: null };
 };
 
 /** Tamil form wording is a first draft; a native Tamil reviewer must check it before the pilot. */
@@ -399,6 +404,8 @@ const TA: FormRubric = {
     removedOne: "பெட்டி நீக்கப்பட்டது",
     missing: "இன்னும் பதிலளிக்கவில்லை: ",
     answered: (done, of) => `பதிலளித்தவை: ${done} / ${of}`,
+    showScan: "படத்தைக் காட்டு",
+    hideScan: "படத்தை மறை",
     weakTitle: "குறைபாடுள்ள பகுதிகள்",
     weakHint: "— ஒன்றைத் தட்டி விவரங்களைத் தேர்ந்தெடுக்கவும்",
     clearAll: "எல்லாவற்றையும் நீக்கு",
@@ -483,6 +490,8 @@ const TA_EN: FormRubric = {
     removedOne: "Box removed",
     missing: "Not answered yet: ",
     answered: (done, of) => `${done} / ${of} answered`,
+    showScan: "Show scan",
+    hideScan: "Hide scan",
     weakTitle: "Weak areas",
     weakHint: "— tap one to choose details",
     clearAll: "Clear all",

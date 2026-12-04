@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, PanelRightClose, SquareDashedMousePointer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, PanelRightClose, SquareDashedMousePointer, X } from "lucide-react";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -219,6 +219,22 @@ export function MainRatingForm(props: {
       return n;
     });
 
+  // Phones: once the scan has scrolled out of view, a button opens it in a panel at the bottom of the screen, so the
+  // rater can look at the handwriting while answering. The panel closes by itself when the scan is back in view.
+  const scanRef = useRef<HTMLDivElement>(null);
+  const [scanInView, setScanInView] = useState(true);
+  const [scanDock, setScanDock] = useState(false);
+  useEffect(() => {
+    const el = scanRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => {
+      setScanInView(e.isIntersecting);
+      if (e.isIntersecting) setScanDock(false);
+    }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // On wide screens the list of boxes scrolls on its own: bring the selected box to its top (without moving the page).
   const listRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -276,6 +292,15 @@ export function MainRatingForm(props: {
     next();
   }
 
+  const annotBoxes = regions.map((r, i) => ({
+    ...r,
+    color: tagColor(regionTag(r)),
+    dashed: !!r.flag,
+    label: `${boxLabel(r)}${r.severity === 3 && !r.flag ? " · 3" : ""}`,
+    hidden: isHidden(r),
+    dim: selected !== null && selected !== i,
+  }));
+
   const legibilityQuestion = (
     <ScoreQuestion
       id="q-L"
@@ -294,7 +319,13 @@ export function MainRatingForm(props: {
 
   return (
     <RubricCtx.Provider value={R}>
-    <main className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <main
+      className={cn(
+        "mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_420px]",
+        // Room under the last question for the scan panel on phones.
+        scanDock && "pb-[52vh] lg:pb-4",
+      )}
+    >
       <div className="flex min-w-0 flex-col gap-2 lg:h-[calc(100vh-5rem)]">
         <div className="flex items-center gap-2 text-sm">
           {props.block && (
@@ -394,7 +425,7 @@ export function MainRatingForm(props: {
           <p className="px-0.5 text-xs text-muted-foreground">{drawMode ? ui.hintDraw : ui.hintMove}</p>
         )}
         <div className="flex flex-col gap-2 lg:min-h-[200px] lg:flex-1 lg:flex-row">
-          <div className="min-w-0 lg:flex-1">
+          <div ref={scanRef} className="min-w-0 lg:flex-1">
           <ImageAnnotator
             src={props.imageSrc}
             heightClass="h-[45vh] lg:h-full"
@@ -408,14 +439,7 @@ export function MainRatingForm(props: {
             onRemove={removeRegion}
             overlayOpacity={opacity}
             draftColor={tagColor(tag)}
-            boxes={regions.map((r, i) => ({
-              ...r,
-              color: tagColor(regionTag(r)),
-              dashed: !!r.flag,
-              label: `${boxLabel(r)}${r.severity === 3 && !r.flag ? " · 3" : ""}`,
-              hidden: isHidden(r),
-              dim: selected !== null && selected !== i,
-            }))}
+            boxes={annotBoxes}
           />
           </div>
           <LayersPanel
@@ -681,6 +705,43 @@ export function MainRatingForm(props: {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Phones only: look at the scan while answering. */}
+      {scanDock ? (
+        <section
+          aria-label={ui.showScan}
+          className="fixed inset-x-0 bottom-0 z-40 flex h-[50vh] flex-col rounded-t-2xl border-t bg-card shadow-[0_-8px_30px_rgba(0,0,0,0.15)] lg:hidden"
+        >
+          <div className="flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-sm">
+            <ImageIcon className="size-4 text-muted-foreground" aria-hidden />
+            <span className="font-medium">{ui.paragraph(props.position, props.total)}</span>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setScanDock(false)}>
+              <X /> {ui.hideScan}
+            </Button>
+          </div>
+          <div className="min-h-0 flex-1 p-1.5">
+            <ImageAnnotator
+              src={props.imageSrc}
+              heightClass="h-full"
+              minScale={1}
+              selected={selected}
+              onSelect={setSelected}
+              showLabels
+              overlayOpacity={opacity}
+              boxes={annotBoxes}
+            />
+          </div>
+        </section>
+      ) : (
+        !scanInView && (
+          <Button
+            className="fixed right-4 bottom-4 z-40 h-11 rounded-full px-4 shadow-lg lg:hidden"
+            onClick={() => setScanDock(true)}
+          >
+            <ImageIcon /> {ui.showScan}
+          </Button>
+        )
+      )}
     </main>
     </RubricCtx.Provider>
   );
