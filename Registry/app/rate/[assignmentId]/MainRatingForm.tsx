@@ -589,6 +589,8 @@ export function MainRatingForm(props: {
                 </Button>
               )}
             </div>
+            {/* Kept out of the instructions dialog so it stays short; open it here whenever a problem is hard to place. */}
+            {R.choices && <ProblemTable choices={R.choices} />}
             {criteria.map((c) => {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
@@ -711,11 +713,13 @@ export function MainRatingForm(props: {
       </aside>
 
       <Dialog open={help} onOpenChange={setHelp}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
+        {/* Header and start button stay put; only the middle scrolls, so the start button is always in view. */}
+        <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+          <DialogHeader className="shrink-0 border-b px-4 pt-4 pr-12 pb-3">
             <DialogTitle>{ui.helpTitle}</DialogTitle>
             <DialogDescription>{ui.help}</DialogDescription>
           </DialogHeader>
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
           {R.helpGroups ? (
             <HelpGroups groups={R.helpGroups} onSwitchLang={englishR ? switchLang : null} />
           ) : (
@@ -736,8 +740,9 @@ export function MainRatingForm(props: {
               ))}
             </div>
           </div>
-          {R.choices && <ProblemTable choices={R.choices} />}
-          <DialogFooter>
+          {R.choices && <p className="text-xs text-muted-foreground">{ui.problemsWhere(R.choices.problemTitle)}</p>}
+          </div>
+          <DialogFooter className="mx-0 mb-0 shrink-0">
             <Button className="w-full" onClick={() => setHelp(false)}>
               {ui.start}
             </Button>
@@ -1276,12 +1281,16 @@ function Check2(props: { id?: string; checked: boolean; onChange: (v: boolean) =
   );
 }
 
-/** Help dialog (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
+/** Folded reference above the questions (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
 function ProblemTable({ choices }: { choices: ChoiceRubric }) {
   const { showCodes } = useContext(RubricCtx);
   return (
-    <details className="rounded-lg border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">{choices.problemTitle}</summary>
+    <details className="group rounded-lg border bg-muted/30 px-3 py-2 text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
+        <Info className="size-4 shrink-0 text-primary" aria-hidden />
+        <span className="min-w-0 flex-1">{choices.problemTitle}</span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
       <p className="mt-2 text-xs text-muted-foreground">{choices.problemNote}</p>
       {showCodes ? (
         <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs leading-relaxed">

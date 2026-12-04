@@ -111,6 +111,8 @@ export interface FormUi {
   meaningsHide: string;
   /** A block of questions ("Part 1 of 3"). */
   partOf: (i: number, of: number) => string;
+  /** Instructions dialog: where the problem table is now (above the questions). */
+  problemsWhere: (title: string) => string;
   /** Progress line above the questions, e.g. "8 / 12 answered". */
   answered: (done: number, of: number) => string;
   weakTitle: string;
@@ -217,6 +219,7 @@ const SI: FormRubric = {
     meaningsShow: "තේරුම් සමඟ පෙන්වන්න",
     meaningsHide: "නම් පමණක් පෙන්වන්න",
     partOf: (i, of) => `කොටස ${i} / ${of}`,
+    problemsWhere: (t) => `ගැටලුවක් අයත් වන්නේ කුමන ප්‍රශ්නයටදැයි විශ්වාස නැද්ද? ප්‍රශ්නවලට ඉහළින් ඇති “${t}” විවෘත කරන්න.`,
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
     clearAll: "සියල්ල clear කරන්න",
@@ -417,6 +420,7 @@ const TA: FormRubric = {
     meaningsShow: "விளக்கங்களுடன் காட்டு",
     meaningsHide: "பெயர்களை மட்டும் காட்டு",
     partOf: (i, of) => `பகுதி ${i} / ${of}`,
+    problemsWhere: (t) => `ஒரு குறை எந்தக் கேள்விக்கு உரியது என்று தெரியவில்லையா? கேள்விகளுக்கு மேலே உள்ள “${t}” என்பதைத் திறக்கவும்.`,
     weakTitle: "குறைபாடுள்ள பகுதிகள்",
     weakHint: "— ஒன்றைத் தட்டி விவரங்களைத் தேர்ந்தெடுக்கவும்",
     clearAll: "எல்லாவற்றையும் நீக்கு",
@@ -506,6 +510,7 @@ const TA_EN: FormRubric = {
     meaningsShow: "Show what each level means",
     meaningsHide: "Show level names only",
     partOf: (i, of) => `Part ${i} of ${of}`,
+    problemsWhere: (t) => `Not sure which question a problem belongs to? Open “${t}” above the questions.`,
     weakTitle: "Weak areas",
     weakHint: "— tap one to choose details",
     clearAll: "Clear all",
