@@ -289,12 +289,12 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     titleEn: "Three groups",
     points: [
       "வரிசையாக மதிப்பிடுங்கள்: எழுத்து நிலை → சொல், வரி அமைப்பு நிலை → பந்தி நிலை.",
-      "பெரும்பாலானவற்றுக்கு ஐந்து விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுங்கள்; சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும் குறையுள்ள இடங்களை எண்ணுங்கள்; வரி இடைவெளிக்கு வரிகளையும் பாதிக்கப்பட்ட இடைவெளிகளையும் எழுதுங்கள்.",
+      "பெரும்பாலானவற்றுக்கு ஐந்து விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுங்கள்; சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும் குறையுள்ள இடங்களை எண்ணுங்கள்; வரி இடைவெளிக்கு வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்.",
       "ஒவ்வொரு குறையையும் அதற்குரிய அளவுகோலில் ஒருமுறை மட்டும் கணக்கிடுங்கள்.",
     ],
     pointsEn: [
       "Rate in order: letter legibility, then readability, then visual design.",
-      "Most take one of five options; for spacing within words and between words, count the problem places; for line spacing, write the lines and affected line gaps.",
+      "Most take one of five options; for spacing within words and between words, count the problem places; for line spacing, set the number of lines and tap each line gap with a problem.",
       "Count each problem once, under the criterion that owns it.",
     ],
   },
