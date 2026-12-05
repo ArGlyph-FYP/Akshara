@@ -3,6 +3,7 @@ import type { Script } from "../types";
 import * as si from "./si";
 import * as ta from "./ta";
 import type { Bands, ScoreQuestion } from "./si";
+import { GUIDE_UI, siGuide, type CriterionGuide, type GuideUi } from "./si-guide";
 
 /** One short block of the help dialog: a badge (a step number, or ✕), a title and a few short points. */
 export interface HelpGroup {
@@ -29,7 +30,7 @@ export interface ChoiceGroup {
 }
 
 /**
- * Criteria answered by picking one described option (five levels, or four for counts) instead of 1–10, with the
+ * Criteria answered by picking one described option (five levels, or four for the Tamil counts) instead of 1–10, with the
  * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes;
  * Tamil v0.5.1.5 adds C7, answered with the number of lines and of affected line gaps.
  */
@@ -50,6 +51,11 @@ export interface ChoiceRubric {
   problemNote: string;
   tieBreaksTitle: string;
   tieBreaks: string[];
+  /**
+   * When set, "look for" opens a side panel with key words, examples and options (Sinhala, from Dec 2026);
+   * when null, it expands the text inline under the criterion as before (Tamil).
+   */
+  guide?: { ui: GuideUi; get: (key: string) => CriterionGuide | null } | null;
 }
 
 /** Everything the main-study form shows that depends on the script: rubric text, box tags and the form's own wording. */
@@ -159,9 +165,11 @@ const SI: FormRubric = {
       return c ? si.optionsFor(c) : [];
     },
     groups: [{ first: "a6a", ...si.A6_GROUP }],
-    na: si.NA_LABEL,
-    copyError: si.COPY_ERROR_Q,
-    unscorable: si.UNSCORABLE_Q,
+    // "Not applicable" removed from the Sinhala form (5 Dec 2026); ratings store an empty notApplicable list.
+    na: null,
+    // Copy-error and unscorable boxes removed from the Sinhala form (5 Dec 2026); ratings store both as false.
+    copyError: null,
+    unscorable: null,
     lineGaps: null,
     required: "(අනිවාර්යයි)",
     withinBand: si.WITHIN_BAND_HOWTO,
@@ -170,6 +178,7 @@ const SI: FormRubric = {
     problemNote: si.PROBLEM_MAP_NOTE,
     tieBreaksTitle: "ඉක්මන් තීරණ",
     tieBreaks: si.TIE_BREAKS,
+    guide: { ui: GUIDE_UI, get: siGuide },
   },
   issueTags: si.ISSUE_TAGS,
   partsKey: "a1",
@@ -209,7 +218,7 @@ const SI: FormRubric = {
     start: "හරි, ආරම්භ කරමු",
     lookFor: "බලන්න",
     details: "විස්තර",
-    moreFlags: "+ වෙනත් ලකුණු (කියවිය නොහැකි අකුර, පිටපත් කිරීමේ දෝෂ, කපා හැරීම)",
+    moreFlags: "+ වෙනත් ලකුණු (කියවිය නොහැකි අකුර, කපා හැරීම)",
     show: "පෙන්වන්න",
     hide: "සඟවන්න",
     layers: "ස්ථර",
@@ -328,6 +337,7 @@ function taChoices(english: boolean): ChoiceRubric {
     problemNote: ta.PROBLEM_MAP_NOTE,
     tieBreaksTitle: english ? "Quick tie-breaks" : "விரைவுத் தீர்வுகள்",
     tieBreaks: ta.TIE_BREAKS,
+    guide: null,
   };
 }
 
