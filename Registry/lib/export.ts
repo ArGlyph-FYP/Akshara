@@ -116,7 +116,7 @@ export function buildExport(data: ExportData, opts: ExportOptions): ExportBuild 
     })),
   );
 
-  // Criteria of both scripts (Sinhala a1…a8, a6a…a6c; Tamil c1…c8); their IDs never clash.
+  // Criteria of both scripts (Sinhala a1…a7, a6a…a6c, a8a, a8b; Tamil c1…c8); their IDs never clash.
   const criteria = [...data.criteria]
     .sort((a, b) => a.script.localeCompare(b.script) || a.rubricVersion - b.rubricVersion || a.order - b.order);
   const criterionById = new Map(criteria.map((c) => [c.id, c]));

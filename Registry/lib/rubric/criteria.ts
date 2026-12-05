@@ -4,10 +4,10 @@ import { CRITERIA as TA_CRITERIA, RUBRIC_VERSION as TA_RUBRIC_VERSION } from "./
 
 /**
  * The main-study criteria are fixed in code, not in the database, so every survey and export uses the same set.
- * Sinhala: rubric v_final (11 Nov 2026; stored as version 12, same answers as v12): A1–A5, A7, A8 on five levels (1 = Very weak … 5 = Excellent) and
- * A6a–A6c on four (0 = None … 3 = Many). Tamil: rubric v0.5.1.5 (27 Nov 2026; stored as version 5): C1, C2, C3, C8, C6,
+ * Sinhala: rubric Sinhala version v2 (4 Dec 2026; stored as version 13): A1–A5, A7, A8b on five levels (1 = Very weak … 5 = Excellent) and
+ * A6a–A6c, A8a on four (0 = None … 3 = Many). Tamil: rubric v0.5.1.5 (27 Nov 2026; stored as version 5): C1, C2, C3, C8, C6,
  * D1, D2 on five levels and C4, C5, C7 on four (C7 from the lines and affected line gaps the rater writes).
- * IDs are the keys (a1…a8, a6a…a6c, c1…c8, d1, d2), which is also how ratings store criterion scores.
+ * IDs are the keys (a1…a7, a6a…a6c, a8a, a8b, c1…c8, d1, d2), which is also how ratings store criterion scores.
  */
 export const RUBRIC_VERSIONS: Record<Script, number> = { si: SI_RUBRIC_VERSION, ta: TA_RUBRIC_VERSION };
 export const rubricVersionFor = (script: Script) => RUBRIC_VERSIONS[script];

@@ -3,6 +3,7 @@ import { surveyText } from "@/app/_survey/i18n";
 import { requireRater } from "@/lib/auth";
 import { getStudy, raterQueue } from "@/lib/data";
 import { formSize } from "@/lib/public";
+import { isAccountsStudy } from "@/lib/types";
 import { MoreButton } from "./MoreButton";
 
 /** Main study: end of a form. Thanks the reader and offers another form of samples. */
@@ -15,6 +16,16 @@ export default async function FormDone({ searchParams }: { searchParams: Promise
   if (next) redirect(`/rate/${next.id}`);
   const t = surveyText(study.script);
   const rated = items.filter((a) => a.status === "done" && a.kind !== "repeat").length;
+  // Accounts studies hand each rater every sample at once, so there is no "rate more" here.
+  if (isAccountsStudy(study)) {
+    return (
+      <main className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
+        <h1 className="text-2xl font-semibold tracking-tight">{t.doneTitle}</h1>
+        <p className="text-sm text-muted-foreground">{t.doneBody(rated)}</p>
+        <p className="text-sm text-muted-foreground">{t.allDone}</p>
+      </main>
+    );
+  }
   const canMore = study.open && !!study.publicOpen;
   return (
     <main className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">

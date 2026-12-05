@@ -5,6 +5,7 @@ import { deflateSync } from "node:zlib";
 import { planAllToAll, planAssignments } from "../lib/assign";
 import { newId, newWriterId, formatCode } from "../lib/codes";
 import { seededRandom } from "../lib/random";
+import { raterEmail } from "../lib/rater-login";
 import type { Assignment, Participant, Phase, Sample, Script, Study, UserDoc } from "../lib/types";
 import { auth, bucket, db } from "./admin-app";
 
@@ -133,7 +134,7 @@ async function main() {
       mode: "manual",
     },
     {
-      study: { script: "si", type: "rubric", title: "Sinhala main study (demo)", instructions: "", sampleIds: siMain.map((s) => s.id), open: true, overallScale: { min: 1, max: 10 }, legibilityScale: { min: 1, max: 10 }, rubricVersion: 12, publicToken: "demo-si-main", publicOpen: true, perReader: 10, repeatPct: 10, targetPerSample: 5, maxPerSample: 10, createdAt: Date.now() + 1 },
+      study: { script: "si", type: "rubric", title: "Sinhala main study (demo)", instructions: "", sampleIds: siMain.map((s) => s.id), open: true, overallScale: { min: 1, max: 10 }, legibilityScale: { min: 1, max: 10 }, rubricVersion: 13, publicToken: "demo-si-main", publicOpen: true, perReader: 10, repeatPct: 10, targetPerSample: 5, maxPerSample: 10, createdAt: Date.now() + 1 },
       samples: siMain,
       mode: "random",
     },
@@ -157,9 +158,21 @@ async function main() {
     await batch.commit();
   }
 
+  // An accounts study: only the rater login "nimal" can sign in (made after the studies above, so it isn't in them).
+  // Its samples are handed out when Nimal first signs in.
+  const nimal = await user(raterEmail("nimal"), "Nimal (demo rater login)", "rater", ["si"]);
+  await db.collection("users").doc(nimal).update({ username: "nimal" });
+  await db.collection("counters").doc("raters").set({ nextNumber: aliasN });
+  await db.collection("studies").doc(newId()).set({
+    script: "si", type: "rubric", access: "accounts", raterIds: [nimal], title: "Sinhala main study, rater logins (demo)", instructions: "",
+    sampleIds: siMain.map((s) => s.id), open: true, overallScale: { min: 1, max: 10 }, legibilityScale: { min: 1, max: 10 }, rubricVersion: 13,
+    publicToken: "demo-si-raters", publicOpen: true, perReader: 10, repeatPct: 10, createdAt: Date.now() + 2,
+  } satisfies Omit<Study, "id">);
+
   console.log(`✓ Seeded. Admin: admin@akshara.test (uid ${adminUid}); raters: rater1..3.si@akshara.test, rater1.ta@akshara.test`);
   console.log(`  Password for every demo account: ${DEMO_PASSWORD}`);
   console.log("  Public survey links: http://localhost:3000/sin/survey/demo-si (Sinhala), /tam/survey/demo-ta (Tamil, 2 samples per reader)");
+  console.log(`  Rater-login study: http://localhost:3000/sin/survey/demo-si-raters (username nimal, password ${DEMO_PASSWORD})`);
 }
 
 main().catch((e) => {

@@ -47,7 +47,7 @@ export async function GET(req: Request) {
     if (!study) return new Response("Study not found", { status: 404 });
     const samples = new Map(data.samples.map((x) => [x.id, x]));
     const main = study.type === "rubric";
-    // Main study: one column per criterion of the study's script, named by its key (a1…a8, a6a…a6c / c1…c8).
+    // Main study: one column per criterion of the study's script, named by its key (a1…a7, a6a…a6c, a8a, a8b / c1…c8).
     const crit = data.criteria.filter((c) => c.script === study.script).sort((a, b) => a.order - b.order);
     const studyRatings = data.ratings.filter((r) => r.studyId === study.id);
     // Older Sinhala ratings (Rubric v1) had decoration and crossings-out answers; only show those columns if any exist.

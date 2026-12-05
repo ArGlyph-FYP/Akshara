@@ -5,3 +5,5 @@ pillow
 pandas
 matplotlib
 jupyter
+google-cloud-vision
+rapidfuzz

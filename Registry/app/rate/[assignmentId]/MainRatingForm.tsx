@@ -41,7 +41,7 @@ const RubricCtx = createContext<FormRubric>(formRubric("si"));
 
 /**
  * Main study, one page per paragraph: optional weak-region boxes (criterion, issue tag, severity) and a comment, with
- * Sinhala (Rubric v12): O, L (1–10), A1–A5, A7, A8 (five levels), A6a–A6c (four levels), copy_error / unscorable;
+ * Sinhala (Rubric v13, Sinhala v2): O, L (1–10), A1–A5, A7, A8b (five levels), A6a–A6c, A8a (four levels), copy_error / unscorable;
  * or Tamil (v0.3): H1, L1, C1–C8 (1–10).
  */
 export function MainRatingForm(props: {
@@ -83,7 +83,7 @@ export function MainRatingForm(props: {
   const [overall, setOverall] = useState<number | null>(null);
   const [legibility, setLegibility] = useState<number | null>(null);
   const [scores, setScores] = useState<Record<string, number>>({});
-  /** Sinhala v12: criteria answered "not applicable", copy error, and an unscorable image with its reason. */
+  /** Sinhala v12+: criteria answered "not applicable", copy error, and an unscorable image with its reason. */
   const [na, setNa] = useState<Set<string>>(new Set());
   const [copyError, setCopyError] = useState(false);
   const [unscorable, setUnscorable] = useState(false);

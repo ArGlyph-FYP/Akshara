@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { clientAuth, startServerSession } from "@/lib/firebase/client";
+import { loginEmail } from "@/lib/rater-login";
 import { Logo } from "@/components/Logo";
 
 const EMAIL_KEY = "akshara:loginEmail";
@@ -21,7 +22,7 @@ type State = "idle" | "busy" | "linkSent" | "resetSent" | "finishing" | "needEma
 function message(e: unknown): string {
   if (e instanceof FirebaseError) {
     if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"].includes(e.code)) {
-      return "Firebase didn't accept this email + password. Check both with “Show” (watch for capital letters, spaces or a different saved email), or use “Forgot password?”.";
+      return "That email or username and password don't match. Check both with “Show” (watch for spaces or a different saved email). Team members can use “Forgot password?”; raters, ask the research team for a new password.";
     }
     if (e.code === "auth/too-many-requests") return "Too many attempts. Wait a few minutes or reset your password.";
     if (e.code === "auth/operation-not-allowed") return "This sign-in method isn't enabled in Firebase Authentication.";
@@ -78,7 +79,8 @@ export default function LoginPage() {
     const address = email.trim();
     if (state === "needEmail") return finishLink(address);
     setState("busy");
-    if (mode === "password") return enter(() => signInWithEmailAndPassword(clientAuth(), address, password.trim()));
+    // Raters type a username instead of an email.
+    if (mode === "password") return enter(() => signInWithEmailAndPassword(clientAuth(), loginEmail(address), password.trim()));
     setError(null);
     try {
       await sendSignInLinkToEmail(clientAuth(), address, { url: `${window.location.origin}/login`, handleCodeInApp: true });
@@ -95,6 +97,7 @@ export default function LoginPage() {
   async function forgot() {
     const address = email.trim();
     if (!address) return setError("Enter your email first, then click “Forgot password?”.");
+    if (!address.includes("@")) return setError("Rater passwords are reset by the research team. Please ask them for a new one.");
     setError(null);
     try {
       await sendPasswordResetEmail(clientAuth(), address, { url: `${window.location.origin}/login` });
@@ -109,7 +112,7 @@ export default function LoginPage() {
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
       <Logo sub="Registry" className="mb-6" />
       <h1 className="h1">Sign in</h1>
-      <p className="mt-1 text-sm text-muted-foreground">For the research team. Readers and raters join with the link you send them.</p>
+      <p className="mt-1 text-sm text-muted-foreground">For the research team, and for raters with a username and password.</p>
 
       {state === "linkSent" ? (
         <div className="card mt-6 text-sm">
@@ -149,8 +152,8 @@ export default function LoginPage() {
             </div>
           )}
           <div>
-            <label className="label" htmlFor="email">Email</label>
-            <input id="email" type="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label className="label" htmlFor="email">{mode === "password" && state !== "needEmail" ? "Email or username" : "Email"}</label>
+            <input id="email" type={mode === "password" && state !== "needEmail" ? "text" : "email"} required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           {mode === "password" && state !== "needEmail" && (
             <div>

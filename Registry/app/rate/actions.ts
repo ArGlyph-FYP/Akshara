@@ -7,7 +7,7 @@ import { col, criteriaFor, db, getStudy } from "@/lib/data";
 import { assignNextBatch } from "@/lib/public";
 import { rubricVersionFor } from "@/lib/rubric/criteria";
 import { formRubric } from "@/lib/rubric/form";
-import type { Assignment, Rating, Region, Scale } from "@/lib/types";
+import { isAccountsStudy, type Assignment, type Rating, type Region, type Scale } from "@/lib/types";
 
 export interface RatingInput {
   assignmentId: string;
@@ -188,6 +188,8 @@ export async function requestMoreBatch(studyId: string): Promise<{ next?: string
     const study = await getStudy(studyId);
     // A paused link takes no new work; readers can still finish the form they have.
     if (!study || !study.open || !study.publicOpen || study.type !== "rubric") return { error: "closed" };
+    // Accounts studies: every sample was handed out at sign-in.
+    if (isAccountsStudy(study)) return { error: "full" };
     const n = await assignNextBatch(study, s.uid);
     if (!n) return { error: "full" };
     return { next: `/rate/next?study=${study.id}` };
