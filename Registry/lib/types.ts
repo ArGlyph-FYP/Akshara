@@ -10,7 +10,7 @@ export const surveyPath = (script: Script, token: string) => `/${SURVEY_LANG[scr
 
 /**
  * A named set of scans inside one script (e.g. "Initial dataset", "School visit 2027").
- * Scans and surveys belong to one dataset; writers and their consent are shared by all datasets of the script.
+ * Scans, surveys and writers (with their consent) belong to one dataset; nothing about writers is shared between datasets.
  */
 export interface Dataset {
   id: string;
@@ -58,6 +58,8 @@ export interface UserDoc {
 export interface Participant {
   code: string;
   script: Script;
+  /** Dataset this writer belongs to. Writers are per dataset: the same code in two datasets is two people (missing: the initial dataset). */
+  datasetId?: string;
   phase: Phase;
   consentReceivedAt: number | null;
   consentVerifiedBy: string | null;

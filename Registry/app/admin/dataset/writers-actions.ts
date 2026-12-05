@@ -4,8 +4,8 @@ import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { run, str, num, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth";
-import { formatCode, newWriterId, normaliseCode } from "@/lib/codes";
-import { col, db, listStudies } from "@/lib/data";
+import { counterKey, formatCode, newWriterId, normaliseCode } from "@/lib/codes";
+import { col, db, getDataset, getParticipant, listStudies, participantRef, writerSampleDocs } from "@/lib/data";
 import { adminBucket } from "@/lib/firebase/admin";
 import type { Participant, Phase, Script } from "@/lib/types";
 
@@ -14,11 +14,25 @@ function phaseOf(v: string): Phase {
   return v;
 }
 
-function newParticipant(code: string, script: Script, phase: Phase, consentBy: string | null): Participant {
+/** The dataset a writer action is about. Writers belong to one dataset, so every action names it. */
+async function datasetFrom(fd: FormData) {
+  const dataset = await getDataset(str(fd, "datasetId"));
+  if (!dataset) throw new Error("Dataset not found");
+  return dataset;
+}
+
+/** The writer an action is about: dataset plus code. */
+async function writerFrom(fd: FormData) {
+  const dataset = await datasetFrom(fd);
+  return { script: dataset.script, datasetId: dataset.id, code: str(fd, "code") };
+}
+
+function newParticipant(code: string, script: Script, datasetId: string, phase: Phase, consentBy: string | null): Participant {
   const now = Date.now();
   return {
     code,
     script,
+    datasetId,
     phase,
     consentReceivedAt: consentBy ? now : null,
     consentVerifiedBy: consentBy,
@@ -33,21 +47,20 @@ function newParticipant(code: string, script: Script, phase: Phase, consentBy: s
 export async function issueCodes(_: ActionResult, fd: FormData) {
   return run(async () => {
     await assertAdmin();
-    const script = str(fd, "script") as Script;
-    if (script !== "si" && script !== "ta") throw new Error("Choose a script");
+    const { script, id: datasetId } = await datasetFrom(fd);
     const phase = phaseOf(str(fd, "phase"));
     const count = num(fd, "count");
     if (count < 1 || count > 200) throw new Error("Issue between 1 and 200 codes at a time");
 
     const issued = await db().runTransaction(async (tx) => {
-      const counterRef = col.counters().doc(script);
+      const counterRef = col.counters().doc(counterKey(script, datasetId));
       let next = ((await tx.get(counterRef)).data()?.nextNumber as number | undefined) ?? 1;
       const codes: string[] = [];
       while (codes.length < count) {
         const code = formatCode(script, next++);
-        if (!(await tx.get(col.participants().doc(code))).exists) codes.push(code);
+        if (!(await tx.get(participantRef(script, datasetId, code))).exists) codes.push(code);
       }
-      for (const code of codes) tx.set(col.participants().doc(code), newParticipant(code, script, phase, null));
+      for (const code of codes) tx.set(participantRef(script, datasetId, code), newParticipant(code, script, datasetId, phase, null));
       tx.set(counterRef, { nextNumber: next }, { merge: true });
       return codes;
     });
@@ -59,16 +72,18 @@ export async function issueCodes(_: ActionResult, fd: FormData) {
 export async function registerCode(_: ActionResult, fd: FormData) {
   return run(async () => {
     const s = await assertAdmin();
+    const dataset = await datasetFrom(fd);
     const parsed = normaliseCode(str(fd, "code"));
     if (!parsed) throw new Error("Codes look like SI-001 or TA-014");
+    if (parsed.script !== dataset.script) throw new Error(`${parsed.code} is not a ${dataset.name} code`);
     const phase = phaseOf(str(fd, "phase"));
     const consent = fd.get("consent") === "on";
     await db().runTransaction(async (tx) => {
-      const ref = col.participants().doc(parsed.code);
-      if ((await tx.get(ref)).exists) throw new Error(`${parsed.code} already exists`);
-      const counterRef = col.counters().doc(parsed.script);
+      const ref = participantRef(parsed.script, dataset.id, parsed.code);
+      if ((await tx.get(ref)).exists) throw new Error(`${parsed.code} already exists in ${dataset.name}`);
+      const counterRef = col.counters().doc(counterKey(parsed.script, dataset.id));
       const next = ((await tx.get(counterRef)).data()?.nextNumber as number | undefined) ?? 1;
-      tx.set(ref, newParticipant(parsed.code, parsed.script, phase, consent ? s.user.email : null));
+      tx.set(ref, newParticipant(parsed.code, parsed.script, dataset.id, phase, consent ? s.user.email : null));
       if (parsed.number >= next) tx.set(counterRef, { nextNumber: parsed.number + 1 }, { merge: true });
     });
     revalidatePath("/admin", "layout");
@@ -79,9 +94,9 @@ export async function registerCode(_: ActionResult, fd: FormData) {
 export async function setConsent(_: ActionResult, fd: FormData) {
   return run(async () => {
     const s = await assertAdmin();
-    const code = str(fd, "code");
+    const { script, datasetId, code } = await writerFrom(fd);
     const received = str(fd, "received") === "1";
-    await col.participants().doc(code).update({
+    await participantRef(script, datasetId, code).update({
       consentReceivedAt: received ? Date.now() : null,
       consentVerifiedBy: received ? s.user.email : null,
     });
@@ -92,12 +107,11 @@ export async function setConsent(_: ActionResult, fd: FormData) {
 export async function setPhase(_: ActionResult, fd: FormData) {
   return run(async () => {
     await assertAdmin();
-    const code = str(fd, "code");
+    const { script, datasetId, code } = await writerFrom(fd);
     const phase = phaseOf(str(fd, "phase"));
     const batch = db().batch();
-    batch.update(col.participants().doc(code), { phase });
-    const samples = await col.samples().where("participantCode", "==", code).get();
-    samples.docs.forEach((d) => batch.update(d.ref, { phase }));
+    batch.update(participantRef(script, datasetId, code), { phase });
+    (await writerSampleDocs(script, datasetId, code)).forEach((d) => batch.update(d.ref, { phase }));
     await batch.commit();
     revalidatePath("/admin", "layout");
   });
@@ -106,7 +120,8 @@ export async function setPhase(_: ActionResult, fd: FormData) {
 export async function saveNotes(_: ActionResult, fd: FormData) {
   return run(async () => {
     await assertAdmin();
-    await col.participants().doc(str(fd, "code")).update({ notes: str(fd, "notes").slice(0, 500) });
+    const { script, datasetId, code } = await writerFrom(fd);
+    await participantRef(script, datasetId, code).update({ notes: str(fd, "notes").slice(0, 500) });
     revalidatePath("/admin", "layout");
     return "Saved";
   });
@@ -116,11 +131,11 @@ export async function saveNotes(_: ActionResult, fd: FormData) {
 export async function withdraw(_: ActionResult, fd: FormData) {
   return run(async () => {
     await assertAdmin();
-    const code = str(fd, "code");
-    const samples = await col.samples().where("participantCode", "==", code).get();
+    const { script, datasetId, code } = await writerFrom(fd);
+    const samples = await writerSampleDocs(script, datasetId, code);
     const batch = db().batch();
-    batch.update(col.participants().doc(code), { status: "withdrawn", withdrawnAt: Date.now() });
-    for (const s of samples.docs) {
+    batch.update(participantRef(script, datasetId, code), { status: "withdrawn", withdrawnAt: Date.now() });
+    for (const s of samples) {
       batch.update(s.ref, { status: "excluded" });
       const pending = await col.assignments().where("sampleId", "==", s.id).where("status", "==", "pending").get();
       pending.docs.forEach((a) => batch.delete(a.ref));
@@ -134,13 +149,13 @@ export async function withdraw(_: ActionResult, fd: FormData) {
 export async function reinstate(_: ActionResult, fd: FormData) {
   return run(async () => {
     await assertAdmin();
-    const code = str(fd, "code");
-    const p = (await col.participants().doc(code).get()).data() as Participant | undefined;
+    const { script, datasetId, code } = await writerFrom(fd);
+    const p = await getParticipant(script, datasetId, code);
     if (!p) throw new Error("Not found");
-    const samples = await col.samples().where("participantCode", "==", code).get();
+    const samples = await writerSampleDocs(script, datasetId, code);
     const batch = db().batch();
-    batch.update(col.participants().doc(code), { status: "active", withdrawnAt: null });
-    samples.docs.filter((d) => d.data().imagePath).forEach((d) => batch.update(d.ref, { status: "uploaded" }));
+    batch.update(participantRef(script, datasetId, code), { status: "active", withdrawnAt: null });
+    samples.filter((d) => d.data().imagePath).forEach((d) => batch.update(d.ref, { status: "uploaded" }));
     await batch.commit();
     revalidatePath("/admin", "layout");
   });
@@ -150,13 +165,13 @@ export async function reinstate(_: ActionResult, fd: FormData) {
 export async function purge(_: ActionResult, fd: FormData) {
   return run(async () => {
     await assertAdmin();
-    const code = str(fd, "code");
-    const p = (await col.participants().doc(code).get()).data() as Participant | undefined;
+    const { script, datasetId, code } = await writerFrom(fd);
+    const p = await getParticipant(script, datasetId, code);
     if (p?.status !== "withdrawn") throw new Error("Withdraw the participant first");
-    const samples = await col.samples().where("participantCode", "==", code).get();
+    const samples = await writerSampleDocs(script, datasetId, code);
     const studies = await listStudies();
     const bucket = adminBucket();
-    for (const s of samples.docs) {
+    for (const s of samples) {
       for (const key of ["imagePath", "thumbPath", "sourcePath"]) {
         const path = s.data()[key] as string | null | undefined;
         if (path) await bucket.file(path).delete({ ignoreNotFound: true });
@@ -170,8 +185,8 @@ export async function purge(_: ActionResult, fd: FormData) {
       batch.delete(s.ref);
       await batch.commit();
     }
-    await col.participants().doc(code).update({ notes: `Data purged ${new Date().toISOString().slice(0, 10)}` });
+    await participantRef(script, datasetId, code).update({ notes: `Data purged ${new Date().toISOString().slice(0, 10)}` });
     revalidatePath("/admin", "layout");
-    return `Deleted ${samples.size} scan(s) and all their ratings for ${code}.`;
+    return `Deleted ${samples.length} scan(s) and all their ratings for ${code}.`;
   });
 }

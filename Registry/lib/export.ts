@@ -57,7 +57,9 @@ export function buildExport(data: ExportData, opts: ExportOptions): ExportBuild 
   const phases = new Set(opts.phases);
   const datasets = opts.datasets?.length ? new Set(opts.datasets) : null;
   const inDatasets = (x: { script: Script; datasetId?: string | null }) => !datasets || datasets.has(datasetOf(x));
-  const withdrawn = new Set(data.participants.filter((p) => p.status === "withdrawn").map((p) => p.code));
+  // Writers are per dataset: SI-001 withdrawing in one dataset says nothing about SI-001 in another.
+  const writerKey = (x: { script: Script; datasetId?: string | null }, code: string) => `${datasetOf(x)}/${code}`;
+  const withdrawn = new Set(data.participants.filter((p) => p.status === "withdrawn").map((p) => writerKey(p, p.code)));
   const okStatus = opts.qcOnly ? new Set(["qc_ok"]) : new Set(["qc_ok", "uploaded"]);
   const alias = (uid: string) => data.raterAliases[uid] ?? "R?";
   const ext = (s: Sample) => (s.contentType === "image/png" ? "png" : "jpg");
@@ -70,7 +72,7 @@ export function buildExport(data: ExportData, opts: ExportOptions): ExportBuild 
         phases.has(s.phase) &&
         okStatus.has(s.status) &&
         s.imagePath &&
-        !withdrawn.has(s.participantCode),
+        !withdrawn.has(writerKey(s, s.participantCode)),
     )
     .sort((a, b) => a.script.localeCompare(b.script) || compareSamples(a, b));
   const sampleById = new Map(samples.map((s) => [s.id, s]));

@@ -63,7 +63,7 @@ export function UploadDialog({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
-  const [register, setRegister] = useState(false);
+  const register = true; // new writer codes are always registered on upload
   const [replace, setReplace] = useState(false);
   const [phase, setPhase] = useState<"main" | "pilot">("main");
   const [busy, setBusy] = useState(false);
@@ -118,7 +118,7 @@ export function UploadDialog({
     if (!r.name) return out;
     const k = known[r.name.code];
     if (!k) {
-      if (!register) out.push("New writer: tick 'register new codes'");
+      // New code: registered automatically on upload, nothing to flag.
     } else if (k.withdrawn) out.push("Writer withdrew");
     else if (!k.consent) out.push("Consent not recorded");
     const twice = rows.filter((o) => o.name?.code === r.name!.code && o.name.part === r.name!.part).length > 1;
@@ -232,24 +232,18 @@ export function UploadDialog({
         {rows.length > 0 && (
           <>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg bg-muted/50 px-3 py-2 text-sm">
-              <label className="flex items-center gap-2">
-                <Checkbox checked={register} disabled={busy} onCheckedChange={(v) => setRegister(!!v)} />
-                Register new codes: I confirm their consent forms were received
-              </label>
-              {register && (
-                <div className="flex items-center gap-2">
-                  <Label className="text-muted-foreground">as</Label>
-                  <Select value={phase} disabled={busy} onValueChange={(v) => setPhase(v as "main" | "pilot")}>
-                    <SelectTrigger size="sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="main">Main phase</SelectItem>
-                      <SelectItem value="pilot">Pilot phase</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                <Label className="text-muted-foreground">New writers join as</Label>
+                <Select value={phase} disabled={busy} onValueChange={(v) => setPhase(v as "main" | "pilot")}>
+                  <SelectTrigger size="sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="main">Main phase</SelectItem>
+                    <SelectItem value="pilot">Pilot phase</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <label className="flex items-center gap-2">
                 <Checkbox checked={replace} disabled={busy} onCheckedChange={(v) => setReplace(!!v)} />
                 Replace images already uploaded (if not yet rated)
