@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { formRubric, formRubricEnglish, type ChoiceRubric, type FormRubric, type HelpGroup, type Hint } from "@/lib/rubric/form";
+import { formRubric, formRubricEnglish, type ChoiceExamples, type ChoiceRubric, type FormRubric, type HelpGroup, type Hint } from "@/lib/rubric/form";
 import { BAND_RANGES, bandIndex, type Bands, type Option } from "@/lib/rubric/si";
 import type { Region, Scale, Script } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -608,6 +608,7 @@ export function MainRatingForm(props: {
                       question={choice.question}
                       lookFor={choice.lookFor}
                       notJudged={choice.notJudged}
+                      examples={R.choices.examples(c.key)}
                       options={R.choices.options(c.key)}
                       text={gaps.text}
                       levelOf={gaps.level}
@@ -627,6 +628,7 @@ export function MainRatingForm(props: {
                     question={choice.group ? "" : choice.question}
                     lookFor={choice.lookFor}
                     notJudged={choice.notJudged}
+                    examples={R.choices.examples(c.key)}
                     options={R.choices.options(c.key)}
                     value={scores[c.id] ?? null}
                     onChange={(v) => setAnswer(c.id, v)}
@@ -940,6 +942,8 @@ function LevelQuestion(props: {
   question: string;
   lookFor: string;
   notJudged: string;
+  /** Example pictures (Tamil); null or missing when the criterion has none. */
+  examples?: ChoiceExamples | null;
   options: Option[];
   value: number | null;
   onChange: (v: number) => void;
@@ -974,6 +978,7 @@ function LevelQuestion(props: {
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
           <p className="whitespace-pre-line">{props.lookFor}</p>
           {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          {props.examples && <ExampleStrip examples={props.examples} />}
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {props.options.map((o) => (
               <div key={o.value} className="contents">
@@ -1117,6 +1122,8 @@ function LineGapsQuestion(props: {
   question: string;
   lookFor: string;
   notJudged: string;
+  /** Example pictures (Tamil); null or missing when the criterion has none. */
+  examples?: ChoiceExamples | null;
   options: Option[];
   text: NonNullable<ChoiceRubric["lineGaps"]>["text"];
   levelOf: (lines: number, affected: number) => number | null;
@@ -1168,6 +1175,7 @@ function LineGapsQuestion(props: {
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
           <p className="whitespace-pre-line">{props.lookFor}</p>
           {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          {props.examples && <ExampleStrip examples={props.examples} />}
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {props.options.map((o) => (
               <div key={o.value} className="contents">
@@ -1284,6 +1292,58 @@ function Check2(props: { id?: string; checked: boolean; onChange: (v: boolean) =
 }
 
 /** Folded reference above the questions (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
+/**
+ * A criterion's example pictures (Tamil rubric): the same words from a stronger and a weaker writer, or a drawn single
+ * fault, each with a green or red tag. Pictures load only when the help is opened; tapping one shows it full size.
+ */
+function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
+  const [big, setBig] = useState<ChoiceExamples["items"][number] | null>(null);
+  const tag = (tone: "good" | "weak") =>
+    cn(
+      "m-1 inline-block rounded px-1.5 py-0.5 text-left text-[10px] leading-tight font-semibold text-white",
+      tone === "good" ? "bg-emerald-700" : "bg-red-700",
+    );
+  return (
+    <div className="space-y-1.5 border-t pt-2">
+      <p className="font-medium">{examples.title}</p>
+      <p className="text-muted-foreground">{examples.intro}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {examples.items.map((x) => (
+          <button
+            key={x.src}
+            type="button"
+            onClick={() => setBig(x)}
+            aria-label={`${x.tag}. ${examples.enlarge}`}
+            className={cn(
+              "overflow-hidden rounded-md border bg-white text-left transition hover:ring-2 hover:ring-primary/40",
+              x.small ? "w-28" : "max-w-full",
+            )}
+          >
+            <span className={tag(x.tone)}>{x.tag}</span>
+            {/* Never wider than the crop itself: upscaling blurs the handwriting. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- small static crops; next/image adds nothing here */}
+            <img src={x.src} alt={x.tag} loading="lazy" className={cn("block h-auto", x.small ? "w-full" : "max-w-full")} />
+          </button>
+        ))}
+      </div>
+      <p>{examples.note}</p>
+      <p className="text-muted-foreground">{examples.enlarge}</p>
+      <Dialog open={!!big} onOpenChange={(o) => !o && setBig(null)}>
+        <DialogContent className="max-w-[min(96vw,64rem)] p-3 sm:max-w-[min(96vw,64rem)]">
+          <DialogHeader>
+            <DialogTitle className="text-sm">{big?.tag}</DialogTitle>
+            <DialogDescription className="sr-only">{examples.intro}</DialogDescription>
+          </DialogHeader>
+          {big && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={big.src} alt={big.tag} className={cn("mx-auto h-auto max-h-[75dvh] w-auto max-w-full", big.small && "w-48")} />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
 function ProblemTable({ choices }: { choices: ChoiceRubric }) {
   const { showCodes } = useContext(RubricCtx);
   return (
