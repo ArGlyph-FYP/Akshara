@@ -22,6 +22,8 @@ export interface Hint {
 /** A heading shown above the first criterion of a block (Sinhala A6; the three Tamil groups). */
 export interface ChoiceGroup {
   first: string;
+  /** Criterion keys in the block, so its heading can show a tick once all are answered. */
+  keys: string[];
   code: string;
   label: string;
   question: string;
@@ -41,6 +43,8 @@ export interface ChoiceRubric {
   na: string | null;
   copyError: typeof si.COPY_ERROR_Q | null;
   unscorable: typeof si.UNSCORABLE_Q | null;
+  /** Options run worst → best, left to right (Tamil), like the 1–10 scale; Sinhala lists the best option first. */
+  worstFirst: boolean;
   /** The criterion answered with lines and affected line gaps (Tamil C7), and how those become its level. */
   lineGaps: { key: string; level: (lines: number, affected: number) => number | null; text: typeof ta.LINE_GAPS } | null;
   required: string;
@@ -99,6 +103,18 @@ export interface FormUi {
   removedAll: string;
   removedOne: string;
   missing: string;
+  /** Phones: the floating button that shows the scan in a panel at the bottom while the questions are on screen. */
+  showScan: string;
+  hideScan: string;
+  /** Show every level with what it means (cards) or only the level names (one row); and the toggle between them. */
+  meaningsShow: string;
+  meaningsHide: string;
+  /** A block of questions ("Part 1 of 3"). */
+  partOf: (i: number, of: number) => string;
+  /** Instructions dialog: where the problem table is now (above the questions). */
+  problemsWhere: (title: string) => string;
+  /** Progress line above the questions, e.g. "8 / 12 answered". */
+  answered: (done: number, of: number) => string;
   weakTitle: string;
   weakHint: string;
   clearAll: string;
@@ -158,7 +174,8 @@ const SI: FormRubric = {
       const c = si.criterionText(key);
       return c ? si.optionsFor(c) : [];
     },
-    groups: [{ first: "a6a", ...si.A6_GROUP }],
+    groups: [{ first: "a6a", keys: si.CRITERIA.filter((c) => c.group === "a6").map((c) => c.key), ...si.A6_GROUP }],
+    worstFirst: false,
     na: si.NA_LABEL,
     copyError: si.COPY_ERROR_Q,
     unscorable: si.UNSCORABLE_Q,
@@ -196,6 +213,13 @@ const SI: FormRubric = {
     removedAll: "කොටු සියල්ල ඉවත් කළා",
     removedOne: "කොටුව ඉවත් කළා",
     missing: "තවම පිළිතුරු නොදුන්: ",
+    answered: (done, of) => `පිළිතුරු දුන්: ${done} / ${of}`,
+    showScan: "රූපය පෙන්වන්න",
+    hideScan: "රූපය සඟවන්න",
+    meaningsShow: "තේරුම් සමඟ පෙන්වන්න",
+    meaningsHide: "නම් පමණක් පෙන්වන්න",
+    partOf: (i, of) => `කොටස ${i} / ${of}`,
+    problemsWhere: (t) => `ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටදැයි විශ්වාස නැද්ද? ප්‍රශ්නවලට ඉහළින් ඇති “${t}” විවෘත කරන්න.`,
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
     clearAll: "සියල්ල clear කරන්න",
@@ -268,12 +292,12 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     titleEn: "Three groups",
     points: [
       "வரிசையாக மதிப்பிடுங்கள்: எழுத்து நிலை → சொல், வரி அமைப்பு நிலை → பந்தி நிலை.",
-      "பெரும்பாலானவற்றுக்கு ஐந்து விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுங்கள்; சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும் குறையுள்ள இடங்களை எண்ணுங்கள்; வரி இடைவெளிக்கு வரிகளையும் பாதிக்கப்பட்ட இடைவெளிகளையும் எழுதுங்கள்.",
+      "பெரும்பாலானவற்றுக்கு ஐந்து விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுங்கள்; சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும் குறையுள்ள இடங்களை எண்ணுங்கள்; வரி இடைவெளிக்கு வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்.",
       "ஒவ்வொரு குறையையும் அதற்குரிய அளவுகோலில் ஒருமுறை மட்டும் கணக்கிடுங்கள்.",
     ],
     pointsEn: [
       "Rate in order: letter legibility, then readability, then visual design.",
-      "Most take one of five options; for spacing within words and between words, count the problem places; for line spacing, write the lines and affected line gaps.",
+      "Most take one of five options; for spacing within words and between words, count the problem places; for line spacing, set the number of lines and tap each line gap with a problem.",
       "Count each problem once, under the criterion that owns it.",
     ],
   },
@@ -308,33 +332,35 @@ function taChoices(english: boolean): ChoiceRubric {
     },
     groups: ta.GROUPS.map((g) => ({
       first: g.first,
+      keys: ta.CRITERIA.filter((c) => c.group === g.key).map((c) => c.key),
       code: "",
       label: english ? g.labelEn : g.label,
-      question: g.question,
-      lookFor: g.lookFor,
+      question: english ? g.question : g.questionTa,
+      lookFor: english ? g.lookFor : g.lookForTa,
     })),
+    worstFirst: true,
     na: null,
     copyError: null,
     unscorable: null,
     lineGaps: { key: "c7", level: ta.lineGapLevel, text: english ? ta.LINE_GAPS_EN : ta.LINE_GAPS },
     required: english ? "(required)" : "(கட்டாயம்)",
     withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
-    problemTitle: english ? "Which criterion owns a problem" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
+    problemTitle: english ? "Which criterion does a problem belong to?" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
     // Raters see the criterion's name (in the form's language) instead of its code.
-    problemMap: ta.PROBLEM_MAP.map((p) => {
+    problemMap: (english ? ta.PROBLEM_MAP : ta.PROBLEM_MAP_TA).map((p) => {
       const c = ta.CRITERIA.find((x) => x.code === p.code);
       return { ...p, code: c ? (english ? c.labelEn : c.label) : p.code };
     }),
-    problemNote: ta.PROBLEM_MAP_NOTE,
+    problemNote: english ? ta.PROBLEM_MAP_NOTE : ta.PROBLEM_MAP_NOTE_TA,
     tieBreaksTitle: english ? "Quick tie-breaks" : "விரைவுத் தீர்வுகள்",
-    tieBreaks: ta.TIE_BREAKS,
+    tieBreaks: english ? ta.TIE_BREAKS : ta.TIE_BREAKS_TA,
   };
 }
 
-/** Tamil criterion text for the form (labels Tamil; "what to judge" stays English, as in the rubric). */
+/** Tamil criterion text for the form, in Tamil or English. */
 const taCriterionText = (english: boolean) => (key: string) => {
   const c = ta.criterionText(key);
-  return c && { code: c.code, label: english ? c.labelEn : c.label, lookFor: c.lookFor, bands: null };
+  return c && { code: c.code, label: english ? c.labelEn : c.label, lookFor: english ? c.lookFor : c.lookForTa, bands: null };
 };
 
 /** Tamil form wording is a first draft; a native Tamil reviewer must check it before the pilot. */
@@ -350,7 +376,7 @@ const TA: FormRubric = {
     ],
     draw: [
       { icon: "draw", text: "இழுத்துப் பெட்டி வரையவும்" },
-      { icon: "drag", text: "நகர்த்த: நகர்த்து" },
+      { icon: "drag", text: "நகர்த்த, “நகர்த்து” பொத்தானைத் தட்டுங்கள்" },
       { icon: "zoom", text: "அளவை மாற்ற: + / − அல்லது இரு விரல்கள்" },
     ],
   },
@@ -378,16 +404,23 @@ const TA: FormRubric = {
       </>
     ),
     move: "நகர்த்து",
-    draw: "மேம்பாட்டைக் குறிக்கவும்",
+    draw: "குறைபாடுள்ள பகுதியைக் குறிக்கவும்",
     showBoxes: "பெட்டிகளைக் காட்டு",
     hideBoxes: "பெட்டிகளை மறை",
     opacity: "பெட்டிகளின் தெளிவு",
     drawPrompt: "எதைப் பற்றி? தேர்ந்தெடுத்து, படத்தில் குறைபாடுள்ள பகுதியைச் சுற்றி ஒரு பெட்டி வரையவும்.",
-    hintDraw: "படத்தை நகர்த்த Move-ஐத் தேர்ந்தெடுக்கவும். பெரிதாக்க + / − பொத்தான்களை அல்லது இரண்டு விரல்களைப் பயன்படுத்தவும்.",
+    hintDraw: "படத்தை நகர்த்த “நகர்த்து” என்பதைத் தேர்ந்தெடுங்கள். பெரிதாக்க + / − பொத்தான்களை அல்லது இரண்டு விரல்களைப் பயன்படுத்துங்கள்.",
     hintMove: "கட்டாயமில்லை. பெரிதாக்க + / − பொத்தான்களை அல்லது இரண்டு விரல்களைப் பயன்படுத்தவும்; படத்தை இழுத்து நகர்த்தலாம்.",
     removedAll: "எல்லாப் பெட்டிகளும் நீக்கப்பட்டன",
     removedOne: "பெட்டி நீக்கப்பட்டது",
     missing: "இன்னும் பதிலளிக்கவில்லை: ",
+    answered: (done, of) => `பதிலளித்தவை: ${done} / ${of}`,
+    showScan: "படத்தைக் காட்டு",
+    hideScan: "படத்தை மறை",
+    meaningsShow: "விளக்கங்களுடன் காட்டு",
+    meaningsHide: "பெயர்களை மட்டும் காட்டு",
+    partOf: (i, of) => `பகுதி ${i} / ${of}`,
+    problemsWhere: (t) => `ஒரு குறை எந்த அளவுகோலுக்கு உரியது என்று தெரியவில்லையா? கேள்விகளுக்கு மேலே உள்ள “${t}” என்பதைத் திறங்கள்.`,
     weakTitle: "குறைபாடுள்ள பகுதிகள்",
     weakHint: "— ஒன்றைத் தட்டி விவரங்களைத் தேர்ந்தெடுக்கவும்",
     clearAll: "எல்லாவற்றையும் நீக்கு",
@@ -436,7 +469,7 @@ const TA_EN: FormRubric = {
     ],
     draw: [
       { icon: "draw", text: "Drag to draw a box" },
-      { icon: "drag", text: "To move: Move" },
+      { icon: "drag", text: "To move, tap Move" },
       { icon: "zoom", text: "Zoom: + / − or pinch" },
     ],
   },
@@ -471,6 +504,13 @@ const TA_EN: FormRubric = {
     removedAll: "All boxes removed",
     removedOne: "Box removed",
     missing: "Not answered yet: ",
+    answered: (done, of) => `${done} / ${of} answered`,
+    showScan: "Show scan",
+    hideScan: "Hide scan",
+    meaningsShow: "Show what each level means",
+    meaningsHide: "Show level names only",
+    partOf: (i, of) => `Part ${i} of ${of}`,
+    problemsWhere: (t) => `Not sure which criterion a problem belongs to? Open “${t}” above the questions.`,
     weakTitle: "Weak areas",
     weakHint: "— tap one to choose details",
     clearAll: "Clear all",

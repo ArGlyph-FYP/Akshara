@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Scale } from "@/lib/types";
 
 export function ScoreButtons({
@@ -37,10 +38,17 @@ export function ScoreButtons({
           </button>
         ))}
       </div>
+      {/* Which end is low and which is high, easy to see at a glance: coloured, with arrows pointing outwards. */}
       {(lowLabel || highLabel) && (
-        <div className="mt-0.5 flex justify-between text-[10px] text-muted-foreground">
-          <span>{lowLabel}</span>
-          <span>{highLabel}</span>
+        <div className="mt-1 flex justify-between gap-2 text-xs font-semibold">
+          <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
+            {lowLabel && <ArrowLeft className="size-3.5 shrink-0" aria-hidden />}
+            {lowLabel}
+          </span>
+          <span className="inline-flex items-center gap-1 text-right text-emerald-700 dark:text-emerald-400">
+            {highLabel}
+            {highLabel && <ArrowRight className="size-3.5 shrink-0" aria-hidden />}
+          </span>
         </div>
       )}
     </div>

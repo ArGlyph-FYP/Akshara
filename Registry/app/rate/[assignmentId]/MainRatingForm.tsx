@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, PanelRightClose, SquareDashedMousePointer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, Minus, PanelRightClose, Plus, SquareDashedMousePointer, X } from "lucide-react";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -90,6 +90,25 @@ export function MainRatingForm(props: {
   const [unscorableReason, setUnscorableReason] = useState("");
   /** Tamil C7: the number of lines and of affected line gaps the rater wrote (their level goes into `scores`). */
   const [lineGaps, setLineGaps] = useState<{ lines: number; affected: number } | null>(null);
+  /**
+   * Worst-first level questions (Tamil): show each level with what it means, as cards, so raters read the definition
+   * before they choose. On by default for the first two paragraphs, then one compact row; the rater's own choice of
+   * the toggle is remembered on this device.
+   */
+  const [meanings, setMeanings] = useState(props.position <= 2);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("akshara.levelMeanings");
+      if (v) setMeanings(v === "on");
+    } catch {}
+  }, []);
+  const toggleMeanings = () => {
+    const v = !meanings;
+    setMeanings(v);
+    try {
+      localStorage.setItem("akshara.levelMeanings", v ? "on" : "off");
+    } catch {}
+  };
   const [regions, setRegions] = useState<Mark[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [drawMode, setDrawMode] = useState(false);
@@ -152,6 +171,14 @@ export function MainRatingForm(props: {
         ...(R.legibilityFirst ? [] : missingL),
       ];
 
+  /** Questions on this page (overall, legibility, criteria) and how many have an answer, for the progress line. */
+  const questionCount = 2 + criteria.length;
+  const answeredCount = questionCount - missing.length;
+  const isAnswered = (key: string) => {
+    const c = criteria.find((x) => x.key === key);
+    return !c || scores[c.id] !== undefined || na.has(c.id);
+  };
+
   const setAnswer = (id: string, v: number) => {
     setScores((s) => ({ ...s, [id]: v }));
     setNa((n) => {
@@ -211,6 +238,22 @@ export function MainRatingForm(props: {
       return n;
     });
 
+  // Phones: once the scan has scrolled out of view, a button opens it in a panel at the bottom of the screen, so the
+  // rater can look at the handwriting while answering. The panel closes by itself when the scan is back in view.
+  const scanRef = useRef<HTMLDivElement>(null);
+  const [scanInView, setScanInView] = useState(true);
+  const [scanDock, setScanDock] = useState(false);
+  useEffect(() => {
+    const el = scanRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => {
+      setScanInView(e.isIntersecting);
+      if (e.isIntersecting) setScanDock(false);
+    }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // On wide screens the list of boxes scrolls on its own: bring the selected box to its top (without moving the page).
   const listRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -268,6 +311,15 @@ export function MainRatingForm(props: {
     next();
   }
 
+  const annotBoxes = regions.map((r, i) => ({
+    ...r,
+    color: tagColor(regionTag(r)),
+    dashed: !!r.flag,
+    label: `${boxLabel(r)}${r.severity === 3 && !r.flag ? " · 3" : ""}`,
+    hidden: isHidden(r),
+    dim: selected !== null && selected !== i,
+  }));
+
   const legibilityQuestion = (
     <ScoreQuestion
       id="q-L"
@@ -286,7 +338,13 @@ export function MainRatingForm(props: {
 
   return (
     <RubricCtx.Provider value={R}>
-    <main className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <main
+      className={cn(
+        "mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_420px]",
+        // Room under the last question for the scan panel on phones.
+        scanDock && "pb-[52vh] lg:pb-4",
+      )}
+    >
       <div className="flex min-w-0 flex-col gap-2 lg:h-[calc(100vh-5rem)]">
         <div className="flex items-center gap-2 text-sm">
           {props.block && (
@@ -326,7 +384,7 @@ export function MainRatingForm(props: {
                 !drawMode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Hand className="size-4" /> {ui.move}
+              <Hand className="size-4 shrink-0" /> {ui.move}
             </button>
             <button
               type="button"
@@ -338,11 +396,12 @@ export function MainRatingForm(props: {
                 showMarks();
               }}
               className={cn(
-                "flex items-center gap-1.5 rounded px-2.5 py-1 text-sm",
+                // A long label (Tamil) wraps to two lines on phones: keep the icon full size and the text left-aligned.
+                "flex items-center gap-1.5 rounded px-2.5 py-1 text-left text-sm leading-tight",
                 drawMode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <SquareDashedMousePointer className="size-4" /> {ui.draw}
+              <SquareDashedMousePointer className="size-4 shrink-0" /> {ui.draw}
             </button>
           </div>
           {regions.length > 0 && (
@@ -386,7 +445,7 @@ export function MainRatingForm(props: {
           <p className="px-0.5 text-xs text-muted-foreground">{drawMode ? ui.hintDraw : ui.hintMove}</p>
         )}
         <div className="flex flex-col gap-2 lg:min-h-[200px] lg:flex-1 lg:flex-row">
-          <div className="min-w-0 lg:flex-1">
+          <div ref={scanRef} className="min-w-0 lg:flex-1">
           <ImageAnnotator
             src={props.imageSrc}
             heightClass="h-[45vh] lg:h-full"
@@ -400,16 +459,11 @@ export function MainRatingForm(props: {
             onRemove={removeRegion}
             overlayOpacity={opacity}
             draftColor={tagColor(tag)}
-            boxes={regions.map((r, i) => ({
-              ...r,
-              color: tagColor(regionTag(r)),
-              dashed: !!r.flag,
-              label: `${boxLabel(r)}${r.severity === 3 && !r.flag ? " · 3" : ""}`,
-              hidden: isHidden(r),
-              dim: selected !== null && selected !== i,
-            }))}
+            boxes={annotBoxes}
           />
           </div>
+          {/* The layers only matter once there is a box to show or hide. */}
+          {regions.length > 0 && (
           <LayersPanel
             layers={layers.map(({ tag: t }) => ({
               tag: t,
@@ -436,6 +490,7 @@ export function MainRatingForm(props: {
             onSelect={(i) => setSelected(selected === i ? null : i)}
             onRemove={removeRegion}
           />
+          )}
         </div>
         {regions.length > 0 && (
           <section ref={listRef} className="relative shrink-0 rounded-lg border bg-card lg:max-h-[45%] lg:overflow-y-auto">
@@ -505,6 +560,8 @@ export function MainRatingForm(props: {
           <p className="rounded-xl border border-primary/30 bg-brand-soft p-3 text-sm">{R.choices.unscorable.question}</p>
         )}
 
+        {!unscorable && <AnsweredBar done={answeredCount} of={questionCount} label={ui.answered(answeredCount, questionCount)} />}
+
         <section inert={unscorable} className={cn("space-y-4 rounded-xl border bg-card p-4", unscorable && "opacity-40")}>
           <ScoreQuestion
             id="q-O"
@@ -525,7 +582,17 @@ export function MainRatingForm(props: {
 
         {criteria.length > 0 && (
           <section inert={unscorable} className={cn("space-y-4 rounded-xl border bg-card p-4", unscorable && "opacity-40")}>
-            <p className="text-xs text-muted-foreground">{R.criteriaIntro}</p>
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+              {/* At least 16rem wide, so in the narrow side panel the toggle drops below the text instead of squeezing it. */}
+              <p className="min-w-[16rem] flex-1 text-xs text-muted-foreground">{R.criteriaIntro}</p>
+              {R.choices?.worstFirst && (
+                <Button variant="outline" size="sm" className="h-8 shrink-0 text-xs" aria-pressed={meanings} onClick={toggleMeanings}>
+                  {meanings ? ui.meaningsHide : ui.meaningsShow}
+                </Button>
+              )}
+            </div>
+            {/* Kept out of the instructions dialog so it stays short; open it here whenever a problem is hard to place. */}
+            {R.choices && <ProblemTable choices={R.choices} />}
             {criteria.map((c) => {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
@@ -566,14 +633,24 @@ export function MainRatingForm(props: {
                     na={na.has(c.id)}
                     onNa={() => toggleNa(c.id)}
                     sub={!!choice.group}
+                    detailed={meanings}
                   />
                   );
                 // The first criterion of a block (Sinhala A6a; each Tamil group) opens it with a heading and shared guidance.
-                const g = R.choices.groups.find((x) => x.first === choice.key);
+                const gi = R.choices.groups.findIndex((x) => x.first === choice.key);
+                const g = R.choices.groups[gi];
                 if (!g) return q;
+                const groupCount = R.choices.groups.length;
                 return (
                   <div key={`group-${g.first}`} className="space-y-3">
-                    <GroupHeading code={g.code} label={g.label} question={g.question} help={g.lookFor} />
+                    <GroupHeading
+                      code={g.code}
+                      label={g.label}
+                      question={g.question}
+                      help={g.lookFor}
+                      done={g.keys.every(isAnswered)}
+                      part={groupCount > 1 ? ui.partOf(gi + 1, groupCount) : undefined}
+                    />
                     {q}
                   </div>
                 );
@@ -638,11 +715,13 @@ export function MainRatingForm(props: {
       </aside>
 
       <Dialog open={help} onOpenChange={setHelp}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
+        {/* Header and start button stay put; only the middle scrolls, so the start button is always in view. */}
+        <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+          <DialogHeader className="shrink-0 border-b px-4 pt-4 pr-12 pb-3">
             <DialogTitle>{ui.helpTitle}</DialogTitle>
             <DialogDescription>{ui.help}</DialogDescription>
           </DialogHeader>
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
           {R.helpGroups ? (
             <HelpGroups groups={R.helpGroups} onSwitchLang={englishR ? switchLang : null} />
           ) : (
@@ -663,14 +742,52 @@ export function MainRatingForm(props: {
               ))}
             </div>
           </div>
-          {R.choices && <ProblemTable choices={R.choices} />}
-          <DialogFooter>
+          {R.choices && <p className="text-xs text-muted-foreground">{ui.problemsWhere(R.choices.problemTitle)}</p>}
+          </div>
+          <DialogFooter className="mx-0 mb-0 shrink-0">
             <Button className="w-full" onClick={() => setHelp(false)}>
               {ui.start}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Phones only: look at the scan while answering. */}
+      {scanDock ? (
+        <section
+          aria-label={ui.showScan}
+          className="fixed inset-x-0 bottom-0 z-40 flex h-[50vh] flex-col rounded-t-2xl border-t bg-card shadow-[0_-8px_30px_rgba(0,0,0,0.15)] lg:hidden"
+        >
+          <div className="flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-sm">
+            <ImageIcon className="size-4 text-muted-foreground" aria-hidden />
+            <span className="font-medium">{ui.paragraph(props.position, props.total)}</span>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setScanDock(false)}>
+              <X /> {ui.hideScan}
+            </Button>
+          </div>
+          <div className="min-h-0 flex-1 p-1.5">
+            <ImageAnnotator
+              src={props.imageSrc}
+              heightClass="h-full"
+              minScale={1}
+              selected={selected}
+              onSelect={setSelected}
+              showLabels
+              overlayOpacity={opacity}
+              boxes={annotBoxes}
+            />
+          </div>
+        </section>
+      ) : (
+        !scanInView && (
+          <Button
+            className="fixed right-4 bottom-4 z-40 h-11 rounded-full px-4 shadow-lg lg:hidden"
+            onClick={() => setScanDock(true)}
+          >
+            <ImageIcon /> {ui.showScan}
+          </Button>
+        )
+      )}
     </main>
     </RubricCtx.Provider>
   );
@@ -830,8 +947,12 @@ function LevelQuestion(props: {
   onNa: () => void;
   /** One of the A6 sub-questions (indented under the A6 heading). */
   sub?: boolean;
+  /** Worst-first scales: show each level as a card with what it means, instead of one row of names. */
+  detailed?: boolean;
 }) {
   const { ui, choices, showCodes } = useContext(RubricCtx);
+  const worstFirst = !!choices?.worstFirst;
+  const cards = worstFirst && !!props.detailed;
   const [open, setOpen] = useState(false);
   const chosen = props.options.find((o) => o.value === props.value);
   return (
@@ -863,7 +984,40 @@ function LevelQuestion(props: {
           </dl>
         </div>
       )}
-      <div className="mt-1.5 flex flex-wrap gap-1" role="radiogroup" aria-label={showCodes ? `${props.code} ${props.label}` : props.label}>
+      {cards ? (
+        <div className="mt-1.5 space-y-1" role="radiogroup" aria-label={showCodes ? `${props.code} ${props.label}` : props.label}>
+          {props.options.map((o, i) => {
+            const on = props.value === o.value && !props.na;
+            return (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => props.onChange(o.value)}
+                className={cn(
+                  "flex w-full items-stretch gap-2.5 overflow-hidden rounded-md border text-left text-xs transition",
+                  on ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50",
+                )}
+              >
+                {/* Red (worst) to green (best), the same colours as the scale bar. */}
+                <span aria-hidden className="w-1.5 shrink-0" style={{ background: scaleColor(i, props.options.length) }} />
+                <span className="min-w-0 flex-1 py-1.5 pr-2">
+                  <span className="font-semibold">{o.name}</span>
+                  <span className={cn("block leading-snug", on ? "text-primary-foreground/90" : "text-muted-foreground")}>{o.description}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+      <div
+        className={cn("mt-1.5 gap-1", worstFirst ? "grid" : "flex flex-wrap")}
+        // Worst-first scales sit on one row of equal cells, so they read as a scale like the 1–10 buttons.
+        style={worstFirst ? { gridTemplateColumns: `repeat(${props.options.length}, minmax(0, 1fr))` } : undefined}
+        role="radiogroup"
+        aria-label={showCodes ? `${props.code} ${props.label}` : props.label}
+      >
         {props.options.map((o) => (
           <button
             key={o.value}
@@ -874,6 +1028,7 @@ function LevelQuestion(props: {
             onClick={() => props.onChange(o.value)}
             className={cn(
               "rounded-md border px-2.5 py-1.5 text-xs font-medium transition",
+              worstFirst && "flex min-h-10 items-center justify-center px-1 text-center leading-tight",
               props.value === o.value && !props.na ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50",
             )}
           >
@@ -895,15 +1050,66 @@ function LevelQuestion(props: {
           </button>
         )}
       </div>
-      {chosen && !props.na && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+      )}
+      {worstFirst && !cards && <ScaleBar />}
+      {chosen && !props.na && !cards && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+    </div>
+  );
+}
+
+/** Colour of step i of n on a worst-first scale: rose → amber → emerald, as in ScaleBar. */
+function scaleColor(i: number, n: number) {
+  const stops = ["#e11d48", "#f59e0b", "#059669"];
+  const t = n <= 1 ? 1 : i / (n - 1);
+  return t <= 0.5 ? mix(stops[0], stops[1], t * 2) : mix(stops[1], stops[2], (t - 0.5) * 2);
+}
+function mix(a: string, b: string, t: number) {
+  const c = (h: string, k: number) => parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16);
+  return `rgb(${[0, 1, 2].map((k) => Math.round(c(a, k) + (c(b, k) - c(a, k)) * t)).join(", ")})`;
+}
+
+/** A red → green strip under a worst-first scale, so its direction reads at a glance (same colours as the 1–10 ends). */
+function ScaleBar() {
+  return (
+    <div aria-hidden className="mt-1 flex items-center gap-1">
+      <ArrowLeft className="size-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+      <span className="h-1 flex-1 rounded-full" style={{ background: "linear-gradient(to right, #e11d48, #f59e0b, #059669)" }} />
+      <ArrowRight className="size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+    </div>
+  );
+}
+
+/** How many questions on this page have an answer; sticks to the top while the rater scrolls the questions. */
+function AnsweredBar(props: { done: number; of: number; label: string }) {
+  const complete = props.done === props.of;
+  return (
+    <div
+      className={cn(
+        "sticky top-12 z-20 space-y-1.5 rounded-xl border bg-card/95 px-3 py-2 backdrop-blur lg:top-0",
+        complete && "border-emerald-600/40",
+      )}
+      role="status"
+    >
+      <div className={cn("flex items-center gap-1.5 text-sm font-medium", complete ? "text-emerald-700 dark:text-emerald-400" : "text-foreground")}>
+        {complete && <Check className="size-4" aria-hidden />}
+        <span className="tabular-nums">{props.label}</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full transition-all", complete ? "bg-emerald-600" : "bg-primary")}
+          style={{ width: `${(props.done / props.of) * 100}%` }}
+        />
+      </div>
     </div>
   );
 }
 
 /**
- * Tamil C7: the rater writes the number of lines and of line gaps with a problem; the level (None … Many) follows from
- * them and shows as soon as both fit together.
+ * Tamil C7: the rater sets the number of lines with − / +, then taps each line gap with a problem while looking at the
+ * scan. The form counts the tapped gaps, so nobody has to count in their head; the level (None … Many) follows from the
+ * two numbers. Only the two numbers are saved, as before.
  */
+const MAX_LINES = 50; // the most lineGapLevel accepts
 function LineGapsQuestion(props: {
   id: string;
   code: string;
@@ -919,20 +1125,30 @@ function LineGapsQuestion(props: {
 }) {
   const { ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
-  const [lines, setLines] = useState(props.value ? String(props.value.lines) : "");
-  const [affected, setAffected] = useState(props.value ? String(props.value.affected) : "");
-  const n = Number(lines);
-  const k = Number(affected);
-  const level = lines !== "" && affected !== "" ? props.levelOf(n, k) : null;
+  const [lines, setLines] = useState<number | null>(props.value?.lines ?? null);
+  /** Tapped gaps: gap g lies between lines g and g + 1. Only their count is saved. */
+  const [marked, setMarked] = useState<Set<number>>(
+    () => new Set(Array.from({ length: props.value?.affected ?? 0 }, (_, i) => i + 1)),
+  );
+  const gaps = lines === null ? 0 : lines - 1;
+  const level = lines === null ? null : props.levelOf(lines, marked.size);
   const chosen = level === null ? null : props.options.find((o) => o.value === level);
-  const gaps = Number.isInteger(n) && n >= 1 ? n - 1 : null;
-  const update = (l: string, a: string) => {
+  const update = (l: number | null, m: Set<number>) => {
+    // Fewer lines: drop taps on gaps that no longer exist.
+    const kept = l === null ? new Set<number>() : new Set([...m].filter((g) => g < l));
     setLines(l);
-    setAffected(a);
-    const lv = l !== "" && a !== "" ? props.levelOf(Number(l), Number(a)) : null;
-    props.onChange(lv === null ? null : { lines: Number(l), affected: Number(a) }, lv);
+    setMarked(kept);
+    const lv = l === null ? null : props.levelOf(l, kept.size);
+    props.onChange(lv === null || l === null ? null : { lines: l, affected: kept.size }, lv);
   };
-  const field = "h-9 w-20 rounded-md border bg-card px-2 text-sm tabular-nums";
+  const setLineCount = (raw: number) => update(Number.isFinite(raw) ? Math.min(MAX_LINES, Math.max(1, Math.round(raw))) : null, marked);
+  const toggle = (g: number) => {
+    const m = new Set(marked);
+    if (m.has(g)) m.delete(g);
+    else m.add(g);
+    update(lines, m);
+  };
+  const step = "flex size-10 shrink-0 items-center justify-center rounded-md border bg-card transition hover:bg-muted disabled:opacity-40";
   return (
     <div id={props.id} className="scroll-mt-24">
       <div className="flex items-baseline gap-1.5 text-sm">
@@ -962,44 +1178,78 @@ function LineGapsQuestion(props: {
           </dl>
         </div>
       )}
-      <div className="mt-1.5 flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-xs text-muted-foreground">
-          <span className="block">{props.text.lines}</span>
-          <input type="number" inputMode="numeric" min={1} max={50} className={field} value={lines} onChange={(e) => update(e.target.value, affected)} />
-        </label>
-        <label className="space-y-1 text-xs text-muted-foreground">
-          <span className="block">
-            {props.text.affected}
-            {gaps !== null && <span className="ml-1">(0–{gaps})</span>}
-          </span>
+      <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+        <span className="block">{props.text.lines}</span>
+        <div className="flex items-center gap-1.5">
+          <button type="button" className={step} aria-label={props.text.fewer} disabled={lines === null || lines <= 1} onClick={() => lines !== null && setLineCount(lines - 1)}>
+            <Minus className="size-4" />
+          </button>
           <input
             type="number"
             inputMode="numeric"
-            min={0}
-            max={gaps ?? undefined}
-            className={field}
-            value={affected}
-            onChange={(e) => update(lines, e.target.value)}
+            min={1}
+            max={MAX_LINES}
+            aria-label={props.text.lines}
+            className="h-10 w-16 rounded-md border bg-card px-2 text-center text-base font-semibold text-foreground tabular-nums"
+            value={lines ?? ""}
+            onChange={(e) => setLineCount(e.target.value === "" ? NaN : Number(e.target.value))}
           />
-        </label>
-        {chosen && <span className="rounded-md border border-primary bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground">{chosen.name}</span>}
+          <button type="button" className={step} aria-label={props.text.more} disabled={lines !== null && lines >= MAX_LINES} onClick={() => setLineCount((lines ?? 0) + 1)}>
+            <Plus className="size-4" />
+          </button>
+        </div>
       </div>
-      {gaps !== null && <p className="mt-1 text-xs text-muted-foreground">{props.text.hint(gaps)}</p>}
-      {lines !== "" && affected !== "" && level === null && gaps !== null && <p className="mt-1 text-xs text-destructive">{props.text.invalid(gaps)}</p>}
-      {chosen && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+      {lines !== null && gaps === 0 && <p className="mt-2 text-xs text-muted-foreground">{props.text.oneLine}</p>}
+      {gaps > 0 && (
+        <div className="mt-3 space-y-1.5">
+          <p className="text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{props.text.affected}.</span> {props.text.tapGaps}
+          </p>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={props.text.affected}>
+            {Array.from({ length: gaps }, (_, i) => i + 1).map((g) => {
+              const on = marked.has(g);
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(g)}
+                  className={cn(
+                    "flex h-10 min-w-12 items-center justify-center gap-1 rounded-md border px-2 text-sm font-medium tabular-nums transition",
+                    on ? "border-rose-600 bg-rose-600 text-white" : "bg-card hover:border-primary",
+                  )}
+                >
+                  {on && <X className="size-3.5" aria-hidden />}
+                  {g}–{g + 1}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs font-medium text-foreground tabular-nums">{props.text.count(marked.size, gaps)}</p>
+        </div>
+      )}
+      {chosen && (
+        <p className="mt-2 text-xs">
+          <span className="rounded-md border border-primary bg-primary px-2 py-0.5 font-medium text-primary-foreground">{chosen.name}</span>{" "}
+          <span className="text-primary">{chosen.description}</span>
+        </p>
+      )}
     </div>
   );
 }
 
 /** Heading for a block of questions (Sinhala A6; the Tamil groups), with its shared guidance behind the look-for toggle. */
-function GroupHeading(props: { code: string; label: string; question: string; help: string }) {
+function GroupHeading(props: { code: string; label: string; question: string; help: string; done?: boolean; part?: string }) {
   const { ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
+  // A coloured band across the card, so a block reads as a section and not as one more question.
   return (
-    <div>
-      <div className="flex items-baseline gap-1.5 text-sm">
+    <div className="-mx-4 mt-2 border-y border-primary/20 bg-brand-soft px-4 py-2.5">
+      {props.part && <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">{props.part}</p>}
+      <div className="flex items-baseline gap-1.5 text-base">
         {showCodes && props.code && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
+        {props.done && <Check className="size-4 shrink-0 self-center text-emerald-600" aria-hidden />}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
@@ -1033,12 +1283,16 @@ function Check2(props: { id?: string; checked: boolean; onChange: (v: boolean) =
   );
 }
 
-/** Help dialog (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
+/** Folded reference above the questions (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
 function ProblemTable({ choices }: { choices: ChoiceRubric }) {
   const { showCodes } = useContext(RubricCtx);
   return (
-    <details className="rounded-lg border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">{choices.problemTitle}</summary>
+    <details className="group rounded-lg border bg-muted/30 px-3 py-2 text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
+        <Info className="size-4 shrink-0 text-primary" aria-hidden />
+        <span className="min-w-0 flex-1">{choices.problemTitle}</span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
       <p className="mt-2 text-xs text-muted-foreground">{choices.problemNote}</p>
       {showCodes ? (
         <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs leading-relaxed">
