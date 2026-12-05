@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, 
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CriterionGuidePanel } from "@/components/CriterionGuidePanel";
 import { ImageAnnotator, FLAG_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
 import { ScoreButtons } from "@/components/ScoreButtons";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +42,7 @@ const RubricCtx = createContext<FormRubric>(formRubric("si"));
 
 /**
  * Main study, one page per paragraph: optional weak-region boxes (criterion, issue tag, severity) and a comment, with
- * Sinhala (Rubric v13, Sinhala v2): O, L (1–10), A1–A5, A7, A8b (five levels), A6a–A6c, A8a (four levels), copy_error / unscorable;
+ * Sinhala (Rubric v14): O, L (1–10), A1–A8b all on five levels;
  * or Tamil (v0.3): H1, L1, C1–C8 (1–10).
  */
 export function MainRatingForm(props: {
@@ -603,6 +604,7 @@ export function MainRatingForm(props: {
                     <LineGapsQuestion
                       key={c.id}
                       id={`q-${c.id}`}
+                      guideKey={c.key}
                       code={choice.code}
                       label={choice.label}
                       question={choice.question}
@@ -623,6 +625,9 @@ export function MainRatingForm(props: {
                   <LevelQuestion
                     key={c.id}
                     id={`q-${c.id}`}
+                    guideKey={c.key}
+                    fullLabel={choice.label}
+                    hintEn={choice.hintEn}
                     code={choice.code}
                     label={choice.group ? choice.question : choice.label}
                     question={choice.group ? "" : choice.question}
@@ -646,6 +651,7 @@ export function MainRatingForm(props: {
                 return (
                   <div key={`group-${g.first}`} className="space-y-3">
                     <GroupHeading
+                      guideKey={g.code.toLowerCase() || g.first}
                       code={g.code}
                       label={g.label}
                       question={g.question}
@@ -932,11 +938,17 @@ function HintChips({ hints }: { hints: Hint[] }) {
 }
 
 /**
- * Sinhala v12: a criterion answered by picking one described option (five levels, or four for A6a–A6c), with an
+ * A criterion answered by picking one described option (five levels; four for the Tamil count criteria), with an
  * expandable "what to judge" and option list, the chosen option's description, and a "not applicable" choice.
  */
 function LevelQuestion(props: {
   id: string;
+  /** Criterion key, for its guide panel. */
+  guideKey: string;
+  /** The criterion's own name, for the guide panel title (A6a–A6c show their short question as the label). */
+  fullLabel?: string;
+  /** Short English name under the label (A7 "Stroke quality"). */
+  hintEn?: string;
   code: string;
   label: string;
   question: string;
@@ -958,23 +970,18 @@ function LevelQuestion(props: {
   const worstFirst = !!choices?.worstFirst;
   const cards = worstFirst && !!props.detailed;
   const [open, setOpen] = useState(false);
+  const guide = choices?.guide ?? null;
   const chosen = props.options.find((o) => o.value === props.value);
   return (
     <div id={props.id} className={cn("scroll-mt-24", props.sub && "border-l-2 pl-3")}>
       <div className="flex items-baseline gap-1.5 text-sm">
         {showCodes && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-xs text-primary"
-          aria-expanded={open}
-        >
-          {ui.lookFor} <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
-        </button>
+        <LookForButton open={open} panel={!!guide} onClick={() => setOpen((v) => !v)} label={ui.lookFor} />
       </div>
+      {props.hintEn && <p className="text-xs font-medium text-muted-foreground">{props.hintEn}</p>}
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
-      {open && (
+      {open && !guide && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
           <p className="whitespace-pre-line">{props.lookFor}</p>
           {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
@@ -988,6 +995,22 @@ function LevelQuestion(props: {
             ))}
           </dl>
         </div>
+      )}
+      {guide && (
+        <CriterionGuidePanel
+          open={open}
+          onOpenChange={setOpen}
+          code={props.code}
+          showCode={showCodes}
+          label={props.fullLabel ?? props.label}
+          labelHint={props.hintEn}
+          question={props.question}
+          lookFor={props.lookFor}
+          notJudged={props.notJudged}
+          options={props.options}
+          guide={guide.get(props.guideKey)}
+          ui={guide.ui}
+        />
       )}
       {cards ? (
         <div className="mt-1.5 space-y-1" role="radiogroup" aria-label={showCodes ? `${props.code} ${props.label}` : props.label}>
@@ -1117,6 +1140,7 @@ function AnsweredBar(props: { done: number; of: number; label: string }) {
 const MAX_LINES = 50; // the most lineGapLevel accepts
 function LineGapsQuestion(props: {
   id: string;
+  guideKey: string;
   code: string;
   label: string;
   question: string;
@@ -1130,8 +1154,9 @@ function LineGapsQuestion(props: {
   value: { lines: number; affected: number } | null;
   onChange: (v: { lines: number; affected: number } | null, level: number | null) => void;
 }) {
-  const { ui, showCodes } = useContext(RubricCtx);
+  const { ui, showCodes, choices } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
+  const guide = choices?.guide ?? null;
   const [lines, setLines] = useState<number | null>(props.value?.lines ?? null);
   /** Tapped gaps: gap g lies between lines g and g + 1. Only their count is saved. */
   const [marked, setMarked] = useState<Set<number>>(
@@ -1161,17 +1186,10 @@ function LineGapsQuestion(props: {
       <div className="flex items-baseline gap-1.5 text-sm">
         {showCodes && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-xs text-primary"
-          aria-expanded={open}
-        >
-          {ui.lookFor} <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
-        </button>
+        <LookForButton open={open} panel={!!guide} onClick={() => setOpen((v) => !v)} label={ui.lookFor} />
       </div>
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
-      {open && (
+      {open && !guide && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
           <p className="whitespace-pre-line">{props.lookFor}</p>
           {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
@@ -1185,6 +1203,21 @@ function LineGapsQuestion(props: {
             ))}
           </dl>
         </div>
+      )}
+      {guide && (
+        <CriterionGuidePanel
+          open={open}
+          onOpenChange={setOpen}
+          code={props.code}
+          showCode={showCodes}
+          label={props.label}
+          question={props.question}
+          lookFor={props.lookFor}
+          notJudged={props.notJudged}
+          options={props.options}
+          guide={guide.get(props.guideKey)}
+          ui={guide.ui}
+        />
       )}
       <div className="mt-2 space-y-1 text-xs text-muted-foreground">
         <span className="block">{props.text.lines}</span>
@@ -1247,9 +1280,10 @@ function LineGapsQuestion(props: {
 }
 
 /** Heading for a block of questions (Sinhala A6; the Tamil groups), with its shared guidance behind the look-for toggle. */
-function GroupHeading(props: { code: string; label: string; question: string; help: string; done?: boolean; part?: string }) {
-  const { ui, showCodes } = useContext(RubricCtx);
+function GroupHeading(props: { guideKey: string; code: string; label: string; question: string; help: string; done?: boolean; part?: string }) {
+  const { ui, showCodes, choices } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
+  const guide = choices?.guide ?? null;
   // A coloured band across the card, so a block reads as a section and not as one more question.
   return (
     <div className="-mx-4 mt-2 border-y border-primary/20 bg-brand-soft px-4 py-2.5">
@@ -1258,18 +1292,48 @@ function GroupHeading(props: { code: string; label: string; question: string; he
         {showCodes && props.code && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
         {props.done && <Check className="size-4 shrink-0 self-center text-emerald-600" aria-hidden />}
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-xs text-primary"
-          aria-expanded={open}
-        >
-          {ui.lookFor} <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
-        </button>
+        <LookForButton open={open} panel={!!guide} onClick={() => setOpen((v) => !v)} label={ui.lookFor} />
       </div>
       <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>
-      {open && <p className="mt-1.5 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">{props.help}</p>}
+      {open && !guide && <p className="mt-1.5 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">{props.help}</p>}
+      {guide && (
+        <CriterionGuidePanel
+          open={open}
+          onOpenChange={setOpen}
+          code={props.code}
+          showCode={showCodes && !!props.code}
+          label={props.label}
+          question={props.question}
+          lookFor={props.help}
+          options={[]}
+          guide={guide.get(props.guideKey)}
+          ui={guide.ui}
+        />
+      )}
     </div>
+  );
+}
+
+/** "Look for" next to a criterion: opens its guide panel when the rubric has one, otherwise expands the text inline. */
+function LookForButton(props: { open: boolean; panel: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={props.onClick}
+      className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-xs text-primary"
+      aria-expanded={props.open}
+      aria-haspopup={props.panel ? "dialog" : undefined}
+    >
+      {props.panel ? (
+        <>
+          <Info className="size-3.5" aria-hidden /> {props.label}
+        </>
+      ) : (
+        <>
+          {props.label} <ChevronDown className={cn("size-3.5 transition", props.open && "rotate-180")} />
+        </>
+      )}
+    </button>
   );
 }
 
