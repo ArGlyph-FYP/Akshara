@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheck, Database, LogOut, Menu, MessagesSquare, Star } from "lucide-react";
+import { ClipboardCheck, Database, KeyRound, LogOut, Menu, MessagesSquare, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -33,6 +33,8 @@ export interface SidebarProps {
   samples: number;
   studies: { perception: StudyBadge; main: StudyBadge };
   team: TeamMember[];
+  /** Rater logins (username + password). */
+  raters: number;
   user: { name: string; email: string; canRate: boolean };
 }
 
@@ -72,7 +74,7 @@ function ScriptSwitch({ script }: { script: Script }) {
   );
 }
 
-function NavBody({ script, dataset, datasets, samples, studies, team, user, onNavigate }: SidebarProps & { onNavigate?: () => void }) {
+function NavBody({ script, dataset, datasets, samples, studies, team, raters, user, onNavigate }: SidebarProps & { onNavigate?: () => void }) {
   const path = usePathname();
   return (
     <div className="flex h-full flex-col gap-5 p-4">
@@ -118,6 +120,19 @@ function NavBody({ script, dataset, datasets, samples, studies, team, user, onNa
         })}
       </nav>
       <div className="mt-auto space-y-2">
+        <Link
+          href="/admin/raters"
+          onClick={onNavigate}
+          aria-current={path.startsWith("/admin/raters") ? "page" : undefined}
+          className={cn(
+            "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition",
+            path.startsWith("/admin/raters") ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          )}
+        >
+          <KeyRound className="size-4" />
+          Raters
+          <span className="ml-auto text-xs tabular-nums opacity-70">{raters}</span>
+        </Link>
         <TeamSheet team={team} />
         {user.canRate && (
           <Button variant="outline" size="sm" className="w-full justify-start" asChild>

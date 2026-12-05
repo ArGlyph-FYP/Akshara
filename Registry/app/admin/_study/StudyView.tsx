@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Copy, Download, ExternalLink, Eye, ImagePlus, KeyRound, Link2, MessageSquareText, MoreHorizontal, Settings2, Trash2, UserPlus, UserX, Users } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, ExternalLink, Eye, ImagePlus, Link2, MessageSquareText, MoreHorizontal, Settings2, Trash2, UserPlus, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -24,8 +24,7 @@ import { cn } from "@/lib/utils";
 import { addSamplesToStudy, deleteStudy, removeReader, removeSamplesFromStudy, setStudyStatus, updateStudy } from "./actions";
 import { COPY } from "./copy";
 import type { ItemInfo, StudyPageData } from "./load";
-import { AddRaterDialog, CredentialsDialog, RaterLinkCard, type Credentials } from "./RaterAccounts";
-import { resetRaterPassword } from "./rater-actions";
+import { AddRaterDialog, RaterLinkCard } from "./RaterAccounts";
 import { markCounts, ResponsesDialog } from "./ResponsesDialog";
 import { SamplePicker } from "./SamplePicker";
 import { deleteDescription, STATUS, surveyStatus as statusOf, type SurveyStatus } from "./status";
@@ -45,7 +44,6 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
   const [readerFilter, setReaderFilter] = useState("all");
   const [tab, setTab] = useState("readers");
   const [addingRater, setAddingRater] = useState(false);
-  const [creds, setCreds] = useState<Credentials | null>(null);
   const status = statusOf(study);
   // Accounts study: raters added by an admin sign in and each rate every sample.
   const accounts = isAccountsStudy(study);
@@ -137,7 +135,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
               </DropdownMenuItem>
               {accounts && (
                 <DropdownMenuItem onSelect={() => setAddingRater(true)}>
-                  <UserPlus /> Add rater
+                  <UserPlus /> Add raters
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem asChild>
@@ -226,10 +224,10 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
           {data.readers.length === 0 ? (
             accounts ? (
               <EmptyState icon={<Users className="size-5" />} title="No raters yet">
-                <p>Add a rater to make their username and password. They sign in at the link above.</p>
+                <p>Add raters you made in the Raters tab. They sign in at the link above.</p>
                 <div className="mt-4">
                   <Button onClick={() => setAddingRater(true)}>
-                    <UserPlus /> Add rater
+                    <UserPlus /> Add raters
                   </Button>
                 </div>
               </EmptyState>
@@ -309,24 +307,6 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                               >
                                 <Eye /> See responses
                               </DropdownMenuItem>
-                              {r.username && (
-                                <DropdownMenuItem
-                                  onSelect={() =>
-                                    ask({
-                                      title: `New password for ${r.name}?`,
-                                      description: "Their old password stops working. Their answers and progress are kept.",
-                                      confirmLabel: "Make new password",
-                                      onConfirm: async () => {
-                                        const res = await resetRaterPassword(r.uid);
-                                        if (!res.ok) return void toast.error(res.error);
-                                        setCreds({ name: r.name, username: res.username, password: res.password });
-                                      },
-                                    })
-                                  }
-                                >
-                                  <KeyRound /> New password
-                                </DropdownMenuItem>
-                              )}
                               <DropdownMenuItem
                                 variant="destructive"
                                 onSelect={() =>
@@ -480,13 +460,8 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
             onOpenChange={setAddingRater}
             study={study}
             existing={data.raterAccounts}
-            onCreated={(c) => {
-              setCreds(c);
-              router.refresh();
-            }}
             onAdded={() => router.refresh()}
           />
-          <CredentialsDialog study={study} creds={creds} onClose={() => setCreds(null)} />
         </>
       )}
       {confirmDialog}

@@ -21,11 +21,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const s = await requireAdmin();
   const script = await currentScript(s.user);
   const { dataset, datasets } = await currentDataset(script);
-  const [samples, allStudies, admins] = await Promise.all([
+  const [samples, allStudies, admins, raterDocs] = await Promise.all([
     scanCount(dataset, datasets),
     listStudies(script),
     col.users().where("role", "==", "admin").get(),
+    col.users().where("role", "==", "rater").get(),
   ]);
+  const raters = raterDocs.docs.filter((d) => d.get("username") && d.get("active")).length;
   const studies = allStudies.filter((x) => datasetOf(x) === dataset.id);
   // "Live" while any survey of the type is running.
   const badge = (type: StudyType): StudyBadge => {
@@ -48,6 +50,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         samples={samples}
         studies={{ perception: badge("perception"), main: badge("rubric") }}
         team={team}
+        raters={raters}
         user={{ name: s.user.displayName || s.user.email, email: s.user.email, canRate: s.user.scripts.length > 0 }}
       />
       <div className="md:pl-64">

@@ -42,6 +42,8 @@ export interface UserDoc {
   public?: boolean;
   /** Rater login made by an admin (signs in with this username and a password; see lib/rater-login.ts). */
   username?: string;
+  /** Rater logins: phone or email for contacting them (their `email` is a made-up sign-in address). */
+  contact?: string;
   /** Self-reported at sign-up via a public link. */
   nativeReader?: boolean | null;
   ageGroup?: string | null;

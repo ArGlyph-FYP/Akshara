@@ -150,7 +150,8 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
       .map((u) => ({
         uid: u.uid,
         name: u.displayName || u.email,
-        contact: u.email,
+        // Rater logins keep a made-up sign-in address as their email; show the contact they gave instead.
+        contact: u.username ? (u.contact ?? "") : u.email,
         alias: u.alias,
         public: !!u.public,
         username: u.username ?? null,
