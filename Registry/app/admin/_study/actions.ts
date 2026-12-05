@@ -6,7 +6,20 @@ import { assertAdmin } from "@/lib/auth";
 import { newId, newPublicToken } from "@/lib/codes";
 import { rubricVersionFor } from "@/lib/rubric/criteria";
 import { col, db, getDataset, getStudy, listAssignments, listDatasetSamples, listRatings } from "@/lib/data";
-import { datasetOf, DEFAULT_SCALES, MAIN_DEFAULTS, MAIN_SCALE, SCRIPT_LABEL, type Script, type Study, type StudyType, type UserDoc } from "@/lib/types";
+import { assignAllSamples } from "@/lib/public";
+import {
+  datasetOf,
+  isAccountsStudy,
+  MAIN_DEFAULTS,
+  MAIN_SCALE,
+  SCRIPT_LABEL,
+  type Script,
+  type Study,
+  type StudyAccess,
+  type StudySampleMode,
+  type StudyType,
+  type UserDoc,
+} from "@/lib/types";
 import type { SurveyStatus } from "./status";
 
 type Result<T = object> = ({ ok: true } & T) | { ok?: false; error: string };
@@ -32,10 +45,10 @@ function cleanRepeatPct(v: unknown): number {
 }
 
 /** Usable samples of one dataset (withdrawn and rejected scans are never handed out). */
-async function usableSamples(script: Script, datasetId: string, ids: string[]) {
-  const wanted = new Set(ids);
+async function usableSamples(script: Script, datasetId: string, ids: string[] | null) {
+  const wanted = ids === null ? null : new Set(ids);
   return (await listDatasetSamples(script, datasetId)).filter(
-    (s) => wanted.has(s.id) && s.imagePath && s.status !== "excluded" && s.status !== "rejected",
+    (s) => (!wanted || wanted.has(s.id)) && s.imagePath && s.status !== "excluded" && s.status !== "rejected",
   );
 }
 
@@ -56,17 +69,21 @@ async function deleteAll(refs: DocumentReference[]) {
 }
 
 /**
- * Creates a perception or main-study survey with the chosen samples. Its share link is on straight away.
- * Score ranges aren't set by admins: they're fixed per study type (questions are being finalised per script).
+ * Creates a main-study survey with the chosen samples. Its share link is on straight away.
+ * Score ranges and criteria are fixed in code for each script.
  */
 export async function startStudy(input: {
   script: Script;
   /** Dataset the samples come from. */
   datasetId: string;
   type: StudyType;
+  /** "accounts": only raters added on the study page, each with a login, each rating every sample. */
+  access?: StudyAccess;
   title: string;
   instructions: string;
   sampleIds: string[];
+  /** "all" selects every usable sample in the chosen dataset at creation time. */
+  sampleMode?: StudySampleMode;
   perReader: number | null;
   repeatPct: number;
   /** Main study only. */
@@ -76,37 +93,36 @@ export async function startStudy(input: {
   try {
     await assertAdmin();
     if (input.script !== "si" && input.script !== "ta") throw new Error("Choose a script");
-    if (input.type !== "perception" && input.type !== "rubric") throw new Error("Choose a study type");
+    if (input.type !== "rubric") throw new Error("Only main-study surveys are supported");
     const dataset = await getDataset(String(input.datasetId ?? ""));
     if (!dataset || dataset.script !== input.script) throw new Error("Choose a dataset");
-    const samples = await usableSamples(input.script, dataset.id, input.sampleIds ?? []);
+    if (input.sampleMode !== undefined && input.sampleMode !== "all" && input.sampleMode !== "selected") throw new Error("Choose all samples or select samples");
+    const samples = await usableSamples(input.script, dataset.id, input.sampleMode === "all" ? null : input.sampleIds ?? []);
     if (samples.length === 0) throw new Error("Pick at least one sample (withdrawn or rejected scans can't be used)");
 
     // Main study: the fixed criteria in code (Sinhala rubric v_final, Tamil rubric v0.3).
-    const rubricVersion = input.type === "rubric" ? rubricVersionFor(input.script) : null;
+    const rubricVersion = rubricVersionFor(input.script);
     const id = newId();
-    const main = input.type === "rubric";
+    const accounts = input.access === "accounts";
     const doc: Omit<Study, "id"> = {
       script: input.script,
       datasetId: dataset.id,
-      type: input.type,
-      title: String(input.title ?? "").trim().slice(0, 120) || `${SCRIPT_LABEL[input.script]} ${input.type === "rubric" ? "main study" : "perception"} survey`,
+      type: "rubric",
+      access: accounts ? "accounts" : "link",
+      ...(accounts ? { raterIds: [] } : {}),
+      title: String(input.title ?? "").trim().slice(0, 120) || `${SCRIPT_LABEL[input.script]} main study survey`,
       instructions: String(input.instructions ?? "").slice(0, 4000),
       sampleIds: samples.map((s) => s.id),
       open: true,
-      overallScale: main ? MAIN_SCALE : DEFAULT_SCALES.overall,
-      legibilityScale: main ? MAIN_SCALE : null,
+      overallScale: MAIN_SCALE,
+      legibilityScale: MAIN_SCALE,
       rubricVersion,
       publicToken: newPublicToken(),
       publicOpen: true,
-      perReader: cleanPerReader(input.perReader) ?? (main ? MAIN_DEFAULTS.formSize : null),
-      repeatPct: main ? cleanRepeatPct(input.repeatPct) : null,
-      ...(main
-        ? {
-            targetPerSample: cleanPerSample(input.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample,
-            maxPerSample: input.maxPerSample === undefined ? MAIN_DEFAULTS.maxPerSample : cleanPerSample(input.maxPerSample),
-          }
-        : {}),
+      perReader: cleanPerReader(input.perReader) ?? MAIN_DEFAULTS.formSize,
+      repeatPct: cleanRepeatPct(input.repeatPct),
+      targetPerSample: cleanPerSample(input.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample,
+      maxPerSample: input.maxPerSample === undefined ? MAIN_DEFAULTS.maxPerSample : cleanPerSample(input.maxPerSample),
       createdAt: Date.now(),
     };
     await col.studies().doc(id).set(doc);
@@ -146,7 +162,7 @@ export async function updateStudy(
 ): Promise<Result> {
   try {
     await assertAdmin();
-    const study = await loadStudy(studyId);
+    await loadStudy(studyId);
     const upd: Record<string, unknown> = {};
     if (patch.title !== undefined) {
       const t = patch.title.trim().slice(0, 120);
@@ -154,13 +170,10 @@ export async function updateStudy(
       upd.title = t;
     }
     if (patch.instructions !== undefined) upd.instructions = patch.instructions.slice(0, 4000);
-    if (patch.perReader !== undefined) upd.perReader = cleanPerReader(patch.perReader);
-    if (patch.repeatPct !== undefined && study.type === "rubric") upd.repeatPct = cleanRepeatPct(patch.repeatPct);
-    if (study.type === "rubric") {
-      if (patch.perReader !== undefined) upd.perReader = cleanPerReader(patch.perReader) ?? MAIN_DEFAULTS.formSize;
-      if (patch.targetPerSample !== undefined) upd.targetPerSample = cleanPerSample(patch.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample;
-      if (patch.maxPerSample !== undefined) upd.maxPerSample = cleanPerSample(patch.maxPerSample);
-    }
+    if (patch.repeatPct !== undefined) upd.repeatPct = cleanRepeatPct(patch.repeatPct);
+    if (patch.perReader !== undefined) upd.perReader = cleanPerReader(patch.perReader) ?? MAIN_DEFAULTS.formSize;
+    if (patch.targetPerSample !== undefined) upd.targetPerSample = cleanPerSample(patch.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample;
+    if (patch.maxPerSample !== undefined) upd.maxPerSample = cleanPerSample(patch.maxPerSample);
     await col.studies().doc(studyId).update(upd);
     refresh();
     return { ok: true };
@@ -169,13 +182,20 @@ export async function updateStudy(
   }
 }
 
-/** Adds samples. Readers who join from now on get them; readers already in keep their set. */
+/**
+ * Adds samples. Link studies: readers who join from now on get them; readers already in keep their set.
+ * Accounts studies: every rater of the study gets them too, after the samples they already have.
+ */
 export async function addSamplesToStudy(studyId: string, sampleIds: string[]): Promise<Result<{ added: number }>> {
   try {
     await assertAdmin();
     const study = await loadStudy(studyId);
     const fresh = (await usableSamples(study.script, datasetOf(study), sampleIds)).map((s) => s.id).filter((id) => !study.sampleIds.includes(id));
     if (fresh.length) await col.studies().doc(studyId).update({ sampleIds: FieldValue.arrayUnion(...fresh) });
+    if (fresh.length && isAccountsStudy(study)) {
+      const updated = { ...study, sampleIds: [...study.sampleIds, ...fresh] };
+      for (const uid of study.raterIds ?? []) await assignAllSamples(updated, uid);
+    }
     refresh();
     return { ok: true, added: fresh.length };
   } catch (e) {
@@ -201,13 +221,16 @@ export async function removeSamplesFromStudy(studyId: string, sampleIds: string[
 
 /**
  * Removes a reader from a study together with their responses (e.g. spam or a test run).
- * A public-link reader is also blocked from joining again from that browser.
+ * A public-link reader is also blocked from joining again from that browser. A rater login is taken off this study
+ * only; it keeps working for any other study it is in.
  */
 export async function removeReader(studyId: string, uid: string): Promise<Result> {
   try {
     const s = await assertAdmin();
-    await loadStudy(studyId);
+    const study = await loadStudy(studyId);
     const [items, ratings] = await Promise.all([listAssignments({ studyId, raterId: uid }), listRatings({ studyId, raterId: uid })]);
+    // Off the study first, so a sign-in at the same moment can't hand them new items.
+    if ((study.raterIds ?? []).includes(uid)) await col.studies().doc(studyId).update({ raterIds: FieldValue.arrayRemove(uid) });
     await deleteAll([...items.map((a) => col.assignments().doc(a.id)), ...ratings.map((r) => col.ratings().doc(r.id))]);
     const user = (await col.users().doc(uid).get()).data() as UserDoc | undefined;
     if (user?.public && uid !== s.uid) await col.users().doc(uid).update({ active: false });

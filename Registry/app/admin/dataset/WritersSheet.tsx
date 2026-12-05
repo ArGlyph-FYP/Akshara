@@ -26,10 +26,12 @@ const day = (t: number | null) => (t ? new Date(t).toLocaleDateString(undefined,
 
 export function WritersSheet({
   script,
+  datasetId,
   writers,
   scanCount,
 }: {
   script: Script;
+  datasetId: string;
   writers: Participant[];
   scanCount: Record<string, number>;
 }) {
@@ -78,7 +80,7 @@ export function WritersSheet({
               <Button
                 size="sm"
                 className="h-8"
-                onClick={async () => (await act(issueCodes, { script, phase, count })) && refresh()}
+                onClick={async () => (await act(issueCodes, { datasetId, phase, count })) && refresh()}
               >
                 <Plus /> Issue
               </Button>
@@ -97,7 +99,7 @@ export function WritersSheet({
                 className="h-8"
                 disabled={!code.trim()}
                 onClick={async () => {
-                  if (await act(registerCode, { code, phase, consent: consent ? "on" : undefined })) {
+                  if (await act(registerCode, { datasetId, code, phase, consent: consent ? "on" : undefined })) {
                     setCode("");
                     refresh();
                   }
@@ -130,7 +132,7 @@ export function WritersSheet({
                     <Check /> Consent {day(w.consentReceivedAt)}
                   </Badge>
                 ) : (
-                  <Button variant="outline" size="xs" onClick={async () => (await act(setConsent, { code: w.code, received: "1" }, "Consent recorded")) && refresh()}>
+                  <Button variant="outline" size="xs" onClick={async () => (await act(setConsent, { datasetId, code: w.code, received: "1" }, "Consent recorded")) && refresh()}>
                     Mark consent received
                   </Button>
                 )}
@@ -141,11 +143,11 @@ export function WritersSheet({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={async () => (await act(setPhase, { code: w.code, phase: w.phase === "main" ? "pilot" : "main" }, "Phase changed")) && refresh()}>
+                    <DropdownMenuItem onSelect={async () => (await act(setPhase, { datasetId, code: w.code, phase: w.phase === "main" ? "pilot" : "main" }, "Phase changed")) && refresh()}>
                       Move to {w.phase === "main" ? "pilot" : "main"} phase
                     </DropdownMenuItem>
                     {w.consentReceivedAt && w.status === "active" && (
-                      <DropdownMenuItem onSelect={async () => (await act(setConsent, { code: w.code, received: "0" }, "Consent cleared")) && refresh()}>
+                      <DropdownMenuItem onSelect={async () => (await act(setConsent, { datasetId, code: w.code, received: "0" }, "Consent cleared")) && refresh()}>
                         Clear consent date
                       </DropdownMenuItem>
                     )}
@@ -160,7 +162,7 @@ export function WritersSheet({
                               "Their scans are excluded from rating and exports right away, and unfinished rating items are removed. You can delete their data afterwards.",
                             confirmLabel: "Withdraw",
                             destructive: true,
-                            onConfirm: async () => (await act(withdraw, { code: w.code })) && refresh(),
+                            onConfirm: async () => (await act(withdraw, { datasetId, code: w.code })) && refresh(),
                           })
                         }
                       >
@@ -168,7 +170,7 @@ export function WritersSheet({
                       </DropdownMenuItem>
                     ) : (
                       <>
-                        <DropdownMenuItem onSelect={async () => (await act(reinstate, { code: w.code }, "Reinstated")) && refresh()}>
+                        <DropdownMenuItem onSelect={async () => (await act(reinstate, { datasetId, code: w.code }, "Reinstated")) && refresh()}>
                           Reinstate
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -179,7 +181,7 @@ export function WritersSheet({
                               description: "Permanently deletes their scans and every rating of them. This can't be undone.",
                               confirmLabel: "Delete permanently",
                               destructive: true,
-                              onConfirm: async () => (await act(purge, { code: w.code })) && refresh(),
+                              onConfirm: async () => (await act(purge, { datasetId, code: w.code })) && refresh(),
                             })
                           }
                         >

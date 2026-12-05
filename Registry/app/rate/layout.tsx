@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SaveExitButton } from "@/components/SaveExitButton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { Button } from "@/components/ui/button";
 import { requireRater } from "@/lib/auth";
@@ -21,6 +22,7 @@ export default async function RateLayout({ children }: { children: React.ReactNo
               </Button>
             )}
             <span className="hidden md:inline">{s.user.displayName}</span>
+            <SaveExitButton publicLink={!!s.user.public} />
             {/* Public-link readers have no password: signing out would lose their progress link. */}
             {!s.user.public && <SignOutButton />}
           </div>

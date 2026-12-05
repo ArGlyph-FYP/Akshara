@@ -1,5 +1,5 @@
 import { CRITERIA as TA_CRITERIA } from "@/lib/rubric/ta";
-import type { Script, StudyType } from "@/lib/types";
+import type { Script } from "@/lib/types";
 
 /**
  * Reader-facing text for the public survey pages and the main-study form.
@@ -8,7 +8,7 @@ import type { Script, StudyType } from "@/lib/types";
  */
 export interface SurveyText {
   greeting: string;
-  intro: (type: StudyType, count: number, minutes: number) => string;
+  intro: (count: number, minutes: number) => string;
   name: string;
   age: string;
   ageError: string;
@@ -25,7 +25,6 @@ export interface SurveyText {
   resumeNote: string;
   closedTitle: string;
   closedBody: string;
-  nothingToRate: string;
   allFull: string;
   required: string;
   // Form and end-of-form screens
@@ -34,14 +33,23 @@ export interface SurveyText {
   rateMore: (n: number) => string;
   breakNote: string;
   continueForm: string;
+  // Accounts studies: sign-in with the username and password from the research team
+  loginIntro: (count: number) => string;
+  username: string;
+  password: string;
+  show: string;
+  hide: string;
+  signIn: string;
+  loginNote: string;
+  loginFailed: string;
+  notAssigned: string;
+  allDone: string;
 }
 
 const si: SurveyText = {
   greeting: "ආයුබෝවන්!",
-  intro: (type, count, minutes) =>
-    type === "rubric"
-      ? `මොරටුව විශ්වවිද්‍යාලයේ Akshara පර්යේෂණය සඳහා සිංහල අත් අකුරු ඇගයීම. ඔබට අත් අකුරු ඡේද ${count}ක් එකින් එක පෙන්වනු ඇත. සෑම ඡේදයකටම එහි සමස්ත අලංකාරය, කියවීමේ පහසුව සහ නිර්ණායක අටක් සඳහා 1–10 ලකුණු දෙන්න; කැමති නම් දුර්වල තැන් සලකුණු කරන්න. මිනිත්තු ${minutes}ක් පමණ ගත වේ.`
-      : `සිංහල අත් අකුරුවල පෙනුම පිළිබඳ පර්යේෂණයකි. ඔබට අත් අකුරු නියැදි ${count}ක් එකින් එක පෙන්වනු ඇත. සෑම එකකටම ලකුණක් දී, එය හොඳ හෝ නරක ලෙස පෙනෙන්නේ ඇයිදැයි ඔබේම වචනවලින් කියන්න. මිනිත්තු ${minutes}ක් පමණ ගත වේ.`,
+  intro: (count, minutes) =>
+    `මොරටුව විශ්වවිද්‍යාලයේ Akshara පර්යේෂණය සඳහා සිංහල අත් අකුරු ඇගයීම. ඔබට අත් අකුරු ඡේද ${count}ක් එකින් එක පෙන්වනු ඇත. සෑම ඡේදයකටම එහි සමස්ත අලංකාරය, කියවීමේ පහසුව සහ නිර්ණායක අටක් සඳහා 1–10 ලකුණු දෙන්න; කැමති නම් දුර්වල තැන් සලකුණු කරන්න. මිනිත්තු ${minutes}ක් පමණ ගත වේ.`,
   name: "ඔබේ නම",
   age: "වයස",
   ageError: "වයස 18 සිට 100 දක්වා අංකයක් ලෙස ඇතුළත් කරන්න.",
@@ -59,7 +67,6 @@ const si: SurveyText = {
   resumeNote: "ඔබේ ප්‍රගතිය මෙම උපාංගයේ සුරැකේ. පිටුව වසා පසුව මෙම සබැඳියෙන්ම නැවත පැමිණිය හැක.",
   closedTitle: "මෙම සමීක්ෂණය වසා ඇත",
   closedBody: "Akshara පර්යේෂණය කෙරෙහි ඔබ දැක්වූ උනන්දුවට ස්තූතියි.",
-  nothingToRate: "මෙම සමීක්ෂණයේ ඇගයීමට තවම කිසිවක් නැත.",
   allFull: "සියලු ඡේදවලට අවශ්‍ය ඇගයීම් ලැබී ඇත. ඔබගේ සහාය ගැන ස්තූතියි!",
   required: "කරුණාකර සියලු තොරතුරු පුරවන්න.",
   doneTitle: "ස්තූතියි!",
@@ -67,14 +74,23 @@ const si: SurveyText = {
   rateMore: (n) => `තවත් ඡේද ${n}ක් ඇගයීමට`,
   breakNote: "ඔබ මේ වන විට ඡේද 30කට වඩා ඇගයුවා. නැවුම් ඇසකින් බැලීමට, තවත් ඇගයීමට පෙර විවේකයක් ගන්න.",
   continueForm: "නැවත ආරම්භ කරන්න",
+  loginIntro: (count) =>
+    `මොරටුව විශ්වවිද්‍යාලයේ Akshara පර්යේෂණය සඳහා සිංහල අත් අකුරු ඇගයීම. ඔබට ඇගයීමට ඡේද ${count}ක් ඇත. පර්යේෂණ කණ්ඩායම ඔබට ලබා දුන් පරිශීලක නාමය සහ මුරපදය ඇතුළත් කර පිවිසෙන්න.`,
+  username: "පරිශීලක නාමය (username)",
+  password: "මුරපදය (password)",
+  show: "පෙන්වන්න",
+  hide: "සඟවන්න",
+  signIn: "පිවිසෙන්න",
+  loginNote: "සෑම ඡේදයකම පිළිතුරු එකවරම සුරැකේ. ඔබට පහසු වේගයෙන් ඇගයිය හැක: ඕනෑම වේලාවක පිටුව වසා, පසුව මෙම සබැඳියෙන් නැවත පිවිස නැවැත්වූ තැනින් ඉදිරියට යන්න (වෙනත් උපාංගයකින් වුවද).",
+  loginFailed: "පරිශීලක නාමය හෝ මුරපදය වැරදියි. නැවත පරීක්ෂා කරන්න.",
+  notAssigned: "මෙම ගිණුමට මෙම සමීක්ෂණය පවරා නැත. පර්යේෂණ කණ්ඩායම අමතන්න.",
+  allDone: "ඔබට පවරා ඇති සියලු ඡේද ඇගයීම අවසන්. ඔබගේ සහාය ගැන බොහොම ස්තූතියි!",
 };
 
 const en: SurveyText = {
   greeting: "Hello!",
-  intro: (type, count, minutes) =>
-    type === "rubric"
-      ? `You'll rate ${count} handwriting samples, one at a time. For each, give two scores from 1 to 10 (how good it looks overall and how easy it is to read), then answer ${TA_CRITERIA.length} short questions about the letters, the spacing and the paragraph as a whole by picking the description that fits. You can also box the weak parts. It takes about ${minutes} minutes.`
-      : `A research study on how handwriting looks. You'll see ${count} handwriting samples, one at a time. For each, give a score and say in your own words what makes it look good or bad. It takes about ${minutes} minutes.`,
+  intro: (count, minutes) =>
+    `You'll rate ${count} handwriting samples, one at a time. For each, give two scores from 1 to 10 (how good it looks overall and how easy it is to read), then answer ${TA_CRITERIA.length} short questions about the letters, the spacing and the paragraph as a whole by picking the description that fits. You can also box the weak parts. It takes about ${minutes} minutes.`,
   name: "Your name",
   age: "Age",
   ageError: "Enter your age as a number from 18 to 100.",
@@ -92,7 +108,6 @@ const en: SurveyText = {
   resumeNote: "Your progress is saved on this device, so you can close the page and come back to this link later.",
   closedTitle: "This survey is closed",
   closedBody: "Thank you for your interest in the Akshara study.",
-  nothingToRate: "There is nothing to rate in this survey yet.",
   allFull: "Every sample already has enough ratings. Thank you for your help!",
   required: "Please fill in every field.",
   doneTitle: "Thank you!",
@@ -100,6 +115,17 @@ const en: SurveyText = {
   rateMore: (n) => `Rate ${n} more`,
   breakNote: "You have rated more than 30 samples. Take a break before rating more, so you see them with fresh eyes.",
   continueForm: "Continue",
+  loginIntro: (count) =>
+    `Handwriting rating for the Akshara study (University of Moratuwa). You have ${count} samples to rate. Sign in with the username and password the research team gave you.`,
+  username: "Username",
+  password: "Password",
+  show: "Show",
+  hide: "Hide",
+  signIn: "Sign in",
+  loginNote: "Each answer is saved as soon as you move on. Rate at your own pace: close the page at any time, then sign in again with this link to continue where you stopped (on any device).",
+  loginFailed: "That username or password isn't right. Please check both and try again.",
+  notAssigned: "This account hasn't been added to this survey. Please contact the research team.",
+  allDone: "You have rated every sample assigned to you. Thank you for your help!",
 };
 
 export const surveyText = (script: Script): SurveyText => (script === "si" ? si : en);

@@ -1,10 +1,10 @@
 import "server-only";
 import { compareSamples } from "@/lib/codes";
-import { col, criteriaFor, getSamplesByIds, getUsersByIds, listAssignments, listRatings, listStudies } from "@/lib/data";
+import { col, criteriaFor, getSamplesByIds, getUsersByIds, listAssignments, listDatasets, listRatings, listStudies } from "@/lib/data";
 import { surveyStatus, type SurveyStatus } from "./status";
 import { datasetRows } from "@/lib/dataset";
 import type { SampleRow, StudyRef } from "@/lib/dataset-types";
-import { datasetOf, type AssignmentKind, type Criterion, type Dataset, type Region, type Script, type Study, type StudyType } from "@/lib/types";
+import { datasetOf, isAccountsStudy, type AssignmentKind, type Criterion, type Dataset, type Region, type Script, type Study, type StudyType, type UserDoc } from "@/lib/types";
 
 export interface ReaderInfo {
   uid: string;
@@ -12,6 +12,8 @@ export interface ReaderInfo {
   contact: string;
   alias: string;
   public: boolean;
+  /** Rater login (accounts studies). */
+  username: string | null;
   nativeReader: boolean | null;
   ageGroup: string | null;
   age: number | null;
@@ -24,8 +26,6 @@ export interface ResponseInfo {
   /** Null when the rater marked the paragraph unscorable (Sinhala v12). */
   overall: number | null;
   legibility: number | null;
-  liked: string;
-  disliked: string;
   comment: string;
   decoration: string | null;
   alterations: string | null;
@@ -66,10 +66,13 @@ export interface StudyPageData {
   samples: { id: string; code: string; pageNo: number; part: number | null }[];
   readers: ReaderInfo[];
   items: ItemInfo[];
+  /** Accounts studies: rater logins that can be added (not in this study yet). */
+  raterAccounts: { uid: string; name: string; username: string }[];
 }
 
 export interface SurveySummary {
   id: string;
+  dataset: { id: string; name: string };
   title: string;
   token: string | null;
   status: SurveyStatus;
@@ -80,9 +83,10 @@ export interface SurveySummary {
   createdAt: number;
 }
 
-/** Every survey of one type in a dataset for the list screen, newest first, with reader and response counts. */
-export async function loadSurveyList(script: Script, datasetId: string, type: StudyType): Promise<SurveySummary[]> {
-  const studies = (await listStudies(script)).filter((s) => s.type === type && datasetOf(s) === datasetId);
+/** Every main-study survey of the script, across datasets, with reader and response counts. */
+export async function loadSurveyList(script: Script): Promise<SurveySummary[]> {
+  const [studies, datasets] = await Promise.all([listStudies(script), listDatasets(script)]);
+  const datasetNames = new Map(datasets.map((dataset) => [dataset.id, dataset.name]));
   const count = async (q: FirebaseFirestore.Query) => (await q.count().get()).data().count;
   return Promise.all(
     studies.map(async (s) => {
@@ -95,6 +99,7 @@ export async function loadSurveyList(script: Script, datasetId: string, type: St
       ]);
       return {
         id: s.id,
+        dataset: { id: datasetOf(s), name: datasetNames.get(datasetOf(s)) ?? "Unknown dataset" },
         title: s.title,
         token: s.publicToken ?? null,
         status: surveyStatus(s),
@@ -119,11 +124,11 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
     type,
     study,
     rounds: rounds.map((s) => ({ id: s.id, title: s.title, createdAt: s.createdAt })),
-    rows: rows.filter((r) => r.status !== "excluded" && r.status !== "rejected"),
+    rows: rows.filter((r) => r.hasImage && r.status !== "excluded" && r.status !== "rejected"),
     refs,
     criteria: criteriaFor(script),
   };
-  if (!study) return { ...base, samples: [], readers: [], items: [] };
+  if (!study) return { ...base, samples: [], readers: [], items: [], raterAccounts: [] };
 
   const [assignments, ratings, samples] = await Promise.all([
     listAssignments({ studyId: study.id }),
@@ -131,8 +136,9 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
     getSamplesByIds(study.sampleIds),
   ]);
   const ratingByAssignment = new Map(ratings.map((r) => [r.assignmentId, r]));
-  const readerIds = new Set(assignments.map((a) => a.raterId));
-  const users = await getUsersByIds([...readerIds]);
+  // Accounts studies also list raters who were added but haven't started.
+  const readerIds = new Set([...assignments.map((a) => a.raterId), ...(study.raterIds ?? [])]);
+  const [users, raterAccounts] = await Promise.all([getUsersByIds([...readerIds]), isAccountsStudy(study) ? listRaterAccounts() : []]);
   const firstItem = new Map<string, number>();
   for (const a of assignments) firstItem.set(a.raterId, Math.min(firstItem.get(a.raterId) ?? Infinity, a.createdAt));
 
@@ -145,9 +151,11 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
       .map((u) => ({
         uid: u.uid,
         name: u.displayName || u.email,
-        contact: u.email,
+        // Rater logins keep a made-up sign-in address as their email; show the contact they gave instead.
+        contact: u.username ? (u.contact ?? "") : u.email,
         alias: u.alias,
         public: !!u.public,
+        username: u.username ?? null,
         nativeReader: u.nativeReader ?? null,
         ageGroup: u.ageGroup ?? null,
         age: u.age ?? null,
@@ -156,6 +164,7 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
         joinedAt: firstItem.get(u.uid) ?? u.createdAt,
       }))
       .sort((a, b) => b.joinedAt - a.joinedAt),
+    raterAccounts: raterAccounts.filter((r) => !readerIds.has(r.uid)),
     items: assignments.map((a) => {
       const r = ratingByAssignment.get(a.id);
       return {
@@ -169,8 +178,6 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
           ? {
               overall: r.overall,
               legibility: r.legibility,
-              liked: r.likedText,
-              disliked: r.dislikedText,
               comment: r.comment,
               decoration: r.decoration ?? null,
               alterations: r.alterations ?? null,
@@ -187,4 +194,14 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
       };
     }),
   };
+}
+
+/** Every active rater login, by name. */
+async function listRaterAccounts() {
+  const snap = await col.users().where("role", "==", "rater").get();
+  return snap.docs
+    .map((d) => ({ uid: d.id, ...(d.data() as UserDoc) }))
+    .filter((u) => u.username && u.active)
+    .map((u) => ({ uid: u.uid, name: u.displayName, username: u.username! }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

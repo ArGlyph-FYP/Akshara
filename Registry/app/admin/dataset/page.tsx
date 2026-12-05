@@ -1,20 +1,23 @@
 import { requireAdmin } from "@/lib/auth";
-import { listParticipants } from "@/lib/data";
-import { datasetRows } from "@/lib/dataset";
-import { currentDataset, currentScript } from "@/lib/script";
-import { DatasetView } from "./DatasetView";
+import { listDatasets, listSamples, listStudies } from "@/lib/data";
+import { currentScript } from "@/lib/script";
+import { datasetOf } from "@/lib/types";
+import { DatasetList } from "./DatasetList";
 
 export const dynamic = "force-dynamic";
 
 export default async function DatasetPage() {
   const s = await requireAdmin();
   const script = await currentScript(s.user);
-  const { dataset } = await currentDataset(script);
-  const [{ rows, studies }, writers] = await Promise.all([datasetRows(script, dataset.id), listParticipants(script)]);
-  const scanCount: Record<string, number> = {};
-  for (const r of rows) scanCount[r.code] = (scanCount[r.code] ?? 0) + 1;
-  const known = Object.fromEntries(
-    (await listParticipants()).map((p) => [p.code, { consent: !!p.consentReceivedAt, withdrawn: p.status === "withdrawn" }]),
-  );
-  return <DatasetView script={script} dataset={{ id: dataset.id, name: dataset.name }} rows={rows} studies={studies} writers={writers} scanCount={scanCount} known={known} />;
+  const [datasets, samples, studies] = await Promise.all([listDatasets(script), listSamples({ script }), listStudies(script)]);
+  const sampleCounts = new Map<string, number>();
+  const surveyCounts = new Map<string, number>();
+  for (const sample of samples) sampleCounts.set(datasetOf(sample), (sampleCounts.get(datasetOf(sample)) ?? 0) + 1);
+  for (const study of studies) surveyCounts.set(datasetOf(study), (surveyCounts.get(datasetOf(study)) ?? 0) + 1);
+  return <DatasetList script={script} datasets={datasets.map((dataset) => ({
+    id: dataset.id,
+    name: dataset.name,
+    samples: sampleCounts.get(dataset.id) ?? 0,
+    surveys: surveyCounts.get(dataset.id) ?? 0,
+  }))} />;
 }

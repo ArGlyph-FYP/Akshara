@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, 
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImageAnnotator, MARK_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
+import { ImageAnnotator, FLAG_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
 import { ScoreButtons } from "@/components/ScoreButtons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ const RubricCtx = createContext<FormRubric>(formRubric("si"));
 
 /**
  * Main study, one page per paragraph: optional weak-region boxes (criterion, issue tag, severity) and a comment, with
- * Sinhala (Rubric v12): O, L (1–10), A1–A5, A7, A8 (five levels), A6a–A6c (four levels), copy_error / unscorable;
+ * Sinhala (Rubric v13, Sinhala v2): O, L (1–10), A1–A5, A7, A8b (five levels), A6a–A6c, A8a (four levels), copy_error / unscorable;
  * or Tamil (v0.3): H1, L1, C1–C8 (1–10).
  */
 export function MainRatingForm(props: {
@@ -83,7 +83,7 @@ export function MainRatingForm(props: {
   const [overall, setOverall] = useState<number | null>(null);
   const [legibility, setLegibility] = useState<number | null>(null);
   const [scores, setScores] = useState<Record<string, number>>({});
-  /** Sinhala v12: criteria answered "not applicable", copy error, and an unscorable image with its reason. */
+  /** Sinhala v12+: criteria answered "not applicable", copy error, and an unscorable image with its reason. */
   const [na, setNa] = useState<Set<string>>(new Set());
   const [copyError, setCopyError] = useState(false);
   const [unscorable, setUnscorable] = useState(false);
@@ -135,7 +135,7 @@ export function MainRatingForm(props: {
   const boxLabel = (r: Region) => (r.flag ? (R.flags.find((f) => f.value === r.flag)?.label ?? r.flag) : code(r.criterionId));
   /** Each criterion has its own colour (same as the admin view); flags are dashed near-black. */
   const tagColor = (t: string) =>
-    t.startsWith(FLAG_PREFIX) ? MARK_STYLE.weak.color : colorFor(Math.max(0, criteria.findIndex((c) => c.id === t)));
+    t.startsWith(FLAG_PREFIX) ? FLAG_STYLE.color : colorFor(Math.max(0, criteria.findIndex((c) => c.id === t)));
   const regionTag = (r: Region) => (r.flag ? `${FLAG_PREFIX}${r.flag}` : r.criterionId);
   const isHidden = (r: Mark) => hiddenUids.has(r.uid) || hiddenTags.has(regionTag(r));
   /** Layers: A1–A8 always, then flags that have boxes, with their box counts. */

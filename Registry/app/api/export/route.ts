@@ -21,7 +21,7 @@ function list<T extends string>(q: URLSearchParams, plural: string, single: stri
 }
 
 /**
- * GET /api/export?scripts=si,ta&phases=main&qc=1&mode=public&surveys=1&images=1[&datasets=id1,id2]
+ * GET /api/export?scripts=si,ta&phases=main&qc=1&mode=public&images=1[&datasets=id1,id2]
  * Streams a ZIP. With only=study&study=<id> it returns that study's responses as a CSV.
  */
 export async function GET(req: Request) {
@@ -34,7 +34,6 @@ export async function GET(req: Request) {
     phases: list<Phase>(q, "phases", "phase", ["pilot", "main"], ["main"]),
     qcOnly: q.get("qc") !== "0",
     mode: q.get("mode") === "internal" ? "internal" : "public",
-    includeSurveys: q.get("surveys") === "1",
     datasets: (q.get("datasets") ?? "").split(",").filter((x) => /^[a-z0-9-]{1,40}$/.test(x)),
   };
   const withImages = q.get("images") !== "0";
@@ -46,15 +45,14 @@ export async function GET(req: Request) {
     const study = data.studies.find((x) => x.id === q.get("study"));
     if (!study) return new Response("Study not found", { status: 404 });
     const samples = new Map(data.samples.map((x) => [x.id, x]));
-    const main = study.type === "rubric";
-    // Main study: one column per criterion of the study's script, named by its key (a1…a8, a6a…a6c / c1…c8).
+    // Main study: one column per criterion of the study's script, named by its key (a1…a7, a6a…a6c, a8a, a8b / c1…c8).
     const crit = data.criteria.filter((c) => c.script === study.script).sort((a, b) => a.order - b.order);
     const studyRatings = data.ratings.filter((r) => r.studyId === study.id);
     // Older Sinhala ratings (Rubric v1) had decoration and crossings-out answers; only show those columns if any exist.
     const oldFlags = studyRatings.some((r) => r.decoration || r.alterations);
-    const v12 = main && study.script === "si";
+    const v12 = study.script === "si";
     // Tamil v0.5.1.5: C7's level comes from the lines and affected line gaps the rater wrote; keep both.
-    const lineGaps = main && studyRatings.some((r) => r.lineGaps);
+    const lineGaps = studyRatings.some((r) => r.lineGaps);
     const rows = studyRatings
       .sort((a, b) => a.submittedAt - b.submittedAt)
       .map((r) => {
@@ -68,7 +66,7 @@ export async function GET(req: Request) {
           rater: data.raterAliases[r.raterId] ?? "R?",
           kind: r.kind,
           batch: r.batch ?? "",
-          block: main && r.kind !== "anchor" ? (smp?.part === 2 ? 2 : 1) : "",
+          block: r.kind !== "anchor" ? (smp?.part === 2 ? 2 : 1) : "",
           position: r.position ?? "",
           score: r.overall ?? "",
           legibility: r.legibility ?? "",
@@ -82,14 +80,10 @@ export async function GET(req: Request) {
           c7_lines: r.lineGaps?.lines ?? "",
           c7_affected_gaps: r.lineGaps?.affected ?? "",
           comment: r.comment,
-          liked_text: r.likedText,
-          disliked_text: r.dislikedText,
           n_regions: r.regions.length,
-          // Perception marks as normalised (0–1) boxes: tone, x, y, w, h, note.
-          marks_json: r.studyType === "perception" && r.regions.length ? JSON.stringify(r.regions.map(({ tone, x, y, w, h, note }) => ({ tone, x, y, w, h, note }))) : "",
           // Main-study boxes, normalised (0–1): criterion key or flag, issue tag, part, severity, x, y, w, h, note.
           regions_json:
-            main && r.regions.length
+            r.regions.length
               ? JSON.stringify(
                   r.regions.map((g) => ({
                     criterion: crit.find((c) => c.id === g.criterionId)?.key ?? null,
@@ -109,15 +103,13 @@ export async function GET(req: Request) {
           submitted_at: new Date(r.submittedAt).toISOString(),
         };
       });
-    const cols = main
-      ? [
+    const cols = [
           "participant_code", "page_no", "part", "sample_id", "writer_id", "rater", "kind", "batch", "block", "position",
           "score", "legibility", ...(oldFlags ? ["decoration", "alterations"] : []), ...crit.map((c) => c.key),
           ...(v12 ? ["copy_error", "unscorable", "unscorable_reason", "not_applicable"] : []),
           ...(lineGaps ? ["c7_lines", "c7_affected_gaps"] : []),
           "comment", "n_regions", "regions_json", "duration_ms", "submitted_at",
-        ]
-      : ["participant_code", "page_no", "part", "sample_id", "writer_id", "rater", "kind", "score", "legibility", "liked_text", "disliked_text", "n_regions", "marks_json", "duration_ms", "submitted_at"];
+        ];
     const slug = study.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "study";
     return new Response(toCsv(cols, rows), {
       headers: {

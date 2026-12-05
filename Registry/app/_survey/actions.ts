@@ -9,6 +9,7 @@ export async function joinAsSelf(token: string): Promise<{ error?: string; next?
   try {
     const s = await assertStaff();
     const study = await getStudyByPublicToken(token);
+    // Accounts studies have their own sign-in (RaterLogin); this is only for link studies.
     if (!publicLinkOpen(study)) return { error: "This survey link is closed." };
     if (!s.user.scripts.includes(study.script)) {
       await col.users().doc(s.uid).update({ scripts: [...s.user.scripts, study.script] });

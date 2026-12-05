@@ -1,13 +1,15 @@
 import "server-only";
 import type { Query } from "firebase-admin/firestore";
 import { cache } from "react";
-import { compareSamples } from "./codes";
+import { compareSamples, participantKey } from "./codes";
 import { adminDb } from "./firebase/admin";
 import { rubricCriteria } from "./rubric/criteria";
 import {
   datasetOf,
   initialDatasetId,
   INITIAL_DATASET_NAME,
+  isSupportedRating,
+  isSupportedStudy,
   type Assignment,
   type Criterion,
   type Dataset,
@@ -43,10 +45,24 @@ export async function listUsers(): Promise<(UserDoc & { uid: string })[]> {
     .sort((a, b) => a.alias.localeCompare(b.alias));
 }
 
-export async function listParticipants(script?: Script): Promise<Participant[]> {
+export async function listParticipants(script?: Script, datasetId?: string): Promise<Participant[]> {
   const q = script ? col.participants().where("script", "==", script) : col.participants();
   const rows = await all<Participant>(q, false);
-  return rows.sort((a, b) => a.code.localeCompare(b.code));
+  // Older writers have no datasetId (the initial dataset), so filter here rather than in the query.
+  return rows.filter((p) => !datasetId || datasetOf(p) === datasetId).sort((a, b) => a.code.localeCompare(b.code));
+}
+
+export const participantRef = (script: Script, datasetId: string, code: string) =>
+  col.participants().doc(participantKey(script, datasetId, code));
+
+export async function getParticipant(script: Script, datasetId: string, code: string): Promise<Participant | undefined> {
+  return (await participantRef(script, datasetId, code).get()).data() as Participant | undefined;
+}
+
+/** A writer's samples within one dataset (the same code in another dataset is a different writer). */
+export async function writerSampleDocs(script: Script, datasetId: string, code: string) {
+  const snap = await col.samples().where("participantCode", "==", code).get();
+  return snap.docs.filter((d) => d.data().script === script && datasetOf(d.data() as Sample) === datasetId);
 }
 
 /**
@@ -119,7 +135,7 @@ export async function getUsersByIds(uids: string[]): Promise<(UserDoc & { uid: s
   return out;
 }
 
-/** The fixed main-study criteria (A1–A8, Rubric v1). */
+/** The fixed main-study criteria (Sinhala A1–A8b, Tamil C1–C8). */
 export function criteriaFor(script: Script): Criterion[] {
   return rubricCriteria(script);
 }
@@ -138,24 +154,25 @@ export async function listRatings(
 ): Promise<Rating[]> {
   let q: Query = col.ratings();
   for (const [k, v] of Object.entries(filter)) if (v) q = q.where(k, "==", v);
-  return all<Rating>(q);
+  return (await all<Rating>(q)).filter(isSupportedRating);
 }
 
 export async function listStudies(script?: Script): Promise<Study[]> {
   const q = script ? col.studies().where("script", "==", script) : col.studies();
   const rows = await all<Study>(q);
-  return rows.sort((a, b) => b.createdAt - a.createdAt);
+  return rows.filter(isSupportedStudy).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export async function getStudyByPublicToken(token: string): Promise<Study | null> {
   const snap = await col.studies().where("publicToken", "==", token).limit(1).get();
   const d = snap.docs[0];
-  return d ? ({ id: d.id, ...d.data() } as Study) : null;
+  return d && isSupportedStudy(d.data()) ? ({ id: d.id, ...d.data() } as Study) : null;
 }
 
 export async function getStudy(id: string): Promise<Study | null> {
   const snap = await col.studies().doc(id).get();
-  return snap.exists ? ({ id: snap.id, ...snap.data() } as Study) : null;
+  const data = snap.data();
+  return data && isSupportedStudy(data) ? ({ id: snap.id, ...data } as Study) : null;
 }
 
 /** Active raters (role rater, plus admins who rate) for a script. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Copy, Download, ExternalLink, Eye, ImagePlus, Link2, MessageSquareText, MoreHorizontal, Settings2, Trash2, UserX, Users } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, ExternalLink, Eye, ImagePlus, Link2, MessageSquareText, MoreHorizontal, Settings2, Trash2, UserPlus, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -19,12 +19,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { sampleLabel } from "@/lib/codes";
-import { MAIN_DEFAULTS, SCRIPT_LABEL, STUDY_PATH, surveyPath, type Study } from "@/lib/types";
+import { isAccountsStudy, MAIN_DEFAULTS, SCRIPT_LABEL, STUDY_PATH, surveyPath, type Study } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { addSamplesToStudy, deleteStudy, removeReader, removeSamplesFromStudy, setStudyStatus, updateStudy } from "./actions";
 import { COPY } from "./copy";
 import type { ItemInfo, StudyPageData } from "./load";
-import { markCounts, ResponsesDialog } from "./ResponsesDialog";
+import { AddRaterDialog, RaterLinkCard } from "./RaterAccounts";
+import { ResponsesDialog } from "./ResponsesDialog";
 import { SamplePicker } from "./SamplePicker";
 import { deleteDescription, STATUS, surveyStatus as statusOf, type SurveyStatus } from "./status";
 
@@ -35,14 +36,16 @@ const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: "nu
 export function StudyView({ data, study }: { data: StudyPageData; study: Study }) {
   const router = useRouter();
   const copy = COPY[data.type];
-  const main = data.type === "rubric";
   const [confirmDialog, ask] = useConfirm();
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [viewing, setViewing] = useState<{ sampleId: string; itemId: string | null } | null>(null);
   const [readerFilter, setReaderFilter] = useState("all");
   const [tab, setTab] = useState("readers");
+  const [addingRater, setAddingRater] = useState(false);
   const status = statusOf(study);
+  // Accounts study: raters added by an admin sign in and each rate every sample.
+  const accounts = isAccountsStudy(study);
 
   const reader = useMemo(() => Object.fromEntries(data.readers.map((r) => [r.uid, r])), [data.readers]);
   const sample = useMemo(() => Object.fromEntries(data.samples.map((s) => [s.id, s])), [data.samples]);
@@ -53,11 +56,11 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
   const done = data.items.filter((i) => i.status === "done");
   const pct = data.items.length ? Math.round((100 * done.length) / data.items.length) : 0;
   const bySample = (sid: string) => done.filter((i) => i.sampleId === sid && i.kind !== "repeat");
-  const coverage = data.samples.map((s) => bySample(s.id).length);
   const finished = data.readers.filter((r) => data.items.every((i) => i.raterId !== r.uid || i.status !== "pending")).length;
   // Main study: how many samples have reached the target number of ratings (and the cap, where they stop going out).
-  const target = study.targetPerSample ?? MAIN_DEFAULTS.targetPerSample;
-  const cap = study.maxPerSample === undefined ? MAIN_DEFAULTS.maxPerSample : study.maxPerSample;
+  // Accounts studies: every rater rates every sample, so the target is the number of raters and there is no cap.
+  const target = accounts ? Math.max(1, data.readers.length) : (study.targetPerSample ?? MAIN_DEFAULTS.targetPerSample);
+  const cap = accounts ? null : study.maxPerSample === undefined ? MAIN_DEFAULTS.maxPerSample : study.maxPerSample;
   const regular = data.samples.map((s) => bySample(s.id).length);
   const atTarget = regular.filter((n) => n >= target).length;
   const low = Math.min(3, target);
@@ -98,6 +101,9 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
             {SCRIPT_LABEL[study.script]} {copy.noun} · created {when(study.createdAt)}
             {study.rubricVersion && ` · rubric v${study.rubricVersion}`}
           </p>
+          <Link href={`/admin/dataset/${encodeURIComponent(data.dataset.id)}`} className="text-sm text-primary hover:underline">
+            Dataset: {data.dataset.name}
+          </Link>
         </div>
         <div className="flex items-center gap-2">
           <Select value={status} onValueChange={(v) => call(setStudyStatus(study.id, v as StudyStatus), `Survey: ${STATUS[v as StudyStatus].label.toLowerCase()}`)}>
@@ -105,11 +111,11 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
               <SelectValue>{STATUS[status].label}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {(Object.keys(STATUS) as StudyStatus[]).map((k) => (
+              {(Object.keys(STATUS) as StudyStatus[]).filter((k) => !accounts || k !== "full").map((k) => (
                 <SelectItem key={k} value={k}>
                   <span>
                     <span className="block">{STATUS[k].label}</span>
-                    <span className="block text-xs text-muted-foreground">{STATUS[k].hint}</span>
+                    <span className="block text-xs text-muted-foreground">{accounts && k === "open" ? "Added raters can sign in" : STATUS[k].hint}</span>
                   </span>
                 </SelectItem>
               ))}
@@ -128,6 +134,11 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
               <DropdownMenuItem onSelect={() => setAdding(true)}>
                 <ImagePlus /> Add samples
               </DropdownMenuItem>
+              {accounts && (
+                <DropdownMenuItem onSelect={() => setAddingRater(true)}>
+                  <UserPlus /> Add raters
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
                 <a href={`/api/export?only=study&study=${study.id}`}>
                   <Download /> Download responses (CSV)
@@ -158,16 +169,16 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
         </div>
       </div>
 
-      <ShareCard study={study} status={status} invite={copy.invite} onReopen={() => call(setStudyStatus(study.id, "open"), "Link is open")} />
+      {accounts ? (
+        <RaterLinkCard study={study} raters={data.readers.length} onAdd={() => setAddingRater(true)} />
+      ) : (
+        <ShareCard study={study} status={status} invite={copy.invite} onReopen={() => call(setStudyStatus(study.id, "open"), "Link is open")} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Readers joined" value={data.readers.length} />
+        <Stat label={accounts ? "Raters" : "Readers joined"} value={data.readers.length} />
         <Stat label="Finished" value={`${finished} / ${data.readers.length}`} tone={finished && finished === data.readers.length ? "good" : undefined} />
-        {main ? (
-          <Stat label={`Samples at target (${target}+ ratings)`} value={`${atTarget} / ${regular.length}`} tone={regular.length && atTarget === regular.length ? "good" : undefined} />
-        ) : (
-          <Stat label="Readers per sample" value={coverage.length ? (Math.min(...coverage) === Math.max(...coverage) ? coverage[0] : `${Math.min(...coverage)}–${Math.max(...coverage)}`) : "–"} />
-        )}
+        <Stat label={`Samples at target (${target}+ ratings)`} value={`${atTarget} / ${regular.length}`} tone={regular.length && atTarget === regular.length ? "good" : undefined} />
         <div className="rounded-xl border bg-card px-4 py-3">
           <div className="text-xs text-muted-foreground">Responses</div>
           <div className="mt-0.5 flex items-center gap-2">
@@ -177,7 +188,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
         </div>
       </div>
 
-      {main && regular.length > 0 && (
+      {regular.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border bg-card px-4 py-2.5 text-sm">
           <span className="text-muted-foreground">Ratings per sample:</span>
           {coverageBands.map((b) => (
@@ -186,7 +197,9 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
             </span>
           ))}
           <span className="ml-auto text-xs text-muted-foreground">
-            Forms of {study.perReader ?? MAIN_DEFAULTS.formSize}, least-rated first{cap ? `; a sample stops going out at ${cap}` : ""}.
+            {accounts
+              ? "Every rater rates every sample."
+              : `Forms of ${study.perReader ?? MAIN_DEFAULTS.formSize}, least-rated first${cap ? `; a sample stops going out at ${cap}` : ""}.`}
           </span>
         </div>
       )}
@@ -194,7 +207,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="readers">
-            <Users /> Readers <Count n={data.readers.length} />
+            <Users /> {accounts ? "Raters" : "Readers"} <Count n={data.readers.length} />
           </TabsTrigger>
           <TabsTrigger value="samples">
             <ImagePlus /> Samples <Count n={data.samples.length} />
@@ -206,9 +219,20 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
 
         <TabsContent value="readers" className="mt-4">
           {data.readers.length === 0 ? (
-            <EmptyState icon={<Users className="size-5" />} title="Nobody has joined yet">
-              Share the link above. Readers appear here as soon as they start.
-            </EmptyState>
+            accounts ? (
+              <EmptyState icon={<Users className="size-5" />} title="No raters yet">
+                <p>Add raters you made in the Raters tab. They sign in at the link above.</p>
+                <div className="mt-4">
+                  <Button onClick={() => setAddingRater(true)}>
+                    <UserPlus /> Add raters
+                  </Button>
+                </div>
+              </EmptyState>
+            ) : (
+              <EmptyState icon={<Users className="size-5" />} title="Nobody has joined yet">
+                Share the link above. Readers appear here as soon as they start.
+              </EmptyState>
+            )
           ) : (
             <div className="overflow-x-auto rounded-xl border bg-card">
               <table className="w-full text-sm">
@@ -233,7 +257,14 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                           <div className="font-medium">{r.name}</div>
                           <div className="text-xs text-muted-foreground">
                             {r.alias}
-                            {r.contact && ` · ${r.contact}`}
+                            {r.username ? (
+                              <>
+                                {" · "}
+                                <span className="font-mono">{r.username}</span>
+                              </>
+                            ) : (
+                              r.contact && ` · ${r.contact}`
+                            )}
                           </div>
                         </td>
                         <td className="px-4 py-2.5 text-xs text-muted-foreground">
@@ -245,13 +276,13 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                           ]
                             .filter(Boolean)
                             .join(" · ") ||
-                            (r.public ? "–" : "Login account")}
+                            (r.public ? "–" : r.username ? "Rater login" : "Team account")}
                         </td>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2">
                             <Progress value={(100 * d) / Math.max(mine.length, 1)} className="w-24" aria-label={`${d} of ${mine.length}`} />
                             <span className="text-xs tabular-nums">
-                              {d === mine.length ? <Check className="inline size-3.5 text-success" /> : `${d}/${mine.length}`}
+                              {mine.length === 0 ? "–" : d === mine.length ? <Check className="inline size-3.5 text-success" /> : `${d}/${mine.length}`}
                             </span>
                           </div>
                         </td>
@@ -278,7 +309,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                                 onSelect={() =>
                                   ask({
                                     title: `Remove ${r.name}?`,
-                                    description: `Deletes their ${d} response${d === 1 ? "" : "s"} in this study (for spam or test runs).${r.public ? " Their browser can't join again." : ""}`,
+                                    description: `Deletes their ${d} response${d === 1 ? "" : "s"} in this study (for spam or test runs).${r.public ? " Their browser can't join again." : r.username ? " Their login keeps working for other surveys." : ""}`,
                                     confirmLabel: "Remove reader",
                                     destructive: true,
                                     onConfirm: () => call(removeReader(study.id, r.uid), "Reader removed"),
@@ -301,7 +332,11 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
 
         <TabsContent value="samples" className="mt-4">
           <div className="mb-3 flex items-center gap-2">
-            <p className="flex-1 text-sm text-muted-foreground">New readers get these samples. Readers who already joined keep the set they were given.</p>
+            <p className="flex-1 text-sm text-muted-foreground">
+              {accounts
+                ? "Every rater gets every sample here. Samples you add go to all raters, after the ones they have."
+                : "New readers get these samples. Readers who already joined keep the set they were given."}
+            </p>
             <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
               <ImagePlus /> Add samples
             </Button>
@@ -318,16 +353,14 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                     <div className="font-mono font-medium">{code(s.id)}</div>
                     <div className="text-xs text-muted-foreground">
                       {its.length} response{its.length === 1 ? "" : "s"}
-                      {main && ` of ${target}`}
+                      {` of ${target}`}
                       {avg !== null && ` · average ${avg.toFixed(1)}`}
-                      {main && s.part && ` · text ${s.part}`}
+                      {s.part && ` · text ${s.part}`}
                     </div>
                   </div>
-                  {main && (
-                    <Badge variant={its.length >= target ? "default" : "outline"} className="tabular-nums" title={`${its.length} of ${target} ratings`}>
-                      {its.length}/{target}
-                    </Badge>
-                  )}
+                  <Badge variant={its.length >= target ? "default" : "outline"} className="tabular-nums" title={`${its.length} of ${target} ratings`}>
+                    {its.length}/{target}
+                  </Badge>
                   <Button variant="outline" size="sm" disabled={!its.length} onClick={() => setViewing({ sampleId: s.id, itemId: null })}>
                     <Eye /> View
                   </Button>
@@ -374,7 +407,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                 </Select>
                 <span className="text-sm text-muted-foreground">Click a row to see the scan with the boxes.</span>
               </div>
-              <ResponsesTable items={responses} main={main} code={code} name={name} criteriaCount={criteria.length} onOpen={(i) => setViewing({ sampleId: i.sampleId, itemId: i.id })} />
+              <ResponsesTable items={responses} code={code} name={name} criteriaCount={criteria.length} onOpen={(i) => setViewing({ sampleId: i.sampleId, itemId: i.id })} />
             </>
           )}
         </TabsContent>
@@ -382,7 +415,6 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
 
       {viewing && (
         <ResponsesDialog
-          type={data.type}
           title={code(viewing.sampleId)}
           sampleId={viewing.sampleId}
           items={done.filter((i) => i.sampleId === viewing.sampleId)}
@@ -398,7 +430,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
         open={adding}
         onOpenChange={setAdding}
         title="Add samples"
-        hint="Samples already in the study stay. New readers get the added ones."
+        hint={accounts ? "Samples already in the study stay. Every rater gets the added ones." : "Samples already in the study stay. New readers get the added ones."}
         rows={data.rows.filter((r) => !study.sampleIds.includes(r.id))}
         refs={data.refs}
         initial={new Set()}
@@ -415,6 +447,17 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
       />
 
       <SettingsDialog open={editing} onOpenChange={setEditing} study={study} onSave={(patch) => call(updateStudy(study.id, patch), "Saved")} />
+      {accounts && (
+        <>
+          <AddRaterDialog
+            open={addingRater}
+            onOpenChange={setAddingRater}
+            study={study}
+            existing={data.raterAccounts}
+            onAdded={() => router.refresh()}
+          />
+        </>
+      )}
       {confirmDialog}
     </div>
   );
@@ -478,14 +521,12 @@ function ShareCard({ study, status, invite, onReopen }: { study: Study; status: 
 
 function ResponsesTable({
   items,
-  main,
   code,
   name,
   criteriaCount,
   onOpen,
 }: {
   items: ItemInfo[];
-  main: boolean;
   code: (sid: string) => string;
   name: (uid: string) => string;
   criteriaCount: number;
@@ -499,20 +540,12 @@ function ResponsesTable({
             <th className="px-3 py-2 font-medium">Sample</th>
             <th className="px-3 py-2 font-medium">Reader</th>
             <th className="px-3 py-2 font-medium">Score</th>
-            {main ? (
-              <>
-                <th className="px-3 py-2 font-medium">Legibility</th>
-                <th className="px-3 py-2 font-medium">Criteria scored</th>
-                <th className="px-3 py-2 font-medium">Weak regions</th>
-                <th className="px-3 py-2 font-medium">Comment</th>
-              </>
-            ) : (
-              <>
-                <th className="px-3 py-2 font-medium">Looks good because…</th>
-                <th className="px-3 py-2 font-medium">Could be better because…</th>
-                <th className="px-3 py-2 font-medium">Boxes</th>
-              </>
-            )}
+            <>
+              <th className="px-3 py-2 font-medium">Legibility</th>
+              <th className="px-3 py-2 font-medium">Criteria scored</th>
+              <th className="px-3 py-2 font-medium">Weak regions</th>
+              <th className="px-3 py-2 font-medium">Comment</th>
+            </>
           </tr>
         </thead>
         <tbody className="divide-y">
@@ -532,22 +565,14 @@ function ResponsesTable({
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap">{name(i.raterId)}</td>
                 <td className="px-3 py-2 tabular-nums">{r.overall ?? <span className="text-xs text-muted-foreground">unscorable</span>}</td>
-                {main ? (
-                  <>
-                    <td className="px-3 py-2 tabular-nums">{r.legibility ?? "–"}</td>
-                    <td className="px-3 py-2 text-xs text-muted-foreground tabular-nums">
-                      {r.unscorable ? "–" : `${Object.keys(r.criterionScores).length + r.notApplicable.length} / ${criteriaCount}`}
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">{r.regions.length}</td>
-                    <td className="max-w-xs px-3 py-2 text-muted-foreground">{r.comment}</td>
-                  </>
-                ) : (
-                  <>
-                    <td className="max-w-sm px-3 py-2">{r.liked}</td>
-                    <td className="max-w-sm px-3 py-2">{r.disliked}</td>
-                    <td className="px-3 py-2 text-xs whitespace-nowrap text-muted-foreground">{markCounts(r.regions)}</td>
-                  </>
-                )}
+                <>
+                  <td className="px-3 py-2 tabular-nums">{r.legibility ?? "–"}</td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground tabular-nums">
+                    {r.unscorable ? "–" : `${Object.keys(r.criterionScores).length + r.notApplicable.length} / ${criteriaCount}`}
+                  </td>
+                  <td className="px-3 py-2 tabular-nums">{r.regions.length}</td>
+                  <td className="max-w-xs px-3 py-2 text-muted-foreground">{r.comment}</td>
+                </>
               </tr>
             );
           })}
@@ -579,7 +604,7 @@ function SettingsDialog({
   const [instructions, setInstructions] = useState(study.instructions);
   const [perReader, setPerReader] = useState(study.perReader ? String(study.perReader) : "");
   const [repeatPct, setRepeatPct] = useState(study.repeatPct ?? 10);
-  const main = study.type === "rubric";
+  const accounts = isAccountsStudy(study);
   const capOf = (st: Study) => (st.maxPerSample === undefined ? String(MAIN_DEFAULTS.maxPerSample) : st.maxPerSample ? String(st.maxPerSample) : "");
   const [targetPer, setTargetPer] = useState(String(study.targetPerSample ?? MAIN_DEFAULTS.targetPerSample));
   const [maxPer, setMaxPer] = useState(capOf(study));
@@ -598,7 +623,9 @@ function SettingsDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Survey settings</DialogTitle>
-          <DialogDescription>Changes to samples per reader and repeats apply to readers who join from now on.</DialogDescription>
+          <DialogDescription>
+            {accounts ? "Changes to repeats apply to samples handed out from now on." : "Changes to samples per reader and repeats apply to readers who join from now on."}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div>
@@ -614,21 +641,21 @@ function SettingsDialog({
             <Textarea id="set-instr" rows={4} value={instructions} onChange={(e) => setInstructions(e.target.value)} />
           </div>
           <div className="flex flex-wrap gap-4">
-            <div>
+            <div className={cn(accounts && "hidden")}>
               <Label htmlFor="set-per" className="mb-1.5">
-                {main ? "Samples per form" : "Samples per reader"}
+                Samples per form
               </Label>
               <Input
                 id="set-per"
                 type="number"
                 min={1}
                 className="w-28"
-                placeholder={main ? String(MAIN_DEFAULTS.formSize) : `all ${study.sampleIds.length}`}
+                placeholder={String(MAIN_DEFAULTS.formSize)}
                 value={perReader}
                 onChange={(e) => setPerReader(e.target.value)}
               />
             </div>
-            {main && (
+            {!accounts && (
               <>
                 <div>
                   <Label htmlFor="set-target" className="mb-1.5">
@@ -644,14 +671,12 @@ function SettingsDialog({
                 </div>
               </>
             )}
-            {study.type === "rubric" && (
-              <div>
-                <Label htmlFor="set-rep" className="mb-1.5">
-                  Blinded repeats %
-                </Label>
-                <Input id="set-rep" type="number" min={0} max={50} className="w-20" value={repeatPct} onChange={(e) => setRepeatPct(Number(e.target.value))} />
-              </div>
-            )}
+            <div>
+              <Label htmlFor="set-rep" className="mb-1.5">
+                Blinded repeats %
+              </Label>
+              <Input id="set-rep" type="number" min={0} max={50} className="w-20" value={repeatPct} onChange={(e) => setRepeatPct(Number(e.target.value))} />
+            </div>
           </div>
         </div>
         <DialogFooter>
@@ -664,9 +689,9 @@ function SettingsDialog({
                 title,
                 instructions,
                 perReader: perReader.trim() ? Number(perReader) : null,
-                ...(main
-                  ? { repeatPct, targetPerSample: targetPer.trim() ? Number(targetPer) : null, maxPerSample: maxPer.trim() ? Number(maxPer) : null }
-                  : {}),
+                repeatPct,
+                targetPerSample: targetPer.trim() ? Number(targetPer) : null,
+                maxPerSample: maxPer.trim() ? Number(maxPer) : null,
               });
               if (ok) onOpenChange(false);
             }}

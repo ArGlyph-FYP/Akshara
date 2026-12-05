@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { recordTraining } from "../actions";
 
 /** A short Sinhala tour of the main-study form (Rubric v_final, Sinhala version v1 text, 4 cards), which raters can skip. */
-export function Tour({ studyId }: { studyId: string }) {
+export function Tour({ studyId, allAtOnce = false }: { studyId: string; /** Accounts study: the rater has every sample, not forms of 10. */ allAtOnce?: boolean }) {
   const router = useRouter();
   const [step, setStep] = useState<number | null>(null); // null = the choice screen
   const [busy, setBusy] = useState(false);
@@ -93,11 +93,11 @@ export function Tour({ studyId }: { studyId: string }) {
       body: (
         <div className="space-y-3">
           <p>
-            <b>A1–A5, A7, A8</b> සඳහා ඡේදයට වඩාත්ම ගැළපෙන විස්තරය ඇති විකල්පය තෝරන්න:
+            <b>A1–A5, A7, A8b</b> සඳහා ඡේදයට වඩාත්ම ගැළපෙන විස්තරය ඇති විකල්පය තෝරන්න:
           </p>
           <p className="rounded-lg bg-muted/60 p-3">{LEVEL_NAMES.join(" · ")}</p>
           <p>
-            <b>A6 පරතරය</b> හි කෙටි ප්‍රශ්න තුනක් ඇත (වචනය තුළ, වචන අතර, පේළි අතර). පැහැදිලිව පෙනෙන ගැටලු ඇති තැන් ගණන අනුව මට්ටමක් තෝරන්න:
+            <b>A6 පරතරය</b> හි කෙටි ප්‍රශ්න තුනක් ඇත (අකුරු අතර, වචන අතර, පේළි අතර). A6a–A6c සහ <b>A8a ඇලවීම</b> සඳහා, පැහැදිලිව පෙනෙන ගැටලු ඇති තැන් ගණන අනුව මට්ටමක් තෝරන්න:
           </p>
           <p className="rounded-lg bg-muted/60 p-3">{COUNT_NAMES.map((n, i) => `${i}: ${n}`).join(" · ")}</p>
           <p className="text-muted-foreground">
@@ -130,9 +130,17 @@ export function Tour({ studyId }: { studyId: string }) {
             <b>“දුර්වල තැනක් සලකුණු කරන්න”</b> tap කර, රූපයේ දුර්වල තැන වටා කොටුවක් අඳින්න. ඉන්පසු නිර්ණායකය, ගැටලුව සහ බරපතලකම (2 = පැහැදිලිව පෙනේ, 3 =
             වචනය හෝ පේළිය නරක් කරයි) තෝරන්න. මෙය <b>අනිවාර්ය නොවේ</b>.
           </p>
-          <p>
-            එක් පෝරමයක ඡේද 10ක් ඇත: මුලින් <b>පාඨය 1</b> ඡේද 5ක්, පසුව <b>පාඨය 2</b> ඡේද 5ක්. එකම පාඨය විවිධ අය ලියා ඇත. අවසානයේ කැමති නම් තවත් ඡේද 10ක් ඇගයිය හැක.
-          </p>
+          {allAtOnce ? (
+            <p>
+              ඔබට මෙම සමීක්ෂණයේ සියලු ඡේද ඇගයීමට ඇත: මුලින් <b>පාඨය 1</b> ඡේද, පසුව <b>පාඨය 2</b> ඡේද. එකම පාඨය විවිධ අය ලියා ඇත. සෑම ඡේදයකම පිළිතුරු
+              එකවරම සුරැකේ, එබැවින් ඕනෑම වේලාවක නවතා, පසුව නැවත පිවිස නැවැත්වූ තැනින් ඉදිරියට යා හැක.
+            </p>
+          ) : (
+            <p>
+              එක් පෝරමයක ඡේද 10ක් ඇත: මුලින් <b>පාඨය 1</b> ඡේද 5ක්, පසුව <b>පාඨය 2</b> ඡේද 5ක්. එකම පාඨය විවිධ අය ලියා ඇත. අවසානයේ කැමති නම් තවත් ඡේද 10ක් ඇගයිය
+              හැක.
+            </p>
+          )}
         </div>
       ),
     },

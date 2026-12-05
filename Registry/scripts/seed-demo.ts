@@ -2,10 +2,12 @@
 //   npm run emulators   (in one terminal)
 //   npm run seed:demo   (in another)
 import { deflateSync } from "node:zlib";
-import { planAllToAll, planAssignments } from "../lib/assign";
+import { planBatch } from "../lib/assign";
 import { newId, newWriterId, formatCode } from "../lib/codes";
 import { seededRandom } from "../lib/random";
-import type { Assignment, Participant, Phase, Sample, Script, Study, UserDoc } from "../lib/types";
+import { raterEmail } from "../lib/rater-login";
+import { MAIN_DEFAULTS, MAIN_SCALE, type Assignment, type Participant, type Sample, type Script, type Study, type UserDoc } from "../lib/types";
+import { RUBRIC_VERSIONS } from "../lib/rubric/criteria";
 import { auth, bucket, db } from "./admin-app";
 
 if (!process.env.FIRESTORE_EMULATOR_HOST) {
@@ -94,17 +96,16 @@ async function main() {
   await user("rater1.ta@akshara.test", "Tamil rater 1", "rater", ["ta"]);
   await db.collection("counters").doc("raters").set({ nextNumber: aliasN });
 
-  const plan: { script: Script; pilot: number; main: number }[] = [
-    { script: "si", pilot: 4, main: 8 },
-    { script: "ta", pilot: 3, main: 4 },
+  const plan: { script: Script; count: number }[] = [
+    { script: "si", count: 12 },
+    { script: "ta", count: 7 },
   ];
-  const pilotIds: Record<Script, string[]> = { si: [], ta: [] };
-  for (const { script, pilot, main } of plan) {
-    for (let n = 1; n <= pilot + main; n++) {
+  const mainSamples: Record<Script, { id: string; writerId: string; part: null }[]> = { si: [], ta: [] };
+  for (const { script, count } of plan) {
+    for (let n = 1; n <= count; n++) {
       const code = formatCode(script, n);
-      const phase: Phase = n <= pilot ? "pilot" : "main";
       const p: Participant = {
-        code, script, phase,
+        code, script, phase: "main",
         consentReceivedAt: Date.now(), consentVerifiedBy: "admin@akshara.test",
         status: "active", withdrawnAt: null, writerId: newWriterId(), notes: "demo", createdAt: Date.now(),
       };
@@ -113,53 +114,59 @@ async function main() {
       const imagePath = `scans/${script}/${id}.png`;
       await bucket.file(imagePath).save(fakeScan(code, (n % 4) / 1.5), { contentType: "image/png", resumable: false });
       const s: Omit<Sample, "id"> = {
-        participantCode: code, writerId: p.writerId, script, phase, pageNo: 1, imagePath, contentType: "image/png",
-        width: 1240, height: 1754, status: phase === "main" ? "qc_ok" : "uploaded",
+        participantCode: code, writerId: p.writerId, script, phase: "main", pageNo: 1, imagePath, contentType: "image/png",
+        width: 1240, height: 1754, status: "qc_ok",
         uploadedAt: Date.now(), uploadedBy: "admin@akshara.test",
       };
       await db.collection("samples").doc(id).set(s);
-      if (phase === "pilot") pilotIds[script].push(id);
+      mainSamples[script].push({ id, writerId: p.writerId, part: null });
     }
-    await db.collection("counters").doc(script).set({ nextNumber: pilot + main + 1 });
+    await db.collection("counters").doc(script).set({ nextNumber: count + 1 });
   }
 
-  // A perception study (every SI rater sees every pilot sample) and a rubric study (3 raters per main sample).
-  const siRaters = (await db.collection("users").where("scripts", "array-contains", "si").where("role", "==", "rater").get()).docs.map((d) => d.id);
-  const siMain = (await db.collection("samples").where("script", "==", "si").where("phase", "==", "main").get()).docs.map((d) => ({ id: d.id }));
-  const studies: { study: Omit<Study, "id">; samples: { id: string }[]; mode: "manual" | "random" }[] = [
-    {
-      study: { script: "si", type: "perception", title: "Sinhala perception pilot (demo)", instructions: "DEMO: score each page and tell us why.", sampleIds: pilotIds.si, open: true, overallScale: { min: 1, max: 7 }, legibilityScale: null, rubricVersion: null, publicToken: "demo-si", publicOpen: true, perReader: null, createdAt: Date.now() },
-      samples: pilotIds.si.map((id) => ({ id })),
-      mode: "manual",
-    },
-    {
-      study: { script: "si", type: "rubric", title: "Sinhala main study (demo)", instructions: "", sampleIds: siMain.map((s) => s.id), open: true, overallScale: { min: 1, max: 10 }, legibilityScale: { min: 1, max: 10 }, rubricVersion: 12, publicToken: "demo-si-main", publicOpen: true, perReader: 10, repeatPct: 10, targetPerSample: 5, maxPerSample: 10, createdAt: Date.now() + 1 },
-      samples: siMain,
-      mode: "random",
-    },
-  ];
-  await db.collection("studies").doc(newId()).set({
-    script: "ta", type: "perception", title: "Tamil perception pilot (demo)", instructions: "", sampleIds: pilotIds.ta, open: true,
-    overallScale: { min: 1, max: 7 }, legibilityScale: null, rubricVersion: null, publicToken: "demo-ta", publicOpen: true, perReader: 2, createdAt: Date.now(),
-  } satisfies Omit<Study, "id">);
-  for (const { study, samples, mode } of studies) {
+  // A public main-study survey for each script, with a first form for its demo raters.
+  for (const script of ["si", "ta"] as const) {
+    const samples = mainSamples[script];
     const id = newId();
+    const study: Omit<Study, "id"> = {
+      script, type: "rubric", title: `${script === "si" ? "Sinhala" : "Tamil"} main study (demo)`, instructions: "",
+      sampleIds: samples.map((s) => s.id), open: true, overallScale: MAIN_SCALE, legibilityScale: MAIN_SCALE,
+      rubricVersion: RUBRIC_VERSIONS[script], publicToken: `demo-${script}-main`, publicOpen: true,
+      perReader: MAIN_DEFAULTS.formSize, repeatPct: 10,
+      targetPerSample: MAIN_DEFAULTS.targetPerSample, maxPerSample: MAIN_DEFAULTS.maxPerSample, createdAt: Date.now(),
+    };
     await db.collection("studies").doc(id).set(study);
-    const planned =
-      mode === "manual"
-        ? planAllToAll({ samples, raterIds: siRaters, existing: [], seed: id })
-        : planAssignments({ samples, raterIds: siRaters, existing: [], ratersPerSample: 3, repeatFraction: 0.1, seed: id }).assignments;
-    const batch = db.batch();
-    for (const a of planned) {
-      const doc: Omit<Assignment, "id"> = { ...a, studyId: id, script: study.script, status: "pending", createdAt: Date.now() };
-      batch.set(db.collection("assignments").doc(newId()), doc);
+    const raters = (await db.collection("users").where("scripts", "array-contains", script).where("role", "==", "rater").get()).docs.map((d) => d.id);
+    const assignments: Omit<Assignment, "id">[] = [];
+    for (const readerId of raters) {
+      const now = Date.now();
+      const planned = planBatch({
+        samples, readerId, existing: assignments, batchSize: MAIN_DEFAULTS.formSize,
+        maxPerSample: MAIN_DEFAULTS.maxPerSample, seed: `${id}:${readerId}`, repeatFraction: 0.1, now,
+      });
+      assignments.push(...planned.map((a) => ({ ...a, studyId: id, script, status: "pending" as const, createdAt: now })));
     }
+    const batch = db.batch();
+    for (const a of assignments) batch.set(db.collection("assignments").doc(newId()), a);
     await batch.commit();
   }
+  const siMain = mainSamples.si;
+
+  // An accounts study: only the rater login "nimal" can sign in (made after the studies above, so it isn't in them).
+  // Its samples are handed out when Nimal first signs in.
+  const nimal = await user(raterEmail("nimal"), "Nimal (demo rater login)", "rater", ["si"]);
+  await db.collection("users").doc(nimal).update({ username: "nimal" });
+  await db.collection("counters").doc("raters").set({ nextNumber: aliasN });
+  await db.collection("studies").doc(newId()).set({
+    script: "si", type: "rubric", access: "accounts", raterIds: [nimal], title: "Sinhala main study, rater logins (demo)", instructions: "",
+    sampleIds: siMain.map((s) => s.id), open: true, overallScale: { min: 1, max: 10 }, legibilityScale: { min: 1, max: 10 }, rubricVersion: RUBRIC_VERSIONS.si,
+    publicToken: "demo-si-raters", publicOpen: true, perReader: 10, repeatPct: 10, createdAt: Date.now() + 2,
+  } satisfies Omit<Study, "id">);
 
   console.log(`✓ Seeded. Admin: admin@akshara.test (uid ${adminUid}); raters: rater1..3.si@akshara.test, rater1.ta@akshara.test`);
   console.log(`  Password for every demo account: ${DEMO_PASSWORD}`);
-  console.log("  Public survey links: http://localhost:3000/sin/survey/demo-si (Sinhala), /tam/survey/demo-ta (Tamil, 2 samples per reader)");
+  console.log("  Public survey links: http://localhost:3000/sin/survey/demo-si-main (Sinhala), /tam/survey/demo-ta-main (Tamil)");
+  console.log(`  Rater-login study: http://localhost:3000/sin/survey/demo-si-raters (username nimal, password ${DEMO_PASSWORD})`);
 }
 
 main().catch((e) => {

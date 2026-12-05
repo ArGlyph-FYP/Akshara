@@ -10,7 +10,7 @@ const notoTamil = Noto_Sans_Tamil({ variable: "--font-noto-tamil", subsets: ["ta
 
 export const metadata: Metadata = {
   title: { default: "Akshara Registry", template: "%s · Akshara" },
-  description: "Handwriting dataset, perception survey and rating for the Akshara study",
+  description: "Handwriting dataset and main-study rating for the Akshara study",
   applicationName: "Akshara Registry",
 };
 

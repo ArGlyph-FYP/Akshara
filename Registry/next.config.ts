@@ -8,11 +8,10 @@ const nextConfig: NextConfig = {
     middlewareClientMaxBodySize: "30mb",
   },
   serverExternalPackages: ["firebase-admin", "archiver"],
-  // Old admin routes: Survey became the Perception and Main study pages; reader accounts were replaced by study links.
+  // The old Survey routes now lead to the Main study surveys page.
   async redirects() {
     return [
-      { source: "/admin/survey/:path*", destination: "/admin/perception", permanent: false },
-      { source: "/admin/raters", destination: "/admin/perception", permanent: false },
+      { source: "/admin/survey/:path*", destination: "/admin/main", permanent: false },
     ];
   },
   // Firestore (via google-gax) loads .proto/.json files at runtime; make sure they are shipped in every

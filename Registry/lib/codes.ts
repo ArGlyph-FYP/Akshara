@@ -1,5 +1,5 @@
 import { customAlphabet } from "nanoid";
-import { SCRIPT_PREFIX, type Script } from "./types";
+import { initialDatasetId, SCRIPT_PREFIX, type Script } from "./types";
 
 const CODE_RE = /^(SI|TA)-(\d{3,4})$/;
 
@@ -19,6 +19,18 @@ export function normaliseCode(raw: string): { code: string; script: Script; numb
 export function isCode(code: string): boolean {
   return CODE_RE.test(code);
 }
+
+/**
+ * Firestore document id of a writer. Writers are per dataset, so the dataset is part of the key.
+ * The script's initial dataset keeps the bare code, so writers created before datasets existed need no migration.
+ */
+export function participantKey(script: Script, datasetId: string, code: string): string {
+  return datasetId === initialDatasetId(script) ? code : `${datasetId}__${code}`;
+}
+
+/** Document id of the "next code number" counter for a dataset (the initial dataset keeps the script's own counter). */
+export const counterKey = (script: Script, datasetId: string): string =>
+  datasetId === initialDatasetId(script) ? script : `${script}__${datasetId}`;
 
 /** Note on writers created automatically by a form upload; such a writer is removed again once it has no samples. */
 export const AUTO_REGISTER_NOTE = "Registered during bulk upload";

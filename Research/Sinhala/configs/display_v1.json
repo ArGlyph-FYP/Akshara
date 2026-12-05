@@ -1,0 +1,8 @@
+{
+  "version": "display_v1",
+  "ink_tone": 40,
+  "paper": 255,
+  "mapping": "grey = paper - alpha * (paper - ink_tone), alpha = notebook 03 soft mask / 255 (linear, no gamma)",
+  "mask_source": "03_handwriting_extraction: LO 0.08, alpha 1 at the page's ink core (90th pct), box lines erased",
+  "unchanged": "stroke shape, width, slant, size, line spacing, crossings-out"
+}

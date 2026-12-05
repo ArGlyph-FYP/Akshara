@@ -2,9 +2,11 @@
 // Shows what it would delete first; nothing changes without --yes.
 //   npm run delete-samples:prod -- --codes SI-002,SI-003            (dry run)
 //   npm run delete-samples:prod -- --codes SI-002,SI-003 --yes      (delete)
+//   add --dataset <id> for a dataset other than the Sinhala initial one (writers are per dataset).
 //   add --with-writers to delete the writer records too (otherwise only writers auto-created by an upload go).
 import { FieldValue, type DocumentReference } from "firebase-admin/firestore";
-import { AUTO_REGISTER_NOTE, parseFormCode } from "../lib/codes";
+import { AUTO_REGISTER_NOTE, parseFormCode, participantKey } from "../lib/codes";
+import { datasetOf, initialDatasetId } from "../lib/types";
 import { arg, bucket, db, target } from "./admin-app";
 
 async function deleteAll(refs: DocumentReference[]) {
@@ -23,6 +25,8 @@ async function main() {
     if (!code) throw new Error(`Not a code: ${c}`);
     return code;
   });
+  const datasetArg = arg("dataset");
+  const customDataset = datasetArg && datasetArg !== "true" ? datasetArg : null;
   const yes = arg("yes") === "true";
   const withWriters = arg("with-writers") === "true";
 
@@ -31,9 +35,11 @@ async function main() {
   const pages = new Set<string>();
 
   for (const code of codes) {
-    const pRef = db.collection("participants").doc(code);
+    const script = code.startsWith("TA") ? "ta" : "si";
+    const datasetId = customDataset ?? initialDatasetId(script);
+    const pRef = db.collection("participants").doc(participantKey(script, datasetId, code));
     const participant = (await pRef.get()).data();
-    const samples = (await db.collection("samples").where("participantCode", "==", code).get()).docs;
+    const samples = (await db.collection("samples").where("participantCode", "==", code).get()).docs.filter((d) => datasetOf(d.data() as { script: "si" | "ta"; datasetId?: string }) === datasetId);
     console.log(`${code}: writer ${participant ? `${participant.status}${participant.notes ? ` ("${participant.notes}")` : ""}` : "not registered"}, ${samples.length} sample(s)`);
 
     for (const s of samples) {
@@ -62,8 +68,8 @@ async function main() {
     const dropWriter = participant && (withWriters || participant.notes === AUTO_REGISTER_NOTE);
     if (dropWriter) console.log(`  writer record ${yes ? "deleted" : "would be deleted"}`);
     if (yes && dropWriter) {
-      const left = await db.collection("samples").where("participantCode", "==", code).limit(1).get();
-      if (left.empty) await pRef.delete();
+      const left = (await db.collection("samples").where("participantCode", "==", code).get()).docs.filter((d) => datasetOf(d.data() as { script: "si" | "ta"; datasetId?: string }) === datasetId);
+      if (left.length === 0) await pRef.delete();
     }
   }
 

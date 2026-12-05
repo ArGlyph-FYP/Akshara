@@ -76,7 +76,7 @@ export async function POST(req: Request) {
 
   const items = await assignPublicReader(study, decoded.uid);
   if (items === 0) {
-    return NextResponse.json({ error: study.type === "rubric" ? t.allFull : t.nothingToRate }, { status: 409 });
+    return NextResponse.json({ error: t.allFull }, { status: 409 });
   }
 
   const expiresIn = SESSION_DAYS * 24 * 60 * 60 * 1000;

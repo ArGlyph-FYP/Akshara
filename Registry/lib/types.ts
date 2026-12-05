@@ -10,7 +10,7 @@ export const surveyPath = (script: Script, token: string) => `/${SURVEY_LANG[scr
 
 /**
  * A named set of scans inside one script (e.g. "Initial dataset", "School visit 2027").
- * Scans and surveys belong to one dataset; writers and their consent are shared by all datasets of the script.
+ * Scans, surveys and writers (with their consent) belong to one dataset; nothing about writers is shared between datasets.
  */
 export interface Dataset {
   id: string;
@@ -40,6 +40,10 @@ export interface UserDoc {
   createdAt: number;
   /** Joined through a study's public link (no password; tied to this browser). */
   public?: boolean;
+  /** Rater login made by an admin (signs in with this username and a password; see lib/rater-login.ts). */
+  username?: string;
+  /** Rater logins: phone or email for contacting them (their `email` is a made-up sign-in address). */
+  contact?: string;
   /** Self-reported at sign-up via a public link. */
   nativeReader?: boolean | null;
   ageGroup?: string | null;
@@ -54,6 +58,8 @@ export interface UserDoc {
 export interface Participant {
   code: string;
   script: Script;
+  /** Dataset this writer belongs to. Writers are per dataset: the same code in two datasets is two people (missing: the initial dataset). */
+  datasetId?: string;
   phase: Phase;
   consentReceivedAt: number | null;
   consentVerifiedBy: string | null;
@@ -123,25 +129,29 @@ export interface Scale {
   max: number;
 }
 
-export const DEFAULT_SCALES = {
-  overall: { min: 1, max: 7 } as Scale,
-  legibility: { min: 1, max: 5 } as Scale,
-};
-
 /** Main study: O and L on 1–10 (Tamil criteria too; Sinhala v12 criteria have their own scales). */
 export const MAIN_SCALE: Scale = { min: 1, max: 10 };
 
 /** Main study defaults: samples per form, and ratings per sample (aim, and the point a sample stops going out). */
 export const MAIN_DEFAULTS = { formSize: 10, targetPerSample: 5, maxPerSample: 10 };
 
+/** Main-study surveys: overall, legibility, rubric criteria and weak regions. */
+export type StudyType = "rubric";
+export type StudySampleMode = "all" | "selected";
+
+/** Ignore retired study types still present in older databases. */
+export const isSupportedStudy = (s: { type?: unknown }) => s.type === "rubric";
+export const isSupportedRating = (r: { studyType?: unknown }) => r.studyType === "rubric";
+
 /**
- * perception = Phase A perception study (score, open-text reasons, good/weak marks);
- * rubric = Phase C main study (overall, legibility, rubric criteria, weak regions).
- * A script can run several surveys of each type, each with its own samples and public link.
+ * Who can rate a study. "link": anyone with the link fills in the sign-up form (default; progress stays on that browser).
+ * "accounts": only raters an admin added, who sign in with a username and password and each rate every sample,
+ * at their own pace, from any device.
  */
-export type StudyType = "perception" | "rubric";
-export const STUDY_LABEL: Record<StudyType, string> = { perception: "Perception study", rubric: "Main study" };
-export const STUDY_PATH: Record<StudyType, string> = { perception: "/admin/perception", rubric: "/admin/main" };
+export type StudyAccess = "link" | "accounts";
+export const isAccountsStudy = (s: { access?: StudyAccess | null }) => s.access === "accounts";
+export const STUDY_LABEL: Record<StudyType, string> = { rubric: "Main study" };
+export const STUDY_PATH: Record<StudyType, string> = { rubric: "/admin/main" };
 
 export interface Study {
   id: string;
@@ -157,7 +167,11 @@ export interface Study {
   /** Rubric studies only. */
   legibilityScale: Scale | null;
   rubricVersion: number | null;
-  /** Public link id: anyone with /sin|tam/survey/{publicToken} can become a reader of this study. */
+  /** Missing on older studies: "link". */
+  access?: StudyAccess;
+  /** Accounts studies: the raters added to it (users ids). */
+  raterIds?: string[];
+  /** Public link id: anyone with /sin|tam/survey/{publicToken} can become a reader of this study (accounts studies: the sign-in page). */
   publicToken?: string | null;
   publicOpen?: boolean;
   /** Samples each public reader gets (null = all of the study's samples). Least-covered samples go first. */
@@ -189,15 +203,9 @@ export interface Assignment {
   createdAt: number;
 }
 
-/** Perception studies: a part the reader marked as looking good, or as one that could be better. */
-export type MarkTone = "good" | "weak";
-export const MARK_LABEL: Record<MarkTone, string> = { good: "Looks good", weak: "Could be better" };
-
 export interface Region {
-  /** Rubric studies; empty for perception marks. */
+  /** Rubric criterion; empty for a flag. */
   criterionId: string;
-  /** Perception studies only. */
-  tone?: MarkTone;
   /** Normalised 0–1 coordinates relative to the full image. */
   x: number;
   y: number;
@@ -233,9 +241,6 @@ export interface Rating {
   /** Tamil v0.5.1.5 C7: the number of lines and of line gaps the rater counted (C7's level is in criterionScores). */
   lineGaps?: { lines: number; affected: number } | null;
   regions: Region[];
-  /** Perception studies only. */
-  likedText: string;
-  dislikedText: string;
   comment: string;
   /** Sinhala Rubric v1 only (dropped in v12): decoration flag (D) and crossings-out / overwriting. */
   decoration?: "none" | "present_ok" | "present_hurts" | null;

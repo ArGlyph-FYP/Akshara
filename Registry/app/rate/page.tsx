@@ -1,4 +1,4 @@
-import { CheckCircle2, ClipboardCheck, MessageSquareText } from "lucide-react";
+import { CheckCircle2, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -36,17 +36,16 @@ export default async function RateHome() {
         const mine = (byStudy.get(st.id) ?? []).sort((a, b) => a.position - b.position);
         const done = mine.filter((a) => a.status !== "pending").length;
         const next = mine.find((a) => a.status === "pending");
-        const Icon = st.type === "perception" ? MessageSquareText : ClipboardCheck;
         return (
           <section key={st.id} className="space-y-4 rounded-xl border bg-card p-5">
             <div className="flex flex-wrap items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-primary">
-                <Icon className="size-5" />
+                <ClipboardCheck className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-semibold">{st.title}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {SCRIPT_LABEL[st.script]} · {st.type === "perception" ? "score and your reasons" : "score, legibility and qualities"} · {done} of {mine.length} done
+                  {SCRIPT_LABEL[st.script]} · score, legibility and qualities · {done} of {mine.length} done
                 </p>
               </div>
               {!st.open ? (

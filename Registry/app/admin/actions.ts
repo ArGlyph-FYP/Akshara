@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { newId } from "@/lib/codes";
 import { col, getDataset, listDatasets } from "@/lib/data";
-import { datasetCookie, SCRIPT_COOKIE } from "@/lib/script";
+import { SCRIPT_COOKIE } from "@/lib/script";
 import type { Dataset, Script } from "@/lib/types";
 
 type Result<T = object> = ({ ok: true } & T) | { ok?: false; error: string };
@@ -19,20 +19,6 @@ export async function setScript(script: string) {
   revalidatePath("/admin", "layout");
 }
 
-async function remember(d: Pick<Dataset, "id" | "script">) {
-  (await cookies()).set(datasetCookie(d.script), d.id, { path: "/", maxAge: YEAR, sameSite: "lax" });
-}
-
-/** Chooses the dataset the admin pages show for its script. */
-export async function setDataset(id: string): Promise<Result> {
-  await assertAdmin();
-  const d = await getDataset(String(id));
-  if (!d) return { error: "Dataset not found" };
-  await remember(d);
-  revalidatePath("/admin", "layout");
-  return { ok: true };
-}
-
 /** A dataset name: 1–80 characters, not already used by another dataset of the same script. */
 async function cleanName(script: Script, raw: unknown, except?: string): Promise<string> {
   const name = String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -42,7 +28,7 @@ async function cleanName(script: Script, raw: unknown, except?: string): Promise
   return name;
 }
 
-/** Creates an empty dataset for a script and switches to it. */
+/** Creates an empty dataset for a script. The caller opens its page. */
 export async function createDataset(script: Script, name: string): Promise<Result<{ id: string }>> {
   try {
     const s = await assertAdmin();
@@ -50,7 +36,6 @@ export async function createDataset(script: Script, name: string): Promise<Resul
     const doc: Omit<Dataset, "id"> = { script, name: await cleanName(script, name), createdAt: Date.now(), createdBy: s.user.email };
     const id = newId();
     await col.datasets().doc(id).set(doc);
-    await remember({ id, script });
     revalidatePath("/admin", "layout");
     return { ok: true, id };
   } catch (e) {
