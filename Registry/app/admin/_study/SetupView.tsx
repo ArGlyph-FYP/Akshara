@@ -33,7 +33,7 @@ export function SetupView({ data }: { data: StudyPageData }) {
   const [repeatPct, setRepeatPct] = useState(10);
   const [targetPer, setTargetPer] = useState(String(MAIN_DEFAULTS.targetPerSample));
   const [maxPer, setMaxPer] = useState(String(MAIN_DEFAULTS.maxPerSample));
-  const [access, setAccess] = useState<StudyAccess>("link");
+  const [access, setAccess] = useState<StudyAccess>(main ? "accounts" : "link");
   const accounts = access === "accounts";
   const [busy, setBusy] = useState(false);
 
