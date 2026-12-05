@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { recordTraining } from "../actions";
 
 /** A short Sinhala tour of the main-study form (Rubric v_final, Sinhala version v1 text, 4 cards), which raters can skip. */
-export function Tour({ studyId }: { studyId: string }) {
+export function Tour({ studyId, allAtOnce = false }: { studyId: string; /** Accounts study: the rater has every sample, not forms of 10. */ allAtOnce?: boolean }) {
   const router = useRouter();
   const [step, setStep] = useState<number | null>(null); // null = the choice screen
   const [busy, setBusy] = useState(false);
@@ -130,9 +130,17 @@ export function Tour({ studyId }: { studyId: string }) {
             <b>“දුර්වල තැනක් සලකුණු කරන්න”</b> tap කර, රූපයේ දුර්වල තැන වටා කොටුවක් අඳින්න. ඉන්පසු නිර්ණායකය, ගැටලුව සහ බරපතලකම (2 = පැහැදිලිව පෙනේ, 3 =
             වචනය හෝ පේළිය නරක් කරයි) තෝරන්න. මෙය <b>අනිවාර්ය නොවේ</b>.
           </p>
-          <p>
-            එක් පෝරමයක ඡේද 10ක් ඇත: මුලින් <b>පාඨය 1</b> ඡේද 5ක්, පසුව <b>පාඨය 2</b> ඡේද 5ක්. එකම පාඨය විවිධ අය ලියා ඇත. අවසානයේ කැමති නම් තවත් ඡේද 10ක් ඇගයිය හැක.
-          </p>
+          {allAtOnce ? (
+            <p>
+              ඔබට මෙම සමීක්ෂණයේ සියලු ඡේද ඇගයීමට ඇත: මුලින් <b>පාඨය 1</b> ඡේද, පසුව <b>පාඨය 2</b> ඡේද. එකම පාඨය විවිධ අය ලියා ඇත. සෑම ඡේදයකම පිළිතුරු
+              එකවරම සුරැකේ, එබැවින් ඕනෑම වේලාවක නවතා, පසුව නැවත පිවිස නැවැත්වූ තැනින් ඉදිරියට යා හැක.
+            </p>
+          ) : (
+            <p>
+              එක් පෝරමයක ඡේද 10ක් ඇත: මුලින් <b>පාඨය 1</b> ඡේද 5ක්, පසුව <b>පාඨය 2</b> ඡේද 5ක්. එකම පාඨය විවිධ අය ලියා ඇත. අවසානයේ කැමති නම් තවත් ඡේද 10ක් ඇගයිය
+              හැක.
+            </p>
+          )}
         </div>
       ),
     },

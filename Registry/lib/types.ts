@@ -40,6 +40,8 @@ export interface UserDoc {
   createdAt: number;
   /** Joined through a study's public link (no password; tied to this browser). */
   public?: boolean;
+  /** Rater login made by an admin (signs in with this username and a password; see lib/rater-login.ts). */
+  username?: string;
   /** Self-reported at sign-up via a public link. */
   nativeReader?: boolean | null;
   ageGroup?: string | null;
@@ -140,6 +142,14 @@ export const MAIN_DEFAULTS = { formSize: 10, targetPerSample: 5, maxPerSample: 1
  * A script can run several surveys of each type, each with its own samples and public link.
  */
 export type StudyType = "perception" | "rubric";
+
+/**
+ * Who can rate a study. "link": anyone with the link fills in the sign-up form (default; progress stays on that browser).
+ * "accounts": only raters an admin added, who sign in with a username and password and each rate every sample,
+ * at their own pace, from any device.
+ */
+export type StudyAccess = "link" | "accounts";
+export const isAccountsStudy = (s: { access?: StudyAccess | null }) => s.access === "accounts";
 export const STUDY_LABEL: Record<StudyType, string> = { perception: "Perception study", rubric: "Main study" };
 export const STUDY_PATH: Record<StudyType, string> = { perception: "/admin/perception", rubric: "/admin/main" };
 
@@ -157,7 +167,11 @@ export interface Study {
   /** Rubric studies only. */
   legibilityScale: Scale | null;
   rubricVersion: number | null;
-  /** Public link id: anyone with /sin|tam/survey/{publicToken} can become a reader of this study. */
+  /** Missing on older studies: "link". */
+  access?: StudyAccess;
+  /** Accounts studies: the raters added to it (users ids). */
+  raterIds?: string[];
+  /** Public link id: anyone with /sin|tam/survey/{publicToken} can become a reader of this study (accounts studies: the sign-in page). */
   publicToken?: string | null;
   publicOpen?: boolean;
   /** Samples each public reader gets (null = all of the study's samples). Least-covered samples go first. */

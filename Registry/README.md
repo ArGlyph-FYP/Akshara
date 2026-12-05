@@ -5,6 +5,7 @@ This web app manages data collection for the Akshara study in both branches, Sin
 | Who | What they do |
 |---|---|
 | **Admins** (research team) | Three sidebar tabs: **Dataset** (upload, check, browse with filters, writers & consent, export), **Perception study** and **Main study** (one of each per script: pick samples, start, share the link, follow readers and responses). The main-study questions are fixed in code (Rubric v1: O, flags, A1–A8, L, each 1–10; `lib/rubric/si.ts`). **Team access** in the sidebar adds or removes team logins |
+| **Raters with a login (accounts study)** | A study can instead be set to **Raters I add (username + password)**. On the study page, **Add rater** makes a login (name, username, generated password) or adds an existing one, and copies a ready-to-send message with the link, username and password. Each rater gets **every** sample of the study in one queue; every answer is saved on submit, so they can stop at any time and sign in again (study link or `/login`, any device) to continue where they stopped. Samples added later go to all raters. **New password** on a rater's row resets it |
 | **Readers and raters (study link)** | Open a study's link, enter name, age, occupation/education, contact and first-language answer, confirm 18+ and consent, then rate the samples the system hands them (main study: forms of 10, text 1 then text 2, least-rated first, with an optional one-minute tour and "rate 10 more" at the end). No account; progress is kept on that device. Perception: score, reasons and optional good / could-be-better boxes. Main (Sinhala, one page per sample): overall, decoration, crossings-out, A1–A8, legibility and optional weak-region boxes with issue tag and severity. They never see participant codes |
 
 Stack: Next.js 15 (App Router) on **Vercel**, with **Firestore**, **Cloud Storage** and **Firebase Auth** (email + password; email link also works).
@@ -20,7 +21,7 @@ Everything uploaded before datasets existed is the **Initial dataset** (`si-init
 - Browsers only use Firebase Auth. After sign-in, the ID token is exchanged for an httpOnly `__session` cookie (`app/api/session`).
 - **All** Firestore and Storage access happens on the server with the Admin SDK, after `lib/auth.ts` checks the session and the `users/{uid}` role. `firestore.rules` and `storage.rules` deny all client access.
 - Scans are served only through `/api/image/[sampleId]`. That route allows admins and raters who have the sample in one of their studies; in production it redirects to a 15-minute signed URL.
-- Only people an admin has added (sidebar → Team access) can sign in with a password. Readers sign in anonymously through a study link and can only reach their own queue.
+- Only people an admin has added can sign in with a password: team members (sidebar → Team access) and rater logins (an accounts study's page → Add rater). A rater login is a Firebase email + password account whose email is `{username}@raters.akshara.invalid` (`lib/rater-login.ts`); raters only ever type the username. They can sign in only to studies they were added to. Link readers sign in anonymously through a study link and can only reach their own queue.
 
 ## Privacy, following the consent form
 
@@ -40,7 +41,7 @@ npm run seed:demo               # terminal 2: demo users, fake scans, a percepti
 npm run dev                     # http://localhost:3000
 ```
 
-Sign in on `/login` as `admin@akshara.test` (or `rater1.si@akshara.test`) with the password `Demo#2026`. Survey links: `/sin/survey/demo-si`, `/tam/survey/demo-ta` (perception) and `/sin/survey/demo-si-main` (Sinhala main study). Old `/join/{id}` links redirect to these.
+Sign in on `/login` as `admin@akshara.test` (or `rater1.si@akshara.test`) with the password `Demo#2026`. Survey links: `/sin/survey/demo-si`, `/tam/survey/demo-ta` (perception), `/sin/survey/demo-si-main` (Sinhala main study) and `/sin/survey/demo-si-raters` (main study with rater logins: username `nimal`, same password). Old `/join/{id}` links redirect to these.
 
 ## Deploy (Vercel + Firebase)
 

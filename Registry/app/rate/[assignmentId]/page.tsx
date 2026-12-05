@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireRater } from "@/lib/auth";
 import { col, criteriaFor, getSamplesByIds, getStudy, raterQueue } from "@/lib/data";
-import type { Assignment } from "@/lib/types";
+import { isAccountsStudy, type Assignment } from "@/lib/types";
 import { MainRatingForm } from "./MainRatingForm";
 import { PerceptionForm } from "./PerceptionForm";
 import { RatingForm } from "./RatingForm";
@@ -48,9 +48,10 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
   const criteria = criteriaFor(study.script);
 
   if (study.script === "si" || study.script === "ta") {
-    // Progress counts within the current 10-sample form; the block (text 1 / text 2) comes from the paragraph number.
+    // Progress counts within the current 10-sample form (accounts studies: across everything the rater was given);
+    // the block (text 1 / text 2) comes from the paragraph number.
     const batch = a.batch ?? 1;
-    const form = queue.items.filter((x) => (x.batch ?? 1) === batch);
+    const form = isAccountsStudy(study) ? queue.items : queue.items.filter((x) => (x.batch ?? 1) === batch);
     const at = form.findIndex((x) => x.id === a.id);
     const parts = new Map((await getSamplesByIds([...new Set(form.map((x) => x.sampleId))])).map((x) => [x.id, x.part ?? null]));
     const blockOf = (x: Assignment) => (parts.get(x.sampleId) === 2 ? 2 : 1);

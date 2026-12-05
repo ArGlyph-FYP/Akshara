@@ -1,5 +1,5 @@
 import { DEFAULT_FILTERS, type Filters } from "@/components/admin/SampleBrowser";
-import type { StudyType } from "@/lib/types";
+import type { Script, StudyType } from "@/lib/types";
 
 /** Per-type wording and defaults for the two study pages. */
 export const COPY: Record<
@@ -28,3 +28,22 @@ export const COPY: Record<
     invite: "Hello! Thank you for rating handwriting for the Akshara study (University of Moratuwa). Open this link, enter your name and start:",
   },
 };
+
+/** Accounts studies: the message an admin sends a rater with their login (in the study's language). */
+export function loginMessage(script: Script, url: string, username: string, password: string): string {
+  return script === "si"
+    ? [
+        "Akshara අත් අකුරු ඇගයීම (මොරටුව විශ්වවිද්‍යාලය)",
+        `සබැඳිය: ${url}`,
+        `පරිශීලක නාමය (username): ${username}`,
+        `මුරපදය (password): ${password}`,
+        "ඔබේ පිළිතුරු එකින් එක සුරැකේ. ඕනෑම වේලාවක නවතා, පසුව මෙම සබැඳියෙන් නැවත පිවිස නැවැත්වූ තැනින් ඉදිරියට යා හැක.",
+      ].join("\n")
+    : [
+        "Akshara handwriting rating (University of Moratuwa)",
+        `Link: ${url}`,
+        `Username: ${username}`,
+        `Password: ${password}`,
+        "Every answer is saved as you go. Stop at any time, then open the link and sign in again to continue where you stopped.",
+      ].join("\n");
+}

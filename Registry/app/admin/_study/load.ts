@@ -4,7 +4,7 @@ import { col, criteriaFor, getSamplesByIds, getUsersByIds, listAssignments, list
 import { surveyStatus, type SurveyStatus } from "./status";
 import { datasetRows } from "@/lib/dataset";
 import type { SampleRow, StudyRef } from "@/lib/dataset-types";
-import { datasetOf, type AssignmentKind, type Criterion, type Dataset, type Region, type Script, type Study, type StudyType } from "@/lib/types";
+import { datasetOf, isAccountsStudy, type AssignmentKind, type Criterion, type Dataset, type Region, type Script, type Study, type StudyType, type UserDoc } from "@/lib/types";
 
 export interface ReaderInfo {
   uid: string;
@@ -12,6 +12,8 @@ export interface ReaderInfo {
   contact: string;
   alias: string;
   public: boolean;
+  /** Rater login (accounts studies). */
+  username: string | null;
   nativeReader: boolean | null;
   ageGroup: string | null;
   age: number | null;
@@ -66,6 +68,8 @@ export interface StudyPageData {
   samples: { id: string; code: string; pageNo: number; part: number | null }[];
   readers: ReaderInfo[];
   items: ItemInfo[];
+  /** Accounts studies: rater logins that can be added (not in this study yet). */
+  raterAccounts: { uid: string; name: string; username: string }[];
 }
 
 export interface SurveySummary {
@@ -123,7 +127,7 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
     refs,
     criteria: criteriaFor(script),
   };
-  if (!study) return { ...base, samples: [], readers: [], items: [] };
+  if (!study) return { ...base, samples: [], readers: [], items: [], raterAccounts: [] };
 
   const [assignments, ratings, samples] = await Promise.all([
     listAssignments({ studyId: study.id }),
@@ -131,8 +135,9 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
     getSamplesByIds(study.sampleIds),
   ]);
   const ratingByAssignment = new Map(ratings.map((r) => [r.assignmentId, r]));
-  const readerIds = new Set(assignments.map((a) => a.raterId));
-  const users = await getUsersByIds([...readerIds]);
+  // Accounts studies also list raters who were added but haven't started.
+  const readerIds = new Set([...assignments.map((a) => a.raterId), ...(study.raterIds ?? [])]);
+  const [users, raterAccounts] = await Promise.all([getUsersByIds([...readerIds]), isAccountsStudy(study) ? listRaterAccounts() : []]);
   const firstItem = new Map<string, number>();
   for (const a of assignments) firstItem.set(a.raterId, Math.min(firstItem.get(a.raterId) ?? Infinity, a.createdAt));
 
@@ -148,6 +153,7 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
         contact: u.email,
         alias: u.alias,
         public: !!u.public,
+        username: u.username ?? null,
         nativeReader: u.nativeReader ?? null,
         ageGroup: u.ageGroup ?? null,
         age: u.age ?? null,
@@ -156,6 +162,7 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
         joinedAt: firstItem.get(u.uid) ?? u.createdAt,
       }))
       .sort((a, b) => b.joinedAt - a.joinedAt),
+    raterAccounts: raterAccounts.filter((r) => !readerIds.has(r.uid)),
     items: assignments.map((a) => {
       const r = ratingByAssignment.get(a.id);
       return {
@@ -187,4 +194,14 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
       };
     }),
   };
+}
+
+/** Every active rater login, by name. */
+async function listRaterAccounts() {
+  const snap = await col.users().where("role", "==", "rater").get();
+  return snap.docs
+    .map((d) => ({ uid: d.id, ...(d.data() as UserDoc) }))
+    .filter((u) => u.username && u.active)
+    .map((u) => ({ uid: u.uid, name: u.displayName, username: u.username! }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

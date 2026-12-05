@@ -32,6 +32,17 @@ export interface SurveyText {
   rateMore: (n: number) => string;
   breakNote: string;
   continueForm: string;
+  // Accounts studies: sign-in with the username and password from the research team
+  loginIntro: (count: number) => string;
+  username: string;
+  password: string;
+  show: string;
+  hide: string;
+  signIn: string;
+  loginNote: string;
+  loginFailed: string;
+  notAssigned: string;
+  allDone: string;
 }
 
 const si: SurveyText = {
@@ -65,6 +76,17 @@ const si: SurveyText = {
   rateMore: (n) => `තවත් ඡේද ${n}ක් ඇගයීමට`,
   breakNote: "ඔබ මේ වන විට ඡේද 30කට වඩා ඇගයුවා. නැවුම් ඇසකින් බැලීමට, තවත් ඇගයීමට පෙර විවේකයක් ගන්න.",
   continueForm: "නැවත ආරම්භ කරන්න",
+  loginIntro: (count) =>
+    `මොරටුව විශ්වවිද්‍යාලයේ Akshara පර්යේෂණය සඳහා සිංහල අත් අකුරු ඇගයීම. ඔබට ඇගයීමට ඡේද ${count}ක් ඇත. පර්යේෂණ කණ්ඩායම ඔබට ලබා දුන් පරිශීලක නාමය සහ මුරපදය ඇතුළත් කර පිවිසෙන්න.`,
+  username: "පරිශීලක නාමය (username)",
+  password: "මුරපදය (password)",
+  show: "පෙන්වන්න",
+  hide: "සඟවන්න",
+  signIn: "පිවිසෙන්න",
+  loginNote: "සෑම ඡේදයකම පිළිතුරු එකවරම සුරැකේ. ඔබට පහසු වේගයෙන් ඇගයිය හැක: ඕනෑම වේලාවක පිටුව වසා, පසුව මෙම සබැඳියෙන් නැවත පිවිස නැවැත්වූ තැනින් ඉදිරියට යන්න (වෙනත් උපාංගයකින් වුවද).",
+  loginFailed: "පරිශීලක නාමය හෝ මුරපදය වැරදියි. නැවත පරීක්ෂා කරන්න.",
+  notAssigned: "මෙම ගිණුමට මෙම සමීක්ෂණය පවරා නැත. පර්යේෂණ කණ්ඩායම අමතන්න.",
+  allDone: "ඔබට පවරා ඇති සියලු ඡේද ඇගයීම අවසන්. ඔබගේ සහාය ගැන බොහොම ස්තූතියි!",
 };
 
 const en: SurveyText = {
@@ -98,6 +120,17 @@ const en: SurveyText = {
   rateMore: (n) => `Rate ${n} more`,
   breakNote: "You have rated more than 30 samples. Take a break before rating more, so you see them with fresh eyes.",
   continueForm: "Continue",
+  loginIntro: (count) =>
+    `Handwriting rating for the Akshara study (University of Moratuwa). You have ${count} samples to rate. Sign in with the username and password the research team gave you.`,
+  username: "Username",
+  password: "Password",
+  show: "Show",
+  hide: "Hide",
+  signIn: "Sign in",
+  loginNote: "Each answer is saved as soon as you move on. Rate at your own pace: close the page at any time, then sign in again with this link to continue where you stopped (on any device).",
+  loginFailed: "That username or password isn't right. Please check both and try again.",
+  notAssigned: "This account hasn't been added to this survey. Please contact the research team.",
+  allDone: "You have rated every sample assigned to you. Thank you for your help!",
 };
 
 export const surveyText = (script: Script): SurveyText => (script === "si" ? si : en);

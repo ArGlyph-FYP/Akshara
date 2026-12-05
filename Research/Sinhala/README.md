@@ -15,7 +15,7 @@
 ## Preprocessing pipeline (notebooks/01_preprocessing)
 01 data inspection → 02 page registration → 03 handwriting extraction → 04 paragraph segmentation → 05 text completeness → 06 quality control → 07 rating dataset export (08 batch run). The uniform-tone ink normalisation (formerly 04) is now `03_feature_extraction/01_ink_normalization` and is not used for the rating images.
 
-Notebook 05 checks each paragraph against the printed passage (`templates/passage_form_v10.json`). It uses the ink ratio between a writer's two paragraphs, and Google Cloud Vision OCR lined up letter by letter with the passage; a person decides every flagged case. It is the only step that sends data outside: the anonymised paragraph images. Keep the service-account key outside the repo.
+Notebook 05 checks each paragraph against the printed passage (`templates/passage_form_v10.json`). It uses the ink ratio between a writer's two paragraphs, and Google Cloud Vision OCR lined up letter by letter with the passage; a person decides every flagged case. It is the only step that sends data outside: the anonymised paragraph images. Keep the Vision API key (or any credential) outside the repo.
 
 ## Display rules (display_v2, current)
 - Normalise: page registration, box and printed-text removal, white background, fixed display frame, no participant code.
