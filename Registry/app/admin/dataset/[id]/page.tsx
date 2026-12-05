@@ -13,9 +13,9 @@ export default async function DatasetPage({ params }: { params: Promise<{ id: st
   const datasets = await listDatasets(script);
   const dataset = datasets.find((item) => item.id === id);
   if (!dataset) redirect("/admin/dataset");
-  const [{ rows, studies }, participants] = await Promise.all([datasetRows(script, dataset.id), listParticipants()]);
+  const [{ rows, studies }, participants] = await Promise.all([datasetRows(script, dataset.id), listParticipants(script, dataset.id)]);
   const scanCount: Record<string, number> = {};
   for (const row of rows) scanCount[row.code] = (scanCount[row.code] ?? 0) + 1;
   const known = Object.fromEntries(participants.map((participant) => [participant.code, { consent: !!participant.consentReceivedAt, withdrawn: participant.status === "withdrawn" }]));
-  return <DatasetView script={script} dataset={{ id: dataset.id, name: dataset.name }} rows={rows} studies={studies} writers={participants.filter((participant) => participant.script === script)} scanCount={scanCount} known={known} />;
+  return <DatasetView script={script} dataset={{ id: dataset.id, name: dataset.name }} rows={rows} studies={studies} writers={participants} scanCount={scanCount} known={known} />;
 }

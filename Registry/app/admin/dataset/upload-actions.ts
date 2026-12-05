@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { run, str } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth";
-import { AUTO_REGISTER_NOTE, newId, newWriterId, normaliseCode, parseFormCode, sampleLabel } from "@/lib/codes";
-import { col, db, getDataset, getSample } from "@/lib/data";
+import { AUTO_REGISTER_NOTE, counterKey, newId, newWriterId, normaliseCode, parseFormCode, sampleLabel } from "@/lib/codes";
+import { col, db, getDataset, getParticipant, getSample, participantRef, writerSampleDocs } from "@/lib/data";
 import { ACCEPTED_TYPES } from "@/lib/filenames";
 import { checkFinalImage } from "@/lib/final-image";
 import { adminBucket, storageEmulated } from "@/lib/firebase/admin";
@@ -72,7 +72,7 @@ async function check(meta: ScanMeta) {
     throw new Error(`${parsed.code} is a ${SCRIPT_LABEL[parsed.script]} code, but ${dataset.name} is a ${SCRIPT_LABEL[dataset.script]} dataset`);
   }
 
-  const participant = (await col.participants().doc(parsed.code).get()).data() as Participant | undefined;
+  const participant = await getParticipant(parsed.script, dataset.id, parsed.code);
   if (!participant && !meta.register) throw new Error(`${parsed.code} is not registered`);
   if (participant?.status === "withdrawn") throw new Error(`${parsed.code} has withdrawn`);
   if (participant && !participant.consentReceivedAt) throw new Error(`Consent not recorded for ${parsed.code}`);
@@ -92,13 +92,14 @@ async function check(meta: ScanMeta) {
 }
 
 /** Returns the writer for a code, registering it first if needed (the uploader has confirmed consent). */
-async function ensureParticipant(parsed: { code: string; script: Script; number: number }, phase: Phase, by: string): Promise<Participant> {
-  const pRef = col.participants().doc(parsed.code);
+async function ensureParticipant(parsed: { code: string; script: Script; number: number }, datasetId: string, phase: Phase, by: string): Promise<Participant> {
+  const pRef = participantRef(parsed.script, datasetId, parsed.code);
   const found = (await pRef.get()).data() as Participant | undefined;
   if (found) return found;
   const participant: Participant = {
     code: parsed.code,
     script: parsed.script,
+    datasetId,
     phase: phase === "pilot" ? "pilot" : "main",
     consentReceivedAt: Date.now(),
     consentVerifiedBy: by,
@@ -109,7 +110,7 @@ async function ensureParticipant(parsed: { code: string; script: Script; number:
     createdAt: Date.now(),
   };
   await db().runTransaction(async (tx) => {
-    const counterRef = col.counters().doc(parsed.script);
+    const counterRef = col.counters().doc(counterKey(parsed.script, datasetId));
     const next = ((await tx.get(counterRef)).data()?.nextNumber as number | undefined) ?? 1;
     tx.set(pRef, participant);
     if (parsed.number >= next) tx.set(counterRef, { nextNumber: parsed.number + 1 }, { merge: true });
@@ -131,7 +132,7 @@ async function finalize(meta: ScanMeta, id: string, uploadedBy: string) {
     if (!hasPage) throw new Error("The original page did not reach storage; try again");
   }
 
-  const participant = await ensureParticipant(parsed, meta.phase, uploadedBy);
+  const participant = await ensureParticipant(parsed, dataset.id, meta.phase, uploadedBy);
 
   if (old) {
     for (const key of ["imagePath", "thumbPath"] as const) {
@@ -301,10 +302,11 @@ export async function changeFormCode(_: unknown, fd: FormData) {
       if (clash) throw new Error(`${sampleLabel({ code: parsed.code, pageNo: x.pageNo, part: x.part })} already exists`);
     }
 
-    const existing = (await col.participants().doc(parsed.code).get()).data() as Participant | undefined;
+    const datasetId = datasetOf(sample);
+    const existing = await getParticipant(parsed.script, datasetId, parsed.code);
     if (existing?.status === "withdrawn") throw new Error(`${parsed.code} has withdrawn`);
     if (existing && !existing.consentReceivedAt) throw new Error(`Consent not recorded for ${parsed.code}`);
-    const participant = await ensureParticipant(parsed, sample.phase, s.user.email);
+    const participant = await ensureParticipant(parsed, datasetId, sample.phase, s.user.email);
 
     const batch = db().batch();
     for (const d of group) {
@@ -312,11 +314,10 @@ export async function changeFormCode(_: unknown, fd: FormData) {
     }
     await batch.commit();
 
-    const oldRef = col.participants().doc(from);
+    const oldRef = participantRef(sample.script, datasetId, from);
     const old = (await oldRef.get()).data() as Participant | undefined;
     if (old?.notes === AUTO_REGISTER_NOTE) {
-      const left = await col.samples().where("participantCode", "==", from).limit(1).get();
-      if (left.empty) await oldRef.delete();
+      if (!(await writerSampleDocs(sample.script, datasetId, from)).length) await oldRef.delete();
     }
     revalidatePath("/admin", "layout");
     return `Moved to ${parsed.code}`;

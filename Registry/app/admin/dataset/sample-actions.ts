@@ -5,9 +5,9 @@ import { revalidatePath } from "next/cache";
 import { run, str } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth";
 import { AUTO_REGISTER_NOTE } from "@/lib/codes";
-import { col, db, getSample, listAssignments, listRatings, listStudies, listUsers } from "@/lib/data";
+import { col, db, getParticipant, getSample, listAssignments, listRatings, listStudies, listUsers, participantRef, writerSampleDocs } from "@/lib/data";
 import { adminBucket } from "@/lib/firebase/admin";
-import type { Participant, Sample, SampleStatus } from "@/lib/types";
+import { datasetOf, type Participant, type Sample, type SampleStatus, type Script } from "@/lib/types";
 
 const STATUSES: SampleStatus[] = ["uploaded", "qc_ok", "rejected"];
 
@@ -47,7 +47,7 @@ export async function deleteSamples(_: unknown, fd: FormData) {
     const studies = await listStudies();
     const bucket = adminBucket();
     const pages = new Set<string>();
-    const codes = new Set<string>();
+    const writers = new Map<string, { script: Script; datasetId: string; code: string }>();
     let deleted = 0;
     let ratings = 0;
     for (const id of ids) {
@@ -65,19 +65,18 @@ export async function deleteSamples(_: unknown, fd: FormData) {
       await batch.commit();
       for (const p of [s.imagePath, s.thumbPath]) if (p) await bucket.file(p).delete({ ignoreNotFound: true });
       if (s.sourcePath) pages.add(s.sourcePath);
-      codes.add(s.participantCode);
+      writers.set(`${datasetOf(s)}/${s.participantCode}`, { script: s.script, datasetId: datasetOf(s), code: s.participantCode });
       deleted++;
     }
     for (const p of pages) {
       const users = await col.samples().where("sourcePath", "==", p).limit(1).get();
       if (users.empty) await bucket.file(p).delete({ ignoreNotFound: true });
     }
-    for (const code of codes) {
-      const ref = col.participants().doc(code);
+    for (const { script, datasetId, code } of writers.values()) {
+      const ref = participantRef(script, datasetId, code);
       const p = (await ref.get()).data() as Participant | undefined;
       if (p?.notes !== AUTO_REGISTER_NOTE) continue;
-      const left = await col.samples().where("participantCode", "==", code).limit(1).get();
-      if (left.empty) await ref.delete();
+      if (!(await writerSampleDocs(script, datasetId, code)).length) await ref.delete();
     }
     revalidatePath("/admin", "layout");
     return `Deleted ${deleted} sample${deleted === 1 ? "" : "s"}${ratings ? ` and ${ratings} rating${ratings === 1 ? "" : "s"}` : ""}`;
@@ -121,7 +120,7 @@ export async function sampleDetail(id: string): Promise<SampleDetail | { error: 
     const sample = await getSample(id);
     if (!sample) return { error: "Sample not found" };
     const [participant, assignments, ratings, users, studies] = await Promise.all([
-      col.participants().doc(sample.participantCode).get(),
+      getParticipant(sample.script, datasetOf(sample), sample.participantCode),
       listAssignments({ sampleId: id }),
       listRatings({ sampleId: id }),
       listUsers(),
@@ -141,7 +140,7 @@ export async function sampleDetail(id: string): Promise<SampleDetail | { error: 
       height: sample.height,
       uploadedAt: sample.uploadedAt,
       uploadedBy: sample.uploadedBy,
-      consentReceivedAt: (participant.data()?.consentReceivedAt as number | null) ?? null,
+      consentReceivedAt: participant?.consentReceivedAt ?? null,
       crop: sample.crop ?? null,
       hasPage: !!sample.sourcePath,
       rated: ratings.length > 0,

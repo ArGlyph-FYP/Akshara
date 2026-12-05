@@ -1,7 +1,7 @@
 import "server-only";
 import type { Query } from "firebase-admin/firestore";
 import { cache } from "react";
-import { compareSamples } from "./codes";
+import { compareSamples, participantKey } from "./codes";
 import { adminDb } from "./firebase/admin";
 import { rubricCriteria } from "./rubric/criteria";
 import {
@@ -45,10 +45,24 @@ export async function listUsers(): Promise<(UserDoc & { uid: string })[]> {
     .sort((a, b) => a.alias.localeCompare(b.alias));
 }
 
-export async function listParticipants(script?: Script): Promise<Participant[]> {
+export async function listParticipants(script?: Script, datasetId?: string): Promise<Participant[]> {
   const q = script ? col.participants().where("script", "==", script) : col.participants();
   const rows = await all<Participant>(q, false);
-  return rows.sort((a, b) => a.code.localeCompare(b.code));
+  // Older writers have no datasetId (the initial dataset), so filter here rather than in the query.
+  return rows.filter((p) => !datasetId || datasetOf(p) === datasetId).sort((a, b) => a.code.localeCompare(b.code));
+}
+
+export const participantRef = (script: Script, datasetId: string, code: string) =>
+  col.participants().doc(participantKey(script, datasetId, code));
+
+export async function getParticipant(script: Script, datasetId: string, code: string): Promise<Participant | undefined> {
+  return (await participantRef(script, datasetId, code).get()).data() as Participant | undefined;
+}
+
+/** A writer's samples within one dataset (the same code in another dataset is a different writer). */
+export async function writerSampleDocs(script: Script, datasetId: string, code: string) {
+  const snap = await col.samples().where("participantCode", "==", code).get();
+  return snap.docs.filter((d) => d.data().script === script && datasetOf(d.data() as Sample) === datasetId);
 }
 
 /**

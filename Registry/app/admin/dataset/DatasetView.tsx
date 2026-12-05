@@ -117,7 +117,7 @@ export function DatasetView({
         description={`${SCRIPT_LABEL[script]} handwriting scans in this dataset. Upload, check and browse them here, then select samples to add to a main-study survey.`}
       >
         <DatasetDialog script={script} dataset={dataset} />
-        <WritersSheet script={script} writers={writers} scanCount={scanCount} />
+        <WritersSheet script={script} datasetId={dataset.id} writers={writers} scanCount={scanCount} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
@@ -157,7 +157,7 @@ export function DatasetView({
       </PageHeader>
 
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-5">
-        {/* Writers with scans in this dataset; writers are shared across datasets, so the registered total is shown beside it. */}
+        {/* Writers belong to this dataset only; the registered total counts writers with or without scans yet. */}
         <Stat
           label="Writers"
           value={
