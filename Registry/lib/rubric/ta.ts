@@ -600,6 +600,133 @@ export const PROBLEM_MAP: { problem: string; code: string }[] = [
   { problem: "A word scribbled over until it is a blot", code: "C8" },
 ];
 
+/** One picture in a criterion's examples: a pilot-scan crop, or a team-drawn single fault. */
+export interface TaExample {
+  /** Under /public. */
+  src: string;
+  /** good: the stronger writer (green); weak: the weaker writer or the fault (red). */
+  tone: "good" | "weak";
+  /** A small square drawing (shown side by side), rather than a line of writing. */
+  small?: boolean;
+  /** Optional name of what the picture shows, after Stronger / Weaker. */
+  label?: string;
+  labelEn?: string;
+}
+
+/**
+ * Example pictures for the criterion help, from the rubric document (v0.5.1.5, pilot scans of 20 Nov 2026 and team
+ * drawings). Writer codes are left out: raters do not need them. H1 and L1 have no examples, so the first impression is
+ * not anchored to a picture. D2 has no real weak example yet (the rubric shows a typed illustration).
+ */
+export const EXAMPLES: Record<
+  string,
+  { intro: string; introEn: string; items: TaExample[]; note: string; noteEn: string }
+> = {
+  c1: {
+    intro: "ஒரே சொல் (கௌரவித்தனர்), இரண்டு எழுத்தாளர்கள்.",
+    introEn: "The same word (கௌரவித்தனர்) by two writers.",
+    items: [
+      { src: "/rubric-examples/ta/c1-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c1-weak.webp", tone: "weak" },
+    ],
+    note: "சிறந்தது: ஒவ்வொரு எழுத்தும் முழுமையாக, தனக்குரிய வடிவத்துடன் உள்ளது. குறையுள்ளது: தடித்த சுழிகள் ஒன்றோடொன்று கலப்பதால் ர, வி, த் ஆகியவை தம் வடிவத்தை இழக்கின்றன.",
+    noteEn: "Stronger: every letter is complete and keeps its own shape. Weaker: heavy loops run into each other, so ர, வி and த் lose their shapes.",
+  },
+  c2: {
+    intro: "ஒரே சொல் (நண்பர்கள்), இரண்டு எழுத்தாளர்கள்; பின்னர் க்-இன் புள்ளியைக் காட்டும் மூன்று வரைபடங்கள்.",
+    introEn: "The same word (நண்பர்கள்) by two writers, then three drawings of the புள்ளி on க்.",
+    items: [
+      { src: "/rubric-examples/ta/c2-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c2-weak.webp", tone: "weak" },
+      { src: "/rubric-examples/ta/c2-drawn-good.webp", small: true, tone: "good", label: "சரியான இடம்", labelEn: "Right place" },
+      { src: "/rubric-examples/ta/c2-drawn-high.webp", small: true, tone: "weak", label: "மிக உயரத்தில்", labelEn: "Too high" },
+      { src: "/rubric-examples/ta/c2-drawn-hollow.webp", small: true, tone: "weak", label: "வெற்றுப் புள்ளி", labelEn: "Hollow" },
+    ],
+    note: "சிறந்தது: ண், ர், ள் ஆகியவற்றின் நடுவுக்கு மேலே சிறிய புள்ளி உள்ளது. குறையுள்ளது: ண்-இன் புள்ளி, புள்ளியாக இல்லாமல் நீண்ட கோடாக உள்ளது. (ர்-இல் புள்ளியே இல்லை; விடுபட்ட குறியை ஆய்வுக் குழு சரிபார்க்கும், அதை இங்கு கணக்கிட வேண்டாம்.) ஒவ்வொரு வரைபடமும் ஒரு குறையை மட்டும் காட்டுகிறது.",
+    noteEn: "Stronger: a small dot sits over the middle of ண், ர், ள். Weaker: the புள்ளி on ண் is a long stroke rather than a dot. (ர் has no புள்ளி at all; a missing mark is checked by the research team and is not counted here.) Each drawing shows one fault on its own.",
+  },
+  c3: {
+    intro: "ஒரே சொற்கள், இரண்டு எழுத்தாளர்கள்; பின்னர் ஒரு வரைபடம்.",
+    introEn: "The same words by two writers, then one drawing.",
+    items: [
+      { src: "/rubric-examples/ta/c3-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c3-weak.webp", tone: "weak" },
+      { src: "/rubric-examples/ta/c3-drawn-large.webp", small: true, tone: "weak", label: "மிகப் பெரிய புள்ளி", labelEn: "புள்ளி too large for its consonant" },
+    ],
+    note: "சிறந்தது: எழுத்துகள் ஒரே உயரத்தில் உள்ளன; கீழ் நீட்சிகள் குறுகியவை. குறையுள்ளது: ஔவையாரின் என்ற சொல்லில் ஔ-வின் இரு பகுதிகளும் அருகிலுள்ள எழுத்துகளைவிட ஏறத்தாழ இரு மடங்கு உயரமாக உள்ளன; கீழ் நீட்சிகள் வரிக்குக் கீழே நீண்டு இறங்குகின்றன.",
+    noteEn: "Stronger: letter bodies keep one height and tails stay short. Weaker: in ஔவையாரின், both parts of ஔ are about twice the height of the letters around them, and tails drop far below the line.",
+  },
+  c8: {
+    intro: "ஒரே சொற்கள், இரண்டு எழுத்தாளர்கள்.",
+    introEn: "The same words by two writers.",
+    items: [
+      { src: "/rubric-examples/ta/c8-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c8-weak.webp", tone: "weak", label: "மேல் எழுதுதல்", labelEn: "Overwriting" },
+    ],
+    note: "சிறந்தது: கோடுகள் சீராகவும் தெளிவாகவும் உள்ளன. குறையுள்ளது: தொகுத்தனர், மோசமாக ஆகிய சொற்கள் மேல் எழுதப்பட்டுள்ளன; ஒரு கீழ் நீட்சி அடுத்த வரிக்குள் நீள்கிறது.",
+    noteEn: "Stronger: steady, clean strokes. Weaker: தொகுத்தனர் and மோசமாக are written over themselves, and a tail overshoots into the next line.",
+  },
+  c4: {
+    intro: "ஒரே சொற்கள் (தூசி படிந்த எஃகு அலமாரிகளை), இரண்டு எழுத்தாளர்கள்; பின்னர் மூன்றாவது எழுத்தாளரின் ஒரு சொல்.",
+    introEn: "The same words (தூசி படிந்த எஃகு அலமாரிகளை) by two writers, then one word by a third writer.",
+    items: [
+      { src: "/rubric-examples/ta/c4-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c4-weak-split.webp", tone: "weak", label: "சொல் பிரிகிறது", labelEn: "Word split in two" },
+      { src: "/rubric-examples/ta/c4-weak-crushed.webp", tone: "weak", label: "எழுத்துகள் ஒட்டியுள்ளன", labelEn: "Letters crushed together" },
+    ],
+    note: "சிறந்தது: ஒவ்வொரு சொல்லிலும் எழுத்துகளுக்கிடையே சீரான இடைவெளி உள்ளது. குறையுள்ளது: படிந்த என்ற சொல்லின் நடுவில் உள்ள இடைவெளி அதை ப + டிந்த என இரண்டாகப் பிரிக்கிறது; புத்தகங்களை என்ற சொல்லில் எழுத்துகள் ஒன்றையொன்று தொடும் அளவுக்கு நெருக்கமாக உள்ளன.",
+    noteEn: "Stronger: the letters of each word are evenly spaced. Weaker: a gap inside படிந்த splits it into ப + டிந்த; in புத்தகங்களை the letters are pressed into one another so they touch.",
+  },
+  c5: {
+    intro: "ஒரே ஐந்து சொற்கள், இரண்டு எழுத்தாளர்கள்.",
+    introEn: "The same five words by two writers.",
+    items: [
+      { src: "/rubric-examples/ta/c5-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c5-weak.webp", tone: "weak" },
+    ],
+    note: "சிறந்தது: சொற்களுக்கிடையிலான இடைவெளிகள் ஏறத்தாழ ஒரே அளவில் உள்ளன. குறையுள்ளது: கடைசி இரண்டு இடைவெளிகள் முதல் இடைவெளியைவிட ஏறத்தாழ இரு மடங்கு அகலமாக இருப்பதால், வரி தனித்தனித் தீவுகளாகப் பிரிந்து தெரிகிறது.",
+    noteEn: "Stronger: the word gaps are about the same width. Weaker: the last two gaps are about twice as wide as the first, so the line falls apart into islands.",
+  },
+  c6: {
+    intro: "இரண்டு எழுத்தாளர்கள் எழுதிய அதே வரிகள். சிவப்புக் கோடு, முதல் வரியின் தொடக்கத்தில் வரையப்பட்ட நேர்க்கோடு.",
+    introEn: "The same lines by two writers. The red dashed line is a level guide drawn under the start of the first line.",
+    items: [
+      { src: "/rubric-examples/ta/c6-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c6-weak.webp", tone: "weak" },
+    ],
+    note: "சிறந்தது: ஒவ்வொரு வரியும் நேர்க்கோட்டை ஒட்டிச் செல்கிறது. குறையுள்ளது: எழுத்துகள் நேர்த்தியாக இருந்தாலும், ஒவ்வொரு வரியும் வலப்பக்கம் மேலே ஏறுகிறது.",
+    noteEn: "Stronger: each line runs level along the guide. Weaker: the letters are neat, but every line climbs to the right.",
+  },
+  c7: {
+    intro: "இரண்டு எழுத்தாளர்களின் வரிகள்.",
+    introEn: "Lines by two writers.",
+    items: [
+      { src: "/rubric-examples/ta/c7-good.webp", tone: "good" },
+      { src: "/rubric-examples/ta/c7-weak.webp", tone: "weak" },
+    ],
+    note: "சிறந்தது: வரிகளுக்கிடையே சீரான இடைவெளி உள்ளது; வரி நிறைந்ததும் சொல் அடுத்த வரிக்குச் செல்கிறது. குறையுள்ளது: சொற்கள் வலது ஓரத்தில் நெருக்கி எழுதப்பட்டுள்ளன; இடம் போதாத எழுத்துகள் வரிக்கு மேலே சேர்க்கப்பட்டுள்ளன; வரி இடைவெளிகள் குறைவதால் கீழ் நீட்சிகள் அடுத்த வரியைத் தொடுகின்றன.",
+    noteEn: "Stronger: even gaps between lines, and words carried to the next line when a line is full. Weaker: words are squeezed against the right edge, letters are added above the line where they did not fit, and the gaps shrink so tails reach the next line.",
+  },
+  d1: {
+    intro: "மூன்று எழுத்தாளர்களின் முழுப் பந்திகள், சிறிதாக: முதலில் பந்தியை இப்படிப் பார்க்க வேண்டும்.",
+    introEn: "Whole paragraphs by three writers, shown small, as you should first see the paragraph.",
+    items: [
+      { src: "/rubric-examples/ta/d1-good.webp", tone: "good", label: "சீரானது", labelEn: "Even" },
+      { src: "/rubric-examples/ta/d1-dark-even.webp", tone: "good", label: "கருமையானது, ஆனால் சீரானது", labelEn: "Dark but even" },
+      { src: "/rubric-examples/ta/d1-weak.webp", tone: "weak", label: "திட்டுத்திட்டானது", labelEn: "Patchy" },
+    ],
+    note: "முதல் பந்தி மெல்லியதாகவும் சீராகவும் உள்ளது. இரண்டாவது மிகக் கருமையானது, ஆனால் பந்தி முழுவதும் ஒரே அளவில் கருமையாக இருப்பதால் இங்கு மதிப்பெண் குறைக்கப்படுவதில்லை. மூன்றாவதில் மெல்லிய கோடுகளுடன் மேல் எழுதிய கருமையான முடிச்சுகள் கலந்திருப்பதால் பந்தி திட்டுத்திட்டாகத் தெரிகிறது (தெளிவாகக் கோடிட்டு அடிக்கப்பட்ட வரி கணக்கில் கொள்ளப்படுவதில்லை).",
+    noteEn: "The first is light and even. The second is very dark, but evenly dark, so it is not marked down here. The third mixes thin strokes with dark overwritten knots, so the paragraph looks blotchy (its cleanly crossed-out line is not counted).",
+  },
+  d2: {
+    intro: "ஒரே பந்தியில் உள்ள நண்பர்கள் (வரி 1), நண்பர்களின் (வரி 7).",
+    introEn: "நண்பர்கள் (line 1) and நண்பர்களின் (line 7) from one paragraph.",
+    items: [{ src: "/rubric-examples/ta/d2-good.webp", tone: "good", label: "வரி 1, வரி 7", labelEn: "Line 1 and line 7" }],
+    note: "இரண்டு இடங்களிலும் அந்தச் சொல்லின் எழுத்துகள் ஒரே முறையில் எழுதப்பட்டுள்ளன.",
+    noteEn: "The letters of the word are written the same way both times.",
+  },
+};
+
 export const PROBLEM_MAP_NOTE =
   "Count each problem once. Use a second criterion only if the same spot also shows a genuinely different problem. Overall aesthetics and Legibility are overall judgements, so they may reflect any problem.";
 
