@@ -69,42 +69,42 @@ export const CRITERIA: TaCriterion[] = [
     label: "எழுத்து வடிவமும் உறுப்புகளும்",
     group: "letter",
     kind: "level",
-    question: "ஒவ்வொரு எழுத்தும் முழுமையாகவும் தனக்குரிய வடிவத்துடன் தெளிவாகவும் உள்ளதா?",
-    questionEn: "Is every letter complete and clearly its own shape?",
+    question: "எழுத்துகளின் உறுப்புகள் முழுமையாகவும் அவற்றின் தனித்துவமான வடிவங்கள் தெளிவாகவும் அமைந்துள்ளனவா?",
+    questionEn: "Are the letters complete and clearly formed, with their distinctive shapes preserved?",
     lookFor:
       "Whether each letter has its conventional parts and balanced curves, loops and openings, using accepted adult forms rather than a printed font. Look for: a small end stroke or curve left out (for example in க, ச, த); a squeezed or distorted loop that makes the letter look like another (ண → ன, ல → வ, ழ → ம; the arrow shows a possible misreading, not an equivalence); an extra line or curve (for example in ம).",
     notJudged:
-      "Not judged here: sign placement (Pulli and vowel signs), size (Letter size and proportion), stroke tidiness (Stroke neatness), a letter written correctly but in different ways (Consistency of style) or whether a letter can be read (Legibility). A different letter written correctly is not rated; the team checks copying.",
+      "Not judged here: sign placement (Pulli and vowel-sign placement), size (Letter size and proportion), stroke tidiness (Stroke neatness), a letter written correctly but in different ways (Consistency of style) or whether a letter can be read (Legibility). A different letter written correctly is not rated; the team checks copying.",
     lookForTa:
       "ஒவ்வொரு எழுத்துக்கும் அதற்குரிய உறுப்புகளும் சமநிலையான வளைவுகள், சுழிகள், திறப்புகளும் உள்ளனவா என்பதைப் பாருங்கள்; அச்சு எழுத்துருவை அல்ல, வயது வந்தோரின் ஏற்கப்பட்ட கையெழுத்து வடிவங்களை அடிப்படையாகக் கொள்ளுங்கள். கவனிக்க: விடுபட்ட சிறிய முடிவுக் கோடு அல்லது வளைவு (எ.கா. க, ச, த); எழுத்தை வேறு எழுத்துப் போலக் காட்டும் நெருக்கப்பட்ட அல்லது சிதைந்த சுழி (ண → ன, ல → வ, ழ → ம; அம்புக்குறி சாத்தியமான தவறான வாசிப்பைக் காட்டுகிறது, இரண்டும் ஒன்று என்பதை அல்ல); தேவையற்ற கூடுதல் கோடு அல்லது வளைவு (எ.கா. ம-வில்).",
     notJudgedTa:
       "இங்கு மதிப்பிடாதவை: குறிகளின் இடம் (“புள்ளி, உயிர்க்குறி அமைவு”), அளவு (“அளவும் விகிதமும்”), கோடுகளின் நேர்த்தி (“கீற்றுகளின் நேர்த்தி”), சரியாக இருந்தும் வேறு வேறு முறையில் எழுதப்பட்ட எழுத்து (“நடை ஒருமைப்பாடு”), எழுத்தை வாசிக்க முடிகிறதா என்பது (“வாசிப்புத் தெளிவு”). சரியாக எழுதப்பட்ட வேறு எழுத்து மதிப்பிடப்படுவதில்லை; குழு நகலைச் சரிபார்க்கும்.",
     options: [
-      "எழுத்துகளின் உறுப்புகள் முழுமையாக உள்ளன; அவற்றின் வடிவங்கள் பந்தி முழுவதும் சீராகவும் முறையாகவும் அமைந்துள்ளன.",
-      "எழுத்துகளின் உறுப்புகளும் வடிவங்களும் பெரும்பாலும் சீராக உள்ளன; சில எழுத்துகளில் மட்டும் சிறிய வடிவக் குறைபாடுகள் காணப்படுகின்றன.",
-      "பல எழுத்துகள் சீராக அமைந்திருந்தாலும், எழுத்து வடிவங்களிலும் உறுப்புகளின் அமைப்பிலும் அடிக்கடி சீரற்ற தன்மை காணப்படுகிறது.",
-      "பல எழுத்துகளின் வடிவங்கள் சிதைந்துள்ளன அல்லது சில உறுப்புகள் விடுபட்டுள்ளன; சில எழுத்துகள் வேறு எழுத்துகளைப் போலத் தோன்றுகின்றன.",
-      "பந்தியின் பெரும்பகுதியில் எழுத்துகளின் வடிவங்கள் பெரிதும் சிதைந்து காணப்படுகின்றன; அவற்றின் உறுப்புகளும் பெரும்பாலும் முறையாக அமைந்திருக்கவில்லை.",
+      "பந்தி முழுவதும் எழுத்துகளின் வடிவங்களும் உறுப்புகளும் முறையாகவும் சீராகவும் அமைந்துள்ளன.",
+      "பெரும்பாலான எழுத்துகளின் வடிவங்களும் உறுப்புகளும் முறையாக அமைந்துள்ளன; சில எழுத்துகளில் மட்டும் சிறிய குறைபாடுகள் காணப்படுகின்றன.",
+      "பல எழுத்துகள் முறையாக அமைந்திருந்தாலும், அவற்றின் வடிவங்களிலும் உறுப்புகளிலும் அடிக்கடி குறைபாடுகள் காணப்படுகின்றன.",
+      "பல எழுத்துகளின் வடிவங்கள் சிதைந்துள்ளன அல்லது அவற்றின் உறுப்புகள் முழுமையாக அமைந்திருக்கவில்லை; சில எழுத்துகள் வேறு எழுத்துகளைப் போலத் தோன்றுகின்றன.",
+      "பந்தியின் பெரும்பகுதியில் எழுத்துகளின் வடிவங்களும் உறுப்புகளும் மிகவும் சிதைந்துள்ளன.",
     ],
     optionsEn: [
-      "Letter components are complete, and their forms are consistently well formed throughout the paragraph.",
-      "Letter forms are mostly well formed, with a few minor irregularities.",
-      "Well-formed letters coexist with recurring irregularities in shapes and components.",
-      "Many letter forms are distorted or have missing components; some resemble other letters.",
-      "Severe distortion of letter forms and components dominates the paragraph.",
+      "Letter shapes and components are consistently well formed throughout the paragraph.",
+      "Most letters are well formed, with only a few minor irregularities in their shapes or components.",
+      "Many letters are well formed, but irregularities in letter shapes and components occur repeatedly.",
+      "Many letters have distorted shapes or incomplete components; some may be mistaken for other letters.",
+      "Letter shapes and components are severely distorted across most of the paragraph.",
     ],
   },
   {
     key: "c2",
     code: "C2",
-    labelEn: "Pulli and vowel signs on consonants",
+    labelEn: "Pulli and vowel-sign placement",
     label: "புள்ளி மற்றும் உயிர்க்குறிகளின் அமைவு",
     group: "letter",
     kind: "level",
     question:
-      "புள்ளியும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்து, அவை எந்த மெய்யெழுத்துக்குரியவை என்பது தெளிவாகத் தெரிகிறதா? இருபகுதிகளைக் கொண்ட உயிர்க்குறிகளின் பகுதிகள் ஒரே மெய்யெழுத்துடன் தொடர்புடையவையாகத் தோன்றுகின்றனவா?",
+      "புள்ளியும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்து, எந்த மெய்யெழுத்துக்குரியவை என்பது தெளிவாகத் தெரிகிறதா? கொ, கோ போன்ற உயிர்க்குறிகளின் இரு பகுதிகளும் ஒரே மெய்யெழுத்துக்குரியவையாகத் தோன்றுகின்றனவா?",
     questionEn:
-      "Are the pulli and vowel signs correctly positioned and visually associated with their respective consonants, including the components of split vowel signs?",
+      "Are the pulli and vowel signs correctly positioned and clearly associated with their consonants? For two-part signs, do both parts clearly belong to the same consonant?",
     lookFor:
       "The placement and visual grouping of each புள்ளி or vowel sign with its own consonant, including both parts of two-part signs. A sign need not touch its consonant. Look for: the புள்ளி as a solid dot just above the middle of its consonant, not hollow, touching or drifting; both parts of கொ, கோ and கௌ close to their consonant; the கொம்பு of கெ not nearer the previous letter; the signs of கி, கீ, கு, கூ, சு, சூ written in that consonant's own form.",
     notJudged:
@@ -114,18 +114,18 @@ export const CRITERIA: TaCriterion[] = [
     notJudgedTa:
       "விடுபட்ட அல்லது கூடுதல் குறி இங்கு மதிப்பிடப்படுவதில்லை; குழு நகலைத் தனியாகச் சரிபார்க்கும். அடுத்த வரியைத் தொடும் குறி “வரி இடைவெளி” அளவுகோலுக்கு உரியது. மெய்யெழுத்துடன் ஒப்பிடுகையில் குறியின் நீளம் அல்லது அளவு “அளவும் விகிதமும்” அளவுகோலுக்கு உரியது.",
     options: [
-      "புள்ளிகளும் உயிர்க்குறிகளும் உரிய இடத்தில் உள்ளன; தொடர்பு தெளிவாக உள்ளது.",
-      "குறிகளின் அமைவு பெரும்பாலும் சீராக உள்ளது; சில சிறிய இடமாற்றங்கள் உள்ளன.",
-      "சில குறிகள் இடத்தில் சீரின்றி உள்ளன; பெரும்பாலும் தொடர்பு தெரிகிறது.",
-      "பல குறிகள் மிக நெருக்கமாக அல்லது விலகி உள்ளன; அடுத்த எழுத்துடன் குழப்பம் ஏற்படுகிறது.",
-      "புள்ளி மற்றும் உயிர்க்குறிகளின் அமைவு பந்தி முழுவதும் பெரிதும் சீர்குலைந்துள்ளது.",
+      "பந்தி முழுவதும் புள்ளிகளும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்துள்ளன; அவை எந்த மெய்யெழுத்துக்குரியவை என்பதும் தெளிவாகத் தெரிகிறது.",
+      "பெரும்பாலான குறிகள் உரிய இடங்களில் அமைந்துள்ளன; சில இடங்களில் மட்டும் சிறிய அமைவுக் குறைபாடுகள் காணப்படுகின்றன.",
+      "பல இடங்களில் குறிகளின் அமைவு சீரற்றுள்ளது; இருப்பினும் பெரும்பாலான குறிகள் எந்த மெய்யெழுத்துக்குரியவை என்பது தெளிவாகத் தெரிகிறது.",
+      "பல குறிகள் உரிய இடங்களில் அமையாமல் அல்லது அருகிலுள்ள வேறு எழுத்துகளுக்குரியவை போலத் தோன்றி, அவை எந்த எழுத்துக்குரியவை என்பதில் குழப்பம் ஏற்படுகிறது.",
+      "பந்தியின் பெரும்பகுதியில் புள்ளிகளும் உயிர்க்குறிகளும் தவறான இடங்களில் அமைந்துள்ளன அல்லது அவை எந்த மெய்யெழுத்துக்குரியவை என்பது தெளிவாகத் தெரியவில்லை.",
     ],
     optionsEn: [
-      "Signs are correctly positioned and consistently associated with their respective consonants.",
-      "Association is clear, with a few minor placement variations.",
-      "Recurring placement variations occur; most associations remain apparent.",
-      "Many marks crowd or drift from their consonants, creating competing associations.",
-      "Severely disrupted mark placement or association dominates.",
+      "All signs are correctly positioned and clearly associated with their consonants throughout the paragraph.",
+      "Most signs are correctly positioned and clearly associated with their consonants, with only a few minor placement irregularities.",
+      "Sign placement is irregular in several places, but it is still clear which consonant most signs belong to.",
+      "Many signs are misplaced or appear to belong to neighbouring letters, making their association unclear.",
+      "Throughout most of the paragraph, signs are badly positioned or it is unclear which consonants they belong to.",
     ],
   },
   {
@@ -139,7 +139,7 @@ export const CRITERIA: TaCriterion[] = [
     questionEn: "Is the letter body a steady height, with tails, curls and signs such as the கொம்பு, அரவு and புள்ளி in proportion to it?",
     lookFor:
       "Only size and proportion: the height of letter bodies, and the size of each extension or sign relative to its own consonant. Compare similar letter bodies across the paragraph, and the balance between each body and its own extensions: the tails of கு, கூ, the curl of கீ, and signs such as the கொம்பு of கெ and the அரவு of கா relative to their consonant, and the size of a புள்ளி. Small or large writing overall is fine, and Tamil letters naturally differ in width and height; school four-line proportions inform anatomy but are not an adult size target.",
-    notJudged: "Not judged here: sign placement (Pulli and vowel signs), where a letter sits on the line (Line alignment) or the shape inside a letter (Letter formation).",
+    notJudged: "Not judged here: sign placement (Pulli and vowel-sign placement), where a letter sits on the line (Line alignment) or the shape inside a letter (Letter formation).",
     lookForTa:
       "அளவும் விகிதமும் மட்டும்: எழுத்து உடற்பகுதிகளின் உயரம், ஒவ்வொரு நீட்சி அல்லது குறியின் அளவு அதன் மெய்யெழுத்துடன் ஒப்பிடுகையில். பந்தி முழுவதும் ஒத்த உடற்பகுதிகளை ஒப்பிடுங்கள்; ஒவ்வொரு உடற்பகுதிக்கும் அதன் நீட்சிகளுக்கும் இடையிலான சமநிலையையும் பாருங்கள்: கு, கூ-வின் வால்கள், கீ-யின் சுழி, கெ-வின் கொம்பு, கா-வின் அரவு போன்ற குறிகள், புள்ளியின் அளவு. ஒட்டுமொத்தமாகச் சிறிய அல்லது பெரிய கையெழுத்து பரவாயில்லை; தமிழ் எழுத்துகள் இயல்பாகவே அகலத்திலும் உயரத்திலும் வேறுபடுகின்றன. பள்ளியின் நான்கு வரி விகிதங்கள் வடிவத்தைப் புரிந்துகொள்ள உதவும்; ஆனால் அவை வயது வந்தோருக்கான அளவு இலக்கு அல்ல.",
     notJudgedTa:
@@ -202,7 +202,7 @@ export const CRITERIA: TaCriterion[] = [
     questionEn: "Inside words, are letters evenly spaced, without touching or false splits?",
     lookFor:
       "Judge against the writer's own spacing rhythm, not an ideal gap: a problem is a place that clearly breaks that rhythm. Count only problems clearly visible at normal viewing size, across the whole paragraph. One problem place is: two letters that touch or chain (Tamil letters are written separately); two letters crowded so close that they read as one unit; or a gap so wide that one word looks split.",
-    notJudged: "Treat a consonant and its signs as one unit; space inside that unit belongs to Pulli and vowel signs.",
+    notJudged: "Treat a consonant and its signs as one unit; space inside that unit belongs to Pulli and vowel-sign placement.",
     lookForTa:
       "சிறந்த இடைவெளியுடன் அல்ல, எழுதுபவரின் சொந்த இடைவெளித் தாளத்துடன் ஒப்பிடுங்கள்: அந்தத் தாளத்தைத் தெளிவாக உடைக்கும் இடமே குறை. சாதாரணப் பார்வை அளவில் தெளிவாகத் தெரியும் குறைகளை மட்டும், பந்தி முழுவதும் எண்ணுங்கள். ஒரு குறையிடம் என்பது: ஒன்றையொன்று தொடும் அல்லது இணையும் இரு எழுத்துகள் (தமிழ் எழுத்துகள் தனித்தனியாக எழுதப்படுகின்றன); ஒரே அலகு போலத் தோன்றும் அளவுக்கு நெருங்கிய இரு எழுத்துகள்; அல்லது ஒரு சொல் பிரிந்தது போலத் தோன்றும் அளவுக்கு அகலமான இடைவெளி.",
     notJudgedTa:
@@ -271,7 +271,7 @@ export const CRITERIA: TaCriterion[] = [
     questionEn: "Are the lines clearly and evenly separated, with steady line starts?",
     lookFor:
       "Count the line gaps (the spaces between neighbouring lines) that show a problem: the tails of கு, கூ, the curl of கீ or a sign from one line touching the next line; two lines squeezed together; a gap clearly wider or narrower than the writer's other line gaps; or a line whose start drifts clearly in or out, or that is crushed against the edge of the writing area. A ragged right edge and a short last line are normal. A problem between two lines is counted on that gap; a problem that belongs to one line is counted on the gap above it (for the first line, the gap below). Count each gap once, even if it has several problems.",
-    notJudged: "A sign displaced from its own consonant belongs to Pulli and vowel signs; the same sign colliding with the next line is counted here.",
+    notJudged: "A sign displaced from its own consonant belongs to Pulli and vowel-sign placement; the same sign colliding with the next line is counted here.",
     lookForTa:
       "குறையுள்ள வரி இடைவெளிகளை (அடுத்தடுத்த வரிகளுக்கிடையிலான இடைவெளிகள்) எண்ணுங்கள்: ஒரு வரியின் கு, கூ வால்கள், கீ-யின் சுழி அல்லது ஒரு குறி அடுத்த வரியைத் தொடுவது; நெருக்கப்பட்ட இரு வரிகள்; எழுதுபவரின் மற்ற வரி இடைவெளிகளைவிடத் தெளிவாக அகலமான அல்லது குறுகிய இடைவெளி; அல்லது தொடக்கம் தெளிவாக உள்ளே அல்லது வெளியே நகரும் வரி, எழுதும் பகுதியின் ஓரத்தில் நெருக்கப்பட்ட வரி. சீரற்ற வலது ஓரமும் குறுகிய கடைசி வரியும் இயல்பானவை. இரு வரிகளுக்கிடையிலான குறை அந்த இடைவெளியில் எண்ணப்படும்; ஒரு வரிக்கு மட்டும் உரிய குறை அதற்கு மேலுள்ள இடைவெளியில் எண்ணப்படும் (முதல் வரிக்கு, கீழுள்ள இடைவெளி). பல குறைகள் இருந்தாலும் ஒவ்வொரு இடைவெளியையும் ஒருமுறை மட்டும் எண்ணுங்கள்.",
     notJudgedTa:
@@ -371,11 +371,11 @@ export const GROUPS: {
   {
     key: "letter",
     first: "c1",
-    label: "எழுத்து நிலை",
-    labelEn: "Letter legibility",
+    label: "எழுத்து வடிவம்",
+    labelEn: "Letter form",
     question: "Is each letter well made?",
     lookFor: "These four criteria look at single letters. They carry most of the Tamil letter-form knowledge.",
-    questionTa: "ஒவ்வொரு எழுத்தும் நன்றாக அமைந்துள்ளதா?",
+    questionTa: "எழுத்துகள் முறையாகவும் தெளிவாகவும் அமைந்துள்ளனவா?",
     lookForTa:
       "இந்த நான்கு அளவுகோல்களும் தனித்தனி எழுத்துகளைப் பார்க்கின்றன. தமிழ் எழுத்து வடிவம் பற்றிய அறிவின் பெரும்பகுதி இவற்றில் உள்ளது.",
   },
@@ -452,7 +452,7 @@ export function optionsFor(c: TaCriterion, english: boolean) {
 export const INSTRUCTIONS: string[] = [
   "Record H1 (overall aesthetics) from the first impression, ideally after about 10 seconds, on 1–10. Do not revise it after the detailed rating.",
   "Record L1 (legibility) on 1–10, separately from beauty, with the reference passage hidden.",
-  "Rate the three groups in order: Letter legibility C1, C2, C3, C8 · Readability C4, C5, C6, C7 · Visual design D1, D2.",
+  "Rate the three groups in order: Letter form C1, C2, C3, C8 · Readability C4, C5, C6, C7 · Visual design D1, D2.",
   "For C1, C2, C3, C6, C8, D1 and D2, choose the one option whose description fits the paragraph best.",
   "For C4 and C5, count the places with a clearly visible problem and tick one level (None, Rare, Some or Many). For C7, write the number of lines and of affected line gaps.",
   "Assess the typical quality across the paragraph. Do not let one isolated flaw dominate, but take repeated or severe problems into account.",
@@ -474,7 +474,7 @@ export const WITHIN_BAND_HOWTO_EN =
 export const OVERALL: ScoreQuestion = {
   code: "H1",
   label: "ஒட்டுமொத்த அழகு",
-  question: "இந்தப் பந்தியை முழுமையாகப் பார்க்கும்போது, அது எவ்வளவு அழகாகத் தோன்றுகிறது?",
+  question: "இந்தப் பந்தி ஒட்டுமொத்தமாக எவ்வளவு அழகாகத் தோன்றுகிறது?",
   help: "முழுப் பந்தியின் முதல் பார்வை, சுமார் 10 வினாடிகளுக்குப் பிறகு. மற்ற மதிப்பீடுகளுக்கு முன் இதைப் பதிவு செய்யுங்கள்; பின்னர் மாற்ற வேண்டாம். அழகு என்பது, வாசிப்பின் எளிமையிலிருந்து தனியாக, கையெழுத்து முழுமையாகப் பார்வைக்கு எவ்வளவு இனிமையாக உள்ளது என்பதாகும்.",
   bands: [
     "மிகவும் அழகிய தோற்றமுடைய கையெழுத்து. முழுப் பந்தியும் பார்ப்பதற்கு மிகவும் அழகாக உள்ளது.",
@@ -483,7 +483,7 @@ export const OVERALL: ScoreQuestion = {
     "அழகிய தோற்றம் குறைந்த கையெழுத்து. பல குறைகள் கையெழுத்தின் அழகைக் குறைக்கின்றன.",
     "அழகிய தோற்றம் மிகவும் குறைந்த கையெழுத்து. பந்தி முழுவதும் தோற்றத்தைப் பாதிக்கும் குறைகள் அதிகமாக உள்ளன.",
   ],
-  low: "1 (மிகக் குறைவு)",
+  low: "1 (அழகு மிகக் குறைவு)",
   high: "10 (மிக அதிகம்)",
 };
 
@@ -537,8 +537,8 @@ export const LEGIBILITY_EN: ScoreQuestion = {
   ],
 };
 
-export const CRITERIA_INTRO = "மூன்று பிரிவுகளையும் வரிசையாக மதிப்பிடுங்கள். ஒவ்வொரு அளவுகோலுக்கும் பொருத்தமான ஒரு பதிலைத் தேர்ந்தெடுங்கள்; எதைப் பார்க்க வேண்டும் என்பதை அறிய “கவனிக்க” என்பதைத் தட்டுங்கள்.";
-export const CRITERIA_INTRO_EN = "Rate the three groups in order. Choose one answer for each criterion; tap “Look for” to see what to judge.";
+export const CRITERIA_INTRO = "மூன்று பிரிவுகளையும் வரிசையாக மதிப்பிடுங்கள். ஒவ்வொரு அளவுகோலுக்கும் பொருத்தமான ஒரு பதிலைத் தேர்ந்தெடுங்கள். மதிப்பிட வேண்டிய அம்சங்களை அறிய “கவனிக்க” என்பதைத் தட்டுங்கள்.";
+export const CRITERIA_INTRO_EN = "Rate the three groups in order. Select one answer for each criterion. Tap “Look for” to see what you should assess.";
 
 /** C7 inputs: the number of lines, and of line gaps with a problem. */
 /**
@@ -604,9 +604,9 @@ export const PROBLEM_MAP_NOTE =
   "Count each problem once. Use a second criterion only if the same spot also shows a genuinely different problem. Overall aesthetics and Legibility are overall judgements, so they may reflect any problem.";
 
 export const TIE_BREAKS: string[] = [
-  "A sign displaced from its own consonant → Pulli and vowel signs; the same sign colliding with the next line → Line spacing.",
+  "A sign displaced from its own consonant → Pulli and vowel-sign placement; the same sign colliding with the next line → Line spacing.",
   "A distorted letter that reads as another → Letter formation; a different letter written correctly → not rated (team copy check).",
-  "The size of a கொம்பு or புள்ளி relative to its consonant → Letter size and proportion; its position and which consonant it belongs to → Pulli and vowel signs.",
+  "The size of a கொம்பு or புள்ளி relative to its consonant → Letter size and proportion; its position and which consonant it belongs to → Pulli and vowel-sign placement.",
   "One overwritten letter → Stroke neatness; a whole stretch that looks darker → Paragraph texture.",
   "A letter that is wrong once → Letter formation; a letter that is correct but written differently each time → Consistency of style.",
   "A steady lean → not a fault; a changing lean or a sloping line → Line alignment.",
