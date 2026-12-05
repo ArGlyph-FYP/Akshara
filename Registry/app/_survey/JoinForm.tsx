@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { clientAuth } from "@/lib/firebase/client";
-import type { Script, StudyType } from "@/lib/types";
+import type { Script } from "@/lib/types";
 import { joinAsSelf } from "./actions";
 import { surveyText } from "./i18n";
 
@@ -19,7 +19,6 @@ export function JoinForm(props: {
   token: string;
   title: string;
   script: Script;
-  type: StudyType;
   instructions: string;
   count: number;
   signedInAs: string | null;
@@ -38,7 +37,7 @@ export function JoinForm(props: {
   const ageNum = Number(age);
   const ageOk = Number.isInteger(ageNum) && ageNum >= 18 && ageNum <= 100;
   const ready = name.trim() && ageOk && occupation.trim() && contact.trim() && nativeReader && adult && consent;
-  const minutes = Math.max(5, Math.round(props.count * (props.type === "perception" ? 1.2 : 1.5)));
+  const minutes = Math.max(5, Math.round(props.count * 1.5));
 
   async function post() {
     const auth = clientAuth();
@@ -114,7 +113,7 @@ export function JoinForm(props: {
       <div>
         <p className="text-sm font-medium text-primary">{t.greeting}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{props.title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.intro(props.type, props.count, minutes)}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.intro(props.count, minutes)}</p>
         {props.instructions && <p className="mt-3 rounded-lg bg-muted/60 p-3 text-sm whitespace-pre-line">{props.instructions}</p>}
       </div>
 

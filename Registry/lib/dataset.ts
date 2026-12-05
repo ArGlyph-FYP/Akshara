@@ -10,9 +10,10 @@ export async function datasetRows(script: Script, datasetId: string): Promise<{ 
     listAssignments({ script }),
     listStudies(script).then((all) => all.filter((st) => datasetOf(st) === datasetId)),
   ]);
+  const studyIds = new Set(studies.map((st) => st.id));
   const counts = new Map<string, { assigned: number; done: number }>();
   for (const a of assignments) {
-    if (a.kind === "repeat") continue;
+    if (a.kind === "repeat" || !studyIds.has(a.studyId)) continue;
     const c = counts.get(a.sampleId) ?? { assigned: 0, done: 0 };
     c.assigned++;
     if (a.status === "done") c.done++;
@@ -31,6 +32,7 @@ export async function datasetRows(script: Script, datasetId: string): Promise<{ 
       part: s.part ?? null,
       phase: s.phase,
       status: s.status,
+      hasImage: !!s.imagePath,
       writerId: s.writerId,
       uploadedAt: s.uploadedAt,
       imageV: s.editedAt ?? s.uploadedAt,

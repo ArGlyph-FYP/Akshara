@@ -160,7 +160,7 @@ async function finalize(meta: ScanMeta, id: string, uploadedBy: string) {
     uploadedBy,
   };
   await col.samples().doc(id).set(sample);
-  revalidatePath("/admin/dataset");
+  revalidatePath("/admin", "layout");
 }
 
 const thumbPathFor = (script: string, id: string) => `scans/${script}/${id}_thumb.jpg`;
@@ -311,7 +311,7 @@ export async function changeFormCode(_: unknown, fd: FormData) {
       const left = await col.samples().where("participantCode", "==", from).limit(1).get();
       if (left.empty) await oldRef.delete();
     }
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return `Moved to ${parsed.code}`;
   });
 }
@@ -378,7 +378,7 @@ async function finishRecrop(id: string, newImage: string, meta: RecropMeta) {
   for (const p of [sample.imagePath, sample.thumbPath]) {
     if (p && p !== imagePath && p !== thumbPath) await bucket.file(p).delete({ ignoreNotFound: true });
   }
-  revalidatePath("/admin/dataset");
+  revalidatePath("/admin", "layout");
 }
 
 /** Step 2 of re-cutting, after the browser's PUT succeeded. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheck, Database, KeyRound, LogOut, Menu, MessagesSquare, Star } from "lucide-react";
+import { ClipboardCheck, FolderOpen, KeyRound, LogOut, Menu, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -12,12 +12,10 @@ import { clientAuth } from "@/lib/firebase/client";
 import { cn } from "@/lib/utils";
 import type { Script } from "@/lib/types";
 import { Logo } from "@/components/Logo";
-import { DatasetSwitch, type DatasetOption } from "./DatasetSwitch";
 import { TeamSheet, type TeamMember } from "./TeamSheet";
 
 const NAV = [
-  { href: "/admin/dataset", label: "Dataset", icon: Database, key: "dataset" },
-  { href: "/admin/perception", label: "Perception surveys", icon: MessagesSquare, key: "perception" },
+  { href: "/admin/dataset", label: "Datasets", icon: FolderOpen, key: "dataset" },
   { href: "/admin/main", label: "Main study surveys", icon: ClipboardCheck, key: "main" },
 ] as const;
 
@@ -26,12 +24,9 @@ export type StudyBadge = "open" | "full" | "closed" | null;
 
 export interface SidebarProps {
   script: Script;
-  /** The dataset chosen for this script, and all of the script's datasets. */
-  dataset: string;
-  datasets: DatasetOption[];
-  /** Scans in the chosen dataset. */
-  samples: number;
-  studies: { perception: StudyBadge; main: StudyBadge };
+  /** Datasets in this script. */
+  datasetCount: number;
+  studies: { main: StudyBadge };
   team: TeamMember[];
   /** Rater logins (username + password). */
   raters: number;
@@ -74,17 +69,14 @@ function ScriptSwitch({ script }: { script: Script }) {
   );
 }
 
-function NavBody({ script, dataset, datasets, samples, studies, team, raters, user, onNavigate }: SidebarProps & { onNavigate?: () => void }) {
+function NavBody({ script, datasetCount, studies, team, raters, user, onNavigate }: SidebarProps & { onNavigate?: () => void }) {
   const path = usePathname();
   return (
     <div className="flex h-full flex-col gap-5 p-4">
       <Link href="/admin/dataset" onClick={onNavigate} className="px-1">
         <Logo sub="Registry" />
       </Link>
-      <div className="space-y-2">
-        <ScriptSwitch script={script} />
-        <DatasetSwitch key={script} script={script} dataset={dataset} datasets={datasets} />
-      </div>
+      <ScriptSwitch script={script} />
       <nav className="flex flex-col gap-0.5">
         {NAV.map(({ href, label, icon: Icon, key }) => {
           const active = path.startsWith(href);
@@ -102,7 +94,7 @@ function NavBody({ script, dataset, datasets, samples, studies, team, raters, us
               <Icon className="size-4" />
               {label}
               {key === "dataset" ? (
-                <span className="ml-auto text-xs tabular-nums opacity-70">{samples}</span>
+                <span className="ml-auto text-xs tabular-nums opacity-70">{datasetCount}</span>
               ) : studies[key] ? (
                 <span
                   className={cn(

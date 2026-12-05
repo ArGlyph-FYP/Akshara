@@ -5,7 +5,6 @@ import { requireRater } from "@/lib/auth";
 import { col, criteriaFor, getSamplesByIds, getStudy, raterQueue } from "@/lib/data";
 import { isAccountsStudy, type Assignment } from "@/lib/types";
 import { MainRatingForm } from "./MainRatingForm";
-import { PerceptionForm } from "./PerceptionForm";
 import { RatingForm } from "./RatingForm";
 
 export default async function RateItem({ params }: { params: Promise<{ assignmentId: string }> }) {
@@ -42,9 +41,6 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
       : { href: `/rate/next?study=${study.id}`, imageSrc: null },
   };
 
-  if (study.type === "perception") {
-    return <PerceptionForm key={a.id} {...common} title={study.title} scale={study.overallScale} instructions={study.instructions} />;
-  }
   const criteria = criteriaFor(study.script);
 
   if (study.script === "si" || study.script === "ta") {

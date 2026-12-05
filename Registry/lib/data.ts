@@ -8,6 +8,8 @@ import {
   datasetOf,
   initialDatasetId,
   INITIAL_DATASET_NAME,
+  isSupportedRating,
+  isSupportedStudy,
   type Assignment,
   type Criterion,
   type Dataset,
@@ -138,24 +140,25 @@ export async function listRatings(
 ): Promise<Rating[]> {
   let q: Query = col.ratings();
   for (const [k, v] of Object.entries(filter)) if (v) q = q.where(k, "==", v);
-  return all<Rating>(q);
+  return (await all<Rating>(q)).filter(isSupportedRating);
 }
 
 export async function listStudies(script?: Script): Promise<Study[]> {
   const q = script ? col.studies().where("script", "==", script) : col.studies();
   const rows = await all<Study>(q);
-  return rows.sort((a, b) => b.createdAt - a.createdAt);
+  return rows.filter(isSupportedStudy).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export async function getStudyByPublicToken(token: string): Promise<Study | null> {
   const snap = await col.studies().where("publicToken", "==", token).limit(1).get();
   const d = snap.docs[0];
-  return d ? ({ id: d.id, ...d.data() } as Study) : null;
+  return d && isSupportedStudy(d.data()) ? ({ id: d.id, ...d.data() } as Study) : null;
 }
 
 export async function getStudy(id: string): Promise<Study | null> {
   const snap = await col.studies().doc(id).get();
-  return snap.exists ? ({ id: snap.id, ...snap.data() } as Study) : null;
+  const data = snap.data();
+  return data && isSupportedStudy(data) ? ({ id: snap.id, ...data } as Study) : null;
 }
 
 /** Active raters (role rater, plus admins who rate) for a script. */

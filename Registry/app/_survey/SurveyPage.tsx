@@ -22,7 +22,7 @@ export async function SurveyPage({ script, token }: { script: Script; token: str
       if (mine.length) redirect(`/rate/next?study=${study.id}`);
     }
     const n = (await usableStudySamples(study)).length;
-    const count = n + (study.type === "rubric" ? Math.round(n * Math.min(50, study.repeatPct ?? 0) / 100) : 0);
+    const count = n + Math.round(n * Math.min(50, study.repeatPct ?? 0) / 100);
     return (
       <Shell>
         <RaterLogin
@@ -53,9 +53,9 @@ export async function SurveyPage({ script, token }: { script: Script; token: str
   // Main study: one form of 10 (more can be asked for at the end).
   const usable = await usableStudySamples(study);
   const others = usable.length;
-  const perReader = study.type === "rubric" ? formSize(study) : study.perReader;
+  const perReader = formSize(study);
   const share = perReader ? Math.min(perReader, others) : others;
-  const repeats = study.type === "rubric" ? Math.round(share * Math.min(50, study.repeatPct ?? 0) / 100) : 0;
+  const repeats = Math.round(share * Math.min(50, study.repeatPct ?? 0) / 100);
   const count = share + repeats;
   return (
     <Shell>
@@ -63,7 +63,6 @@ export async function SurveyPage({ script, token }: { script: Script; token: str
         token={token}
         title={study.title}
         script={study.script}
-        type={study.type}
         instructions={study.instructions}
         count={count}
         signedInAs={session && !session.user.public ? session.user.displayName || session.user.email : null}

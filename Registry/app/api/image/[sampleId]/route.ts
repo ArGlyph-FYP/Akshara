@@ -1,10 +1,10 @@
 import { getSession } from "@/lib/auth";
-import { col, getSample } from "@/lib/data";
+import { col, getSample, getStudy } from "@/lib/data";
 import { adminBucket, storageEmulated } from "@/lib/firebase/admin";
 
 /**
  * Serves a scan only to someone allowed to see it:
- * admins, and raters with an assignment for the sample (in any study).
+ * admins, and raters with an assignment for the sample in a supported study.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ sampleId: string }> }) {
   const { sampleId } = await params;
@@ -16,8 +16,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ sampleId
 
   let allowed = session.kind === "staff" && session.user.role === "admin";
   if (!allowed && session.kind === "staff") {
-    const a = await col.assignments().where("raterId", "==", session.uid).where("sampleId", "==", sampleId).limit(1).get();
-    allowed = !a.empty;
+    const a = await col.assignments().where("raterId", "==", session.uid).where("sampleId", "==", sampleId).get();
+    const studies = await Promise.all([...new Set(a.docs.map((d) => d.get("studyId") as string))].map(getStudy));
+    allowed = studies.some((study) => study !== null);
   }
   if (!allowed) return new Response("Forbidden", { status: 403 });
 

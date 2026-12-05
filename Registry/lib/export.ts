@@ -1,6 +1,6 @@
 import { compareSamples } from "./codes";
 import { toCsv } from "./csv";
-import { datasetOf, type Criterion, type Participant, type Phase, type Rating, type Sample, type Script, type Study } from "./types";
+import { datasetOf, isSupportedRating, isSupportedStudy, type Criterion, type Participant, type Phase, type Rating, type Sample, type Script, type Study } from "./types";
 
 export interface ExportData {
   participants: Participant[];
@@ -30,8 +30,6 @@ export interface ExportOptions {
   qcOnly: boolean;
   /** "public" drops participant codes; only writer IDs remain. */
   mode: "internal" | "public";
-  /** Include perception-study answers (open-text reasons). */
-  includeSurveys: boolean;
   /** Only these datasets (ids); all datasets when empty or left out. */
   datasets?: string[];
 }
@@ -121,10 +119,9 @@ export function buildExport(data: ExportData, opts: ExportOptions): ExportBuild 
     .sort((a, b) => a.script.localeCompare(b.script) || a.rubricVersion - b.rubricVersion || a.order - b.order);
   const criterionById = new Map(criteria.map((c) => [c.id, c]));
 
-  const studyById = new Map(data.studies.map((s) => [s.id, s]));
-  const all = data.ratings.filter((r) => sampleById.has(r.sampleId)).sort((a, b) => a.submittedAt - b.submittedAt);
-  const ratings = all.filter((r) => r.studyType !== "perception");
-  const perception = all.filter((r) => r.studyType === "perception");
+  const ratings = data.ratings
+    .filter((r) => isSupportedRating(r) && sampleById.has(r.sampleId))
+    .sort((a, b) => a.submittedAt - b.submittedAt);
 
   const ratingsCsv = toCsv(
     [
@@ -304,7 +301,7 @@ export function buildExport(data: ExportData, opts: ExportOptions): ExportBuild 
 
   files["studies.json"] = JSON.stringify(
     data.studies
-      .filter((st) => scripts.has(st.script) && inDatasets(st))
+      .filter((st) => isSupportedStudy(st) && scripts.has(st.script) && inDatasets(st))
       .map((st) => ({
         id: st.id,
         script: st.script,
@@ -324,67 +321,6 @@ export function buildExport(data: ExportData, opts: ExportOptions): ExportBuild 
     2,
   );
 
-  if (opts.includeSurveys) {
-    files["perception_responses.csv"] = toCsv(
-      ["rating_id", "study_id", "study_title", "sample_id", "writer_id", "script", "rater", "rater_source", "rater_first_language", "rater_age_group", "kind", "score", "liked_text", "disliked_text", "n_good_marks", "n_weak_marks", "duration_ms", "submitted_at"],
-      perception.map((r) => ({
-        rater_source: data.raterInfo?.[r.raterId]?.source ?? "",
-        rater_first_language: data.raterInfo?.[r.raterId]?.firstLanguage ?? "",
-        rater_age_group: data.raterInfo?.[r.raterId]?.ageGroup ?? "",
-        rating_id: r.id,
-        study_id: r.studyId,
-        study_title: studyById.get(r.studyId)?.title ?? "",
-        sample_id: r.sampleId,
-        writer_id: sampleById.get(r.sampleId)!.writerId,
-        script: r.script,
-        rater: alias(r.raterId),
-        kind: r.kind,
-        score: r.overall,
-        liked_text: r.likedText,
-        disliked_text: r.dislikedText,
-        n_good_marks: r.regions.filter((g) => g.tone === "good").length,
-        n_weak_marks: r.regions.filter((g) => g.tone === "weak").length,
-        duration_ms: r.durationMs,
-        submitted_at: iso(r.submittedAt),
-      })),
-    );
-
-    // Boxes readers drew in perception studies, COCO-style in pixels (category 1 = looks good, 2 = could be better).
-    const marked = perception.filter((r) => r.regions.length);
-    const markImages = [...new Set(marked.map((r) => r.sampleId))].map((id, i) => ({ id, imageId: i + 1, s: sampleById.get(id)! }));
-    const markImageId = new Map(markImages.map((m) => [m.id, m.imageId]));
-    let markId = 1;
-    files["perception_marks.json"] = JSON.stringify(
-      {
-        info: { description: "Akshara perception-survey marks", bbox_format: "xywh pixels" },
-        images: markImages.map(({ imageId, s }) => ({ id: imageId, sample_id: s.id, file_name: `images/${s.id}.${ext(s)}`, width: s.width, height: s.height })),
-        categories: [
-          { id: 1, name: "good" },
-          { id: 2, name: "weak" },
-        ],
-        annotations: marked.flatMap((r) => {
-          const s = sampleById.get(r.sampleId)!;
-          return r.regions.map((g) => {
-            const box = [g.x * s.width, g.y * s.height, g.w * s.width, g.h * s.height].map((v) => Math.round(v * 10) / 10);
-            return {
-              id: markId++,
-              image_id: markImageId.get(s.id),
-              category_id: g.tone === "good" ? 1 : 2,
-              bbox: box,
-              area: Math.round(box[2] * box[3]),
-              iscrowd: 0,
-              rating_id: r.id,
-              study_id: r.studyId,
-              rater: alias(r.raterId),
-              note: g.note,
-            };
-          });
-        }),
-      },
-      null,
-      2,
-    );
-  }
 
   return {
     files,
@@ -395,7 +331,6 @@ export function buildExport(data: ExportData, opts: ExportOptions): ExportBuild 
       ratings: ratings.length,
       criterion_scores: criterionRows.length,
       regions: annotations.length,
-      perception_responses: opts.includeSurveys ? perception.length : 0,
     },
   };
 }
@@ -417,7 +352,6 @@ export function buildManifest(
         datasets: opts.datasets?.length ? opts.datasets : "all",
         phases: opts.phases,
         qc_only: opts.qcOnly,
-        include_perception: opts.includeSurveys,
       },
       rubric_versions: rubricVersions,
       counts: build.counts,

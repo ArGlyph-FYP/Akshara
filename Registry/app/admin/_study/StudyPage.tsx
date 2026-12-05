@@ -1,14 +1,18 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, ClipboardList, Copy, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, ClipboardList, Copy, FolderOpen, Loader2, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/admin/Confirm";
 import { EmptyState, PageHeader } from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { DatasetOption } from "@/lib/dataset-types";
 import { SCRIPT_LABEL, STUDY_PATH, surveyPath, type Script, type StudyType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { deleteStudy } from "./actions";
@@ -21,8 +25,6 @@ import { StudyView } from "./StudyView";
 /** List screen: every survey of one type for the script, with a button to make a new one. */
 export function SurveyList(props: {
   script: Script;
-  /** Name of the dataset the list is for. */
-  dataset: string;
   type: StudyType;
   surveys: SurveySummary[];
 }) {
@@ -52,11 +54,7 @@ export function SurveyList(props: {
     <div>
       <PageHeader
         title={`${SCRIPT_LABEL[props.script]} ${copy.listNoun}`}
-        description={
-          <>
-            <span className="font-medium text-foreground">{props.dataset}</span> · {copy.description}
-          </>
-        }
+        description="Surveys across your datasets. Create a survey, choose its dataset and samples, then add raters or share its link."
       >
         {newButton}
       </PageHeader>
@@ -100,6 +98,7 @@ function SurveyRow({ survey: s, script, href }: { survey: SurveySummary; script:
           </Link>
           <Badge variant={s.status === "open" ? "default" : "outline"}>{STATUS[s.status].label}</Badge>
         </div>
+        <p className="mt-1 text-xs text-muted-foreground">Dataset: {s.dataset.name}</p>
         <div className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
           {s.token ? surveyPath(script, s.token) : "No link"} · created {new Date(s.createdAt).toLocaleDateString()}
         </div>
@@ -150,22 +149,40 @@ function Figure({ label, value }: { label: string; value: number }) {
 }
 
 /** "New survey" screen. */
-export function NewSurvey({ data }: { data: StudyPageData }) {
-  const copy = COPY[data.type];
+export function NewSurvey({ script, datasets, data }: { script: Script; datasets: DatasetOption[]; data: StudyPageData | null }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const copy = COPY.rubric;
   return (
     <div>
-      <Link href={STUDY_PATH[data.type]} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link href={STUDY_PATH.rubric} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> All {copy.listNoun}
       </Link>
       <PageHeader
-        title={`New ${SCRIPT_LABEL[data.script]} ${copy.noun} survey`}
-        description={
-          <>
-            Samples from <span className="font-medium text-foreground">{data.dataset.name}</span> · {copy.description}
-          </>
-        }
+        title={`New ${SCRIPT_LABEL[script]} ${copy.noun} survey`}
+        description="Choose a dataset, use all its available samples or pick individual ones, then create your survey."
       />
-      <SetupView data={data} />
+      <section className="mb-4 max-w-5xl rounded-xl border bg-card p-4">
+        <div className="mb-3 flex items-center gap-3">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">1</span>
+          <Label htmlFor="survey-dataset" className="font-medium">Dataset</Label>
+          {pending && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Loading dataset" />}
+        </div>
+        <Select value={data?.dataset.id ?? ""} disabled={pending} onValueChange={(id) => start(() => router.replace(`/admin/main/new?dataset=${encodeURIComponent(id)}`, { scroll: false }))}>
+          <SelectTrigger id="survey-dataset" className="w-full sm:max-w-md"><SelectValue placeholder="Choose a dataset" /></SelectTrigger>
+          <SelectContent>{datasets.map((dataset) => <SelectItem key={dataset.id} value={dataset.id}>{dataset.name}</SelectItem>)}</SelectContent>
+        </Select>
+        <p className="mt-2 text-sm text-muted-foreground">Only samples inside this dataset will be used.</p>
+      </section>
+      {data ? (
+        <fieldset disabled={pending} aria-busy={pending} className={cn("min-w-0", pending && "pointer-events-none opacity-50")}>
+          <SetupView data={data} />
+        </fieldset>
+      ) : (
+        <EmptyState icon={<FolderOpen className="size-5" />} title="Choose a dataset to see its samples">
+          Manage or create datasets on the <Link href="/admin/dataset" className="font-medium text-primary hover:underline">Datasets page</Link>.
+        </EmptyState>
+      )}
     </div>
   );
 }
