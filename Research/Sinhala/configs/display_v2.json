@@ -5,7 +5,7 @@
   "extraction": "03_handwriting_extraction v2: box lines and print removed, writing outside the box kept (canvas: 260 px left/right, 300 px below, up to the passage box above)",
   "frame_px": [
     5100,
-    3150
+    2550
   ],
   "placement": "box centre at the frame centre; paragraph top 120 px below the frame top; no resizing",
   "unchanged": "stroke shape, width, colour, slant, size, line spacing, crossings-out, position relative to the box"

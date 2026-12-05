@@ -27,8 +27,9 @@ Notebook 05 checks each paragraph against the printed passage (`templates/passag
 - As above, but soft-black ink (one tone for every pen) and a crop at the box frame, which cut off writing outside the box.
 
 ## Raw data notes (data/01_raw)
-- 230 scans copied from `Data Collection/Sinhala-Scans`, renamed `SI-001.png` … `SI-230.png` in scan order. Originals unchanged.
-- SI-221 … SI-230 (IMG_20261204_0221 … 0230): added 4 Dec; code box on each page checked and matches the file name.
-- SI-015 / SI-016: scanned out of order; named by the code written on the page (SI-015 = IMG_20261107_0016, SI-016 = IMG_20261107_0015).
-- SI-079 (IMG_20261119_0079): code box was blank; page rescanned and replaced on 27 Nov. Resolved.
-- SI-115 (IMG_20261120_0115): code box read "118" (SI-118 is a different writer); checked and fixed on 27 Nov. Resolved.
+- 200 selected writers, `SIN_001.png` … `SIN_200.png`, numbered in original scan order. Read-only; originals in `Data Collection/Sinhala-Scans` unchanged.
+- `data/01_raw/trace_index.csv` links each file back to its original scan in `Data Collection/Sinhala-Scans` (SI code, original file name, scan date, flags).
+- 30 of the 230 scans are excluded; the list and reasons are in `Data Collection/Akshara_Sinhala_Passage_Completeness.xlsx`.
+- SIN_013 = SI-016 (IMG_20261107_0015) and SIN_014 = SI-015 (IMG_20261107_0016): scanned out of order, matched by the code written on the page.
+- SIN_073 is the participant-corrected rescan of SI-083 (IMG_20261205_0083); it supersedes IMG_20261119_0083.
+- The previous run on the 220 old `SI-xxx` files is kept in `data/_archive_220_v1` (its `02_intermediate` and `03_processed`).
