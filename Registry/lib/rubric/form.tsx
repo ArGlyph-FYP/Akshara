@@ -219,7 +219,7 @@ const SI: FormRubric = {
     meaningsShow: "තේරුම් සමඟ පෙන්වන්න",
     meaningsHide: "නම් පමණක් පෙන්වන්න",
     partOf: (i, of) => `කොටස ${i} / ${of}`,
-    problemsWhere: (t) => `ගැටලුවක් අයත් වන්නේ කුමන ප්‍රශ්නයටදැයි විශ්වාස නැද්ද? ප්‍රශ්නවලට ඉහළින් ඇති “${t}” විවෘත කරන්න.`,
+    problemsWhere: (t) => `ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටදැයි විශ්වාස නැද්ද? ප්‍රශ්නවලට ඉහළින් ඇති “${t}” විවෘත කරන්න.`,
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
     clearAll: "සියල්ල clear කරන්න",
@@ -345,7 +345,7 @@ function taChoices(english: boolean): ChoiceRubric {
     lineGaps: { key: "c7", level: ta.lineGapLevel, text: english ? ta.LINE_GAPS_EN : ta.LINE_GAPS },
     required: english ? "(required)" : "(கட்டாயம்)",
     withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
-    problemTitle: english ? "Which criterion owns a problem" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
+    problemTitle: english ? "Which criterion does a problem belong to?" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
     // Raters see the criterion's name (in the form's language) instead of its code.
     problemMap: (english ? ta.PROBLEM_MAP : ta.PROBLEM_MAP_TA).map((p) => {
       const c = ta.CRITERIA.find((x) => x.code === p.code);
@@ -376,7 +376,7 @@ const TA: FormRubric = {
     ],
     draw: [
       { icon: "draw", text: "இழுத்துப் பெட்டி வரையவும்" },
-      { icon: "drag", text: "நகர்த்த: நகர்த்து" },
+      { icon: "drag", text: "நகர்த்த, “நகர்த்து” பொத்தானைத் தட்டுங்கள்" },
       { icon: "zoom", text: "அளவை மாற்ற: + / − அல்லது இரு விரல்கள்" },
     ],
   },
@@ -409,7 +409,7 @@ const TA: FormRubric = {
     hideBoxes: "பெட்டிகளை மறை",
     opacity: "பெட்டிகளின் தெளிவு",
     drawPrompt: "எதைப் பற்றி? தேர்ந்தெடுத்து, படத்தில் குறைபாடுள்ள பகுதியைச் சுற்றி ஒரு பெட்டி வரையவும்.",
-    hintDraw: "படத்தை நகர்த்த Move-ஐத் தேர்ந்தெடுக்கவும். பெரிதாக்க + / − பொத்தான்களை அல்லது இரண்டு விரல்களைப் பயன்படுத்தவும்.",
+    hintDraw: "படத்தை நகர்த்த “நகர்த்து” என்பதைத் தேர்ந்தெடுங்கள். பெரிதாக்க + / − பொத்தான்களை அல்லது இரண்டு விரல்களைப் பயன்படுத்துங்கள்.",
     hintMove: "கட்டாயமில்லை. பெரிதாக்க + / − பொத்தான்களை அல்லது இரண்டு விரல்களைப் பயன்படுத்தவும்; படத்தை இழுத்து நகர்த்தலாம்.",
     removedAll: "எல்லாப் பெட்டிகளும் நீக்கப்பட்டன",
     removedOne: "பெட்டி நீக்கப்பட்டது",
@@ -420,7 +420,7 @@ const TA: FormRubric = {
     meaningsShow: "விளக்கங்களுடன் காட்டு",
     meaningsHide: "பெயர்களை மட்டும் காட்டு",
     partOf: (i, of) => `பகுதி ${i} / ${of}`,
-    problemsWhere: (t) => `ஒரு குறை எந்தக் கேள்விக்கு உரியது என்று தெரியவில்லையா? கேள்விகளுக்கு மேலே உள்ள “${t}” என்பதைத் திறக்கவும்.`,
+    problemsWhere: (t) => `ஒரு குறை எந்த அளவுகோலுக்கு உரியது என்று தெரியவில்லையா? கேள்விகளுக்கு மேலே உள்ள “${t}” என்பதைத் திறங்கள்.`,
     weakTitle: "குறைபாடுள்ள பகுதிகள்",
     weakHint: "— ஒன்றைத் தட்டி விவரங்களைத் தேர்ந்தெடுக்கவும்",
     clearAll: "எல்லாவற்றையும் நீக்கு",
@@ -469,7 +469,7 @@ const TA_EN: FormRubric = {
     ],
     draw: [
       { icon: "draw", text: "Drag to draw a box" },
-      { icon: "drag", text: "To move: Move" },
+      { icon: "drag", text: "To move, tap Move" },
       { icon: "zoom", text: "Zoom: + / − or pinch" },
     ],
   },
@@ -510,7 +510,7 @@ const TA_EN: FormRubric = {
     meaningsShow: "Show what each level means",
     meaningsHide: "Show level names only",
     partOf: (i, of) => `Part ${i} of ${of}`,
-    problemsWhere: (t) => `Not sure which question a problem belongs to? Open “${t}” above the questions.`,
+    problemsWhere: (t) => `Not sure which criterion a problem belongs to? Open “${t}” above the questions.`,
     weakTitle: "Weak areas",
     weakHint: "— tap one to choose details",
     clearAll: "Clear all",

@@ -583,7 +583,8 @@ export function MainRatingForm(props: {
         {criteria.length > 0 && (
           <section inert={unscorable} className={cn("space-y-4 rounded-xl border bg-card p-4", unscorable && "opacity-40")}>
             <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
-              <p className="min-w-0 flex-1 text-xs text-muted-foreground">{R.criteriaIntro}</p>
+              {/* At least 16rem wide, so in the narrow side panel the toggle drops below the text instead of squeezing it. */}
+              <p className="min-w-[16rem] flex-1 text-xs text-muted-foreground">{R.criteriaIntro}</p>
               {R.choices?.worstFirst && (
                 <Button variant="outline" size="sm" className="h-8 shrink-0 text-xs" aria-pressed={meanings} onClick={toggleMeanings}>
                   {meanings ? ui.meaningsHide : ui.meaningsShow}
