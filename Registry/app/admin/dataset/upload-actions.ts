@@ -6,6 +6,7 @@ import { assertAdmin } from "@/lib/auth";
 import { AUTO_REGISTER_NOTE, newId, newWriterId, normaliseCode, parseFormCode, sampleLabel } from "@/lib/codes";
 import { col, db, getDataset, getSample } from "@/lib/data";
 import { ACCEPTED_TYPES } from "@/lib/filenames";
+import { checkFinalImage } from "@/lib/final-image";
 import { adminBucket, storageEmulated } from "@/lib/firebase/admin";
 import { datasetOf, SCRIPT_LABEL, SCRIPT_PREFIX, SCRIPTS, type Participant, type Phase, type Sample, type Script } from "@/lib/types";
 
@@ -29,6 +30,8 @@ export interface ScanMeta {
   crop?: { x: number; y: number; w: number; h: number } | null;
   /** Original page saved with preparePage(). */
   pageId?: string | null;
+  /** A finished paragraph image (already cut): its dpi, read from the file, is checked together with its size. */
+  final?: { dpi: number | null } | null;
 }
 
 const ID_RE = /^[0-9a-z]{16}$/;
@@ -54,6 +57,10 @@ async function check(meta: ScanMeta) {
   if (!ext) throw new Error("Only JPEG or PNG scans are accepted");
   if (!(meta.size > 0) || meta.size > MAX_BYTES) throw new Error("File must be under 25 MB");
   if (!(meta.width > 0 && meta.height > 0)) throw new Error("Could not read the image size");
+  if (meta.final) {
+    const problems = checkFinalImage({ width: meta.width, height: meta.height, dpi: meta.final.dpi ?? null });
+    if (problems.length) throw new Error(problems.join("; "));
+  }
   const parsed = normaliseCode(meta.code);
   if (!parsed) throw new Error("Invalid code");
   const pageNo = Math.max(1, Math.floor(Number(meta.pageNo) || 1));
