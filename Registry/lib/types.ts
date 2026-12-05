@@ -244,6 +244,8 @@ export interface Rating {
   copyError?: boolean;
   unscorable?: boolean;
   unscorableReason?: string;
+  /** Tamil v0.5.1.5 C7: the number of lines and of line gaps the rater counted (C7's level is in criterionScores). */
+  lineGaps?: { lines: number; affected: number } | null;
   regions: Region[];
   /** Perception studies only. */
   likedText: string;

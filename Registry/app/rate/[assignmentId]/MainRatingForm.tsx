@@ -88,6 +88,8 @@ export function MainRatingForm(props: {
   const [copyError, setCopyError] = useState(false);
   const [unscorable, setUnscorable] = useState(false);
   const [unscorableReason, setUnscorableReason] = useState("");
+  /** Tamil C7: the number of lines and of affected line gaps the rater wrote (their level goes into `scores`). */
+  const [lineGaps, setLineGaps] = useState<{ lines: number; affected: number } | null>(null);
   const [regions, setRegions] = useState<Mark[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [drawMode, setDrawMode] = useState(false);
@@ -106,7 +108,11 @@ export function MainRatingForm(props: {
   const [help, setHelp] = useState(props.position === 1);
 
   const keyOf = Object.fromEntries(criteria.map((c) => [c.id, c.key]));
-  const code = (id: string) => R.criterionText(keyOf[id] ?? "")?.code ?? criteria.find((c) => c.id === id)?.labelEn ?? "?";
+  /** A criterion's short name for raters: its code (Sinhala), or its label where codes are hidden (Tamil). */
+  const code = (id: string) => {
+    const t = R.criterionText(keyOf[id] ?? "");
+    return (R.showCodes ? t?.code : t?.label) ?? criteria.find((c) => c.id === id)?.labelEn ?? "?";
+  };
   const boxLabel = (r: Region) => (r.flag ? (R.flags.find((f) => f.value === r.flag)?.label ?? r.flag) : code(r.criterionId));
   /** Each criterion has its own colour (same as the admin view); flags are dashed near-black. */
   const tagColor = (t: string) =>
@@ -133,14 +139,14 @@ export function MainRatingForm(props: {
   const showMarks = () => opacity === 0 && setOpacity(shownOpacity || 1);
   const next = useNextItem(props.next);
 
-  const missingL = legibility === null ? [{ id: "q-L", label: R.legibility.code }] : [];
+  const missingL = legibility === null ? [{ id: "q-L", label: R.showCodes ? R.legibility.code : R.legibility.label }] : [];
   // Unscorable: only the reason is needed and the rest stays blank.
   const missing: { id: string; label: string }[] = unscorable
     ? unscorableReason.trim()
       ? []
-      : [{ id: "q-unscorable", label: `${R.choices?.unscorable.label} — ${R.choices?.unscorable.reason}` }]
+      : [{ id: "q-unscorable", label: `${R.choices?.unscorable?.label} — ${R.choices?.unscorable?.reason}` }]
     : [
-        ...(overall === null ? [{ id: "q-O", label: R.overall.code }] : []),
+        ...(overall === null ? [{ id: "q-O", label: R.showCodes ? R.overall.code : R.overall.label }] : []),
         ...(R.legibilityFirst ? missingL : []),
         ...criteria.filter((c) => scores[c.id] === undefined && !na.has(c.id)).map((c) => ({ id: `q-${c.id}`, label: code(c.id) })),
         ...(R.legibilityFirst ? [] : missingL),
@@ -251,6 +257,7 @@ export function MainRatingForm(props: {
       unscorable,
       unscorableReason: unscorable ? unscorableReason : "",
       regions: unscorable ? [] : regions.map(toRegion),
+      lineGaps: unscorable ? null : lineGaps,
       comment,
       durationMs: Date.now() - started.current,
     });
@@ -407,7 +414,9 @@ export function MainRatingForm(props: {
             layers={layers.map(({ tag: t }) => ({
               tag: t,
               label: layerLabel(t),
-              name: t.startsWith(FLAG_PREFIX) ? undefined : R.criterionText(keyOf[t] ?? "")?.label,
+              // Where codes are hidden the label already is the name; the folded strip then shows colour only.
+              name: t.startsWith(FLAG_PREFIX) || !R.showCodes ? undefined : R.criterionText(keyOf[t] ?? "")?.label,
+              mark: t.startsWith(FLAG_PREFIX) ? "!" : R.showCodes ? layerLabel(t) : "",
               color: tagColor(t),
               dashed: t.startsWith(FLAG_PREFIX),
               boxes: regions.flatMap((r, i) => (regionTag(r) === t ? [{ i, uid: r.uid, hidden: hiddenUids.has(r.uid) }] : [])),
@@ -455,7 +464,7 @@ export function MainRatingForm(props: {
                         <Dot color={tagColor(regionTag(r))} dashed={!!r.flag} />
                         <span className={cn("min-w-0 truncate", hiddenNow && "text-muted-foreground line-through")}>
                           <b className="font-semibold">{boxLabel(r)}</b>
-                          {!r.flag && <span className="text-muted-foreground"> · {R.criterionText(key ?? "")?.label}</span>}
+                          {!r.flag && R.showCodes && <span className="text-muted-foreground"> · {R.criterionText(key ?? "")?.label}</span>}
                         </span>
                         {issue && <span className="hidden min-w-0 truncate text-xs text-muted-foreground md:inline">— {issue}</span>}
                         {!r.flag && (
@@ -492,7 +501,9 @@ export function MainRatingForm(props: {
           <p className="rounded-xl border bg-muted/60 p-3 text-sm whitespace-pre-line">{props.instructions}</p>
         )}
 
-        {unscorable && R.choices && <p className="rounded-xl border border-primary/30 bg-brand-soft p-3 text-sm">{R.choices.unscorable.question}</p>}
+        {unscorable && R.choices?.unscorable && (
+          <p className="rounded-xl border border-primary/30 bg-brand-soft p-3 text-sm">{R.choices.unscorable.question}</p>
+        )}
 
         <section inert={unscorable} className={cn("space-y-4 rounded-xl border bg-card p-4", unscorable && "opacity-40")}>
           <ScoreQuestion
@@ -519,7 +530,28 @@ export function MainRatingForm(props: {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
               if (R.choices && choice) {
-                const q = (
+                const gaps = R.choices.lineGaps;
+                const q =
+                  gaps && gaps.key === c.key ? (
+                    <LineGapsQuestion
+                      key={c.id}
+                      id={`q-${c.id}`}
+                      code={choice.code}
+                      label={choice.label}
+                      question={choice.question}
+                      lookFor={choice.lookFor}
+                      notJudged={choice.notJudged}
+                      options={R.choices.options(c.key)}
+                      text={gaps.text}
+                      levelOf={gaps.level}
+                      value={lineGaps}
+                      onChange={(v, level) => {
+                        setLineGaps(v);
+                        if (level === null) setScores(({ [c.id]: _, ...rest }) => (void _, rest));
+                        else setAnswer(c.id, level);
+                      }}
+                    />
+                  ) : (
                   <LevelQuestion
                     key={c.id}
                     id={`q-${c.id}`}
@@ -535,12 +567,12 @@ export function MainRatingForm(props: {
                     onNa={() => toggleNa(c.id)}
                     sub={!!choice.group}
                   />
-                );
-                // A6a opens the A6 block: heading and shared guidance, then the three spacing questions.
-                if (choice.key !== "a6a") return q;
-                const g = R.choices.group;
+                  );
+                // The first criterion of a block (Sinhala A6a; each Tamil group) opens it with a heading and shared guidance.
+                const g = R.choices.groups.find((x) => x.first === choice.key);
+                if (!g) return q;
                 return (
-                  <div key="a6" className="space-y-3">
+                  <div key={`group-${g.first}`} className="space-y-3">
                     <GroupHeading code={g.code} label={g.label} question={g.question} help={g.lookFor} />
                     {q}
                   </div>
@@ -567,7 +599,7 @@ export function MainRatingForm(props: {
 
         {!R.legibilityFirst && <section className="rounded-xl border bg-card p-4">{legibilityQuestion}</section>}
 
-        {R.choices && (
+        {R.choices?.copyError && R.choices.unscorable && (
           <section className="space-y-3 rounded-xl border bg-card p-4">
             <Check2 id="q-copy" checked={copyError} onChange={setCopyError} label={R.choices.copyError.label} hint={R.choices.copyError.question} />
             <div id="q-unscorable" className="scroll-mt-24 space-y-2">
@@ -661,14 +693,14 @@ function ScoreQuestion(props: {
   /** Shown under the bands in the help (e.g. how to pick inside a band). */
   note?: string;
 }) {
-  const { bandNames, ui } = useContext(RubricCtx);
+  const { bandNames, ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
   const tenPoint = props.scale.min === 1 && props.scale.max === 10;
   const band = props.value !== null && props.bands && tenPoint ? props.bands[bandIndex(props.value)] : null;
   return (
     <div id={props.id} className="scroll-mt-24">
       <div className="flex items-baseline gap-1.5 text-sm">
-        {props.code && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
+        {showCodes && props.code && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
         {(props.help || props.bands) && (
           <button
@@ -799,13 +831,13 @@ function LevelQuestion(props: {
   /** One of the A6 sub-questions (indented under the A6 heading). */
   sub?: boolean;
 }) {
-  const { ui, choices } = useContext(RubricCtx);
+  const { ui, choices, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
   const chosen = props.options.find((o) => o.value === props.value);
   return (
     <div id={props.id} className={cn("scroll-mt-24", props.sub && "border-l-2 pl-3")}>
       <div className="flex items-baseline gap-1.5 text-sm">
-        <span className="font-mono text-xs text-muted-foreground">{props.code}</span>
+        {showCodes && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
         <button
           type="button"
@@ -831,7 +863,7 @@ function LevelQuestion(props: {
           </dl>
         </div>
       )}
-      <div className="mt-1.5 flex flex-wrap gap-1" role="radiogroup" aria-label={`${props.code} ${props.label}`}>
+      <div className="mt-1.5 flex flex-wrap gap-1" role="radiogroup" aria-label={showCodes ? `${props.code} ${props.label}` : props.label}>
         {props.options.map((o) => (
           <button
             key={o.value}
@@ -848,32 +880,125 @@ function LevelQuestion(props: {
             {o.name}
           </button>
         ))}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={props.na}
-          onClick={props.onNa}
-          className={cn(
-            "rounded-md border border-dashed px-2.5 py-1.5 text-xs transition",
-            props.na ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:border-primary/50",
-          )}
-        >
-          {choices?.na}
-        </button>
+        {choices?.na && (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={props.na}
+            onClick={props.onNa}
+            className={cn(
+              "rounded-md border border-dashed px-2.5 py-1.5 text-xs transition",
+              props.na ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:border-primary/50",
+            )}
+          >
+            {choices.na}
+          </button>
+        )}
       </div>
       {chosen && !props.na && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
     </div>
   );
 }
 
-/** Heading for a block of sub-questions (A6), with its shared guidance behind the look-for toggle. */
+/**
+ * Tamil C7: the rater writes the number of lines and of line gaps with a problem; the level (None … Many) follows from
+ * them and shows as soon as both fit together.
+ */
+function LineGapsQuestion(props: {
+  id: string;
+  code: string;
+  label: string;
+  question: string;
+  lookFor: string;
+  notJudged: string;
+  options: Option[];
+  text: NonNullable<ChoiceRubric["lineGaps"]>["text"];
+  levelOf: (lines: number, affected: number) => number | null;
+  value: { lines: number; affected: number } | null;
+  onChange: (v: { lines: number; affected: number } | null, level: number | null) => void;
+}) {
+  const { ui, showCodes } = useContext(RubricCtx);
+  const [open, setOpen] = useState(false);
+  const [lines, setLines] = useState(props.value ? String(props.value.lines) : "");
+  const [affected, setAffected] = useState(props.value ? String(props.value.affected) : "");
+  const n = Number(lines);
+  const k = Number(affected);
+  const level = lines !== "" && affected !== "" ? props.levelOf(n, k) : null;
+  const chosen = level === null ? null : props.options.find((o) => o.value === level);
+  const gaps = Number.isInteger(n) && n >= 1 ? n - 1 : null;
+  const update = (l: string, a: string) => {
+    setLines(l);
+    setAffected(a);
+    const lv = l !== "" && a !== "" ? props.levelOf(Number(l), Number(a)) : null;
+    props.onChange(lv === null ? null : { lines: Number(l), affected: Number(a) }, lv);
+  };
+  const field = "h-9 w-20 rounded-md border bg-card px-2 text-sm tabular-nums";
+  return (
+    <div id={props.id} className="scroll-mt-24">
+      <div className="flex items-baseline gap-1.5 text-sm">
+        {showCodes && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
+        <span className="font-semibold">{props.label}</span>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-xs text-primary"
+          aria-expanded={open}
+        >
+          {ui.lookFor} <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
+        </button>
+      </div>
+      {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
+      {open && (
+        <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
+          <p className="whitespace-pre-line">{props.lookFor}</p>
+          {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            {props.options.map((o) => (
+              <div key={o.value} className="contents">
+                <dt className="font-medium whitespace-nowrap">{o.name}</dt>
+                <dd>{o.description}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      <div className="mt-1.5 flex flex-wrap items-end gap-3">
+        <label className="space-y-1 text-xs text-muted-foreground">
+          <span className="block">{props.text.lines}</span>
+          <input type="number" inputMode="numeric" min={1} max={50} className={field} value={lines} onChange={(e) => update(e.target.value, affected)} />
+        </label>
+        <label className="space-y-1 text-xs text-muted-foreground">
+          <span className="block">
+            {props.text.affected}
+            {gaps !== null && <span className="ml-1">(0–{gaps})</span>}
+          </span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={gaps ?? undefined}
+            className={field}
+            value={affected}
+            onChange={(e) => update(lines, e.target.value)}
+          />
+        </label>
+        {chosen && <span className="rounded-md border border-primary bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground">{chosen.name}</span>}
+      </div>
+      {gaps !== null && <p className="mt-1 text-xs text-muted-foreground">{props.text.hint(gaps)}</p>}
+      {lines !== "" && affected !== "" && level === null && gaps !== null && <p className="mt-1 text-xs text-destructive">{props.text.invalid(gaps)}</p>}
+      {chosen && <p className="mt-1 text-xs text-primary">{chosen.description}</p>}
+    </div>
+  );
+}
+
+/** Heading for a block of questions (Sinhala A6; the Tamil groups), with its shared guidance behind the look-for toggle. */
 function GroupHeading(props: { code: string; label: string; question: string; help: string }) {
-  const { ui } = useContext(RubricCtx);
+  const { ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
   return (
     <div>
       <div className="flex items-baseline gap-1.5 text-sm">
-        <span className="font-mono text-xs text-muted-foreground">{props.code}</span>
+        {showCodes && props.code && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
         <span className="font-semibold">{props.label}</span>
         <button
           type="button"
@@ -910,18 +1035,31 @@ function Check2(props: { id?: string; checked: boolean; onChange: (v: boolean) =
 
 /** Help dialog (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
 function ProblemTable({ choices }: { choices: ChoiceRubric }) {
+  const { showCodes } = useContext(RubricCtx);
   return (
     <details className="rounded-lg border p-3 text-sm">
       <summary className="cursor-pointer font-medium">{choices.problemTitle}</summary>
       <p className="mt-2 text-xs text-muted-foreground">{choices.problemNote}</p>
-      <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs leading-relaxed">
-        {choices.problemMap.map((p) => (
-          <div key={p.problem} className="contents">
-            <dd>{p.problem}</dd>
-            <dt className="font-mono font-semibold">{p.code}</dt>
-          </div>
-        ))}
-      </dl>
+      {showCodes ? (
+        <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs leading-relaxed">
+          {choices.problemMap.map((p) => (
+            <div key={p.problem} className="contents">
+              <dd>{p.problem}</dd>
+              <dt className="font-mono font-semibold">{p.code}</dt>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        // Criterion names are too long for a side column: each problem with its criterion under it.
+        <ul className="mt-2 space-y-1.5 text-xs leading-relaxed">
+          {choices.problemMap.map((p) => (
+            <li key={p.problem}>
+              {p.problem}
+              <span className="block font-semibold">→ {p.code}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="mt-3 text-xs font-medium">{choices.tieBreaksTitle}</p>
       <ul className="mt-1 list-disc space-y-1 pl-5 text-xs leading-relaxed">
         {choices.tieBreaks.map((t) => (
@@ -971,7 +1109,7 @@ function TagPanel(props: { value: string; onChange: (v: string) => void; criteri
           const t = R.criterionText(c.key);
           return (
             <Chip key={c.id} active={props.value === c.id} color={props.color(c.id)} onClick={() => props.onChange(c.id)}>
-              <b className="font-semibold">{t?.code ?? c.labelEn}</b> {t?.label ?? c.labelLocal}
+              {R.showCodes && <b className="font-semibold">{t?.code ?? c.labelEn}</b>} {t?.label ?? c.labelLocal}
             </Chip>
           );
         })}
@@ -1002,7 +1140,7 @@ function TagPanel(props: { value: string; onChange: (v: string) => void; criteri
  */
 function LayersPanel(props: {
   className?: string;
-  layers: { tag: string; label: string; name?: string; color: string; dashed: boolean; boxes: { i: number; uid: number; hidden: boolean }[] }[];
+  layers: { tag: string; label: string; name?: string; mark: string; color: string; dashed: boolean; boxes: { i: number; uid: number; hidden: boolean }[] }[];
   hiddenTags: Set<string>;
   allHidden: boolean;
   selected: number | null;
@@ -1082,7 +1220,7 @@ function LayersPanel(props: {
               )}
               style={empty ? undefined : { borderColor: l.color, background: off ? undefined : l.color }}
             >
-              {l.dashed ? "!" : l.label}
+              {l.mark}
               {!empty && (
                 <span className="absolute -top-1.5 -right-1.5 rounded-full bg-foreground px-1 text-[9px] leading-tight text-background tabular-nums">
                   {l.boxes.length}
@@ -1161,7 +1299,7 @@ function LayersPanel(props: {
                     )}
                   >
                     <Dot color={l.color} dashed={l.dashed} />
-                    <b className="shrink-0 font-semibold">{l.label}</b>
+                    <b className={cn("font-semibold", l.name ? "shrink-0" : "min-w-0 truncate")}>{l.label}</b>
                     {l.name && <span className="min-w-0 truncate text-xs text-muted-foreground">{l.name}</span>}
                     <span className="ml-auto shrink-0 rounded-full bg-muted px-1.5 text-xs tabular-nums">{l.boxes.length}</span>
                     <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition", empty && "invisible", isOpen && "rotate-180")} />

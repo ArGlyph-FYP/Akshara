@@ -230,7 +230,7 @@ export function ImageAnnotator({
                           // Tags stay clickable in draw mode; don't let a press on one start a new box.
                           onPointerDown={(e) => e.stopPropagation()}
                         >
-                          <button type="button" className="px-1.5 py-1 whitespace-nowrap" onClick={() => onSelect?.(i)}>
+                          <button type="button" className="max-w-48 truncate px-1.5 py-1 whitespace-nowrap" title={b.label} onClick={() => onSelect?.(i)}>
                             {b.label}
                           </button>
                           {onRemove && (

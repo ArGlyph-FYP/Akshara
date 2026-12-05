@@ -4,7 +4,7 @@ import * as si from "./si";
 import * as ta from "./ta";
 import type { Bands, ScoreQuestion } from "./si";
 
-/** One short block of the help dialog: a code badge (H1, L1, C1–C8…), a title and a few short points. */
+/** One short block of the help dialog: a badge (a step number, or ✕), a title and a few short points. */
 export interface HelpGroup {
   code: string;
   /** Card colour (strip, tint, badge and title). */
@@ -19,17 +19,30 @@ export interface Hint {
   text: string;
 }
 
+/** A heading shown above the first criterion of a block (Sinhala A6; the three Tamil groups). */
+export interface ChoiceGroup {
+  first: string;
+  code: string;
+  label: string;
+  question: string;
+  lookFor: string;
+}
+
 /**
- * Sinhala v12: criteria answered by picking one described option (five levels, or four for A6a–A6c) instead of 1–10,
- * with "not applicable", copy_error / unscorable boxes and the problem-to-criterion table in the help.
+ * Criteria answered by picking one described option (five levels, or four for counts) instead of 1–10, with the
+ * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes;
+ * Tamil v0.5.1.5 adds C7, answered with the number of lines and of affected line gaps.
  */
 export interface ChoiceRubric {
   criterion: (key: string) => si.SiCriterion | null;
   options: (key: string) => si.Option[];
-  group: typeof si.A6_GROUP;
-  na: string;
-  copyError: typeof si.COPY_ERROR_Q;
-  unscorable: typeof si.UNSCORABLE_Q;
+  groups: ChoiceGroup[];
+  /** "Not applicable" label; null when the rubric has no N/A (Tamil). */
+  na: string | null;
+  copyError: typeof si.COPY_ERROR_Q | null;
+  unscorable: typeof si.UNSCORABLE_Q | null;
+  /** The criterion answered with lines and affected line gaps (Tamil C7), and how those become its level. */
+  lineGaps: { key: string; level: (lines: number, affected: number) => number | null; text: typeof ta.LINE_GAPS } | null;
   required: string;
   withinBand: string;
   problemTitle: string;
@@ -41,6 +54,8 @@ export interface ChoiceRubric {
 
 /** Everything the main-study form shows that depends on the script: rubric text, box tags and the form's own wording. */
 export interface FormRubric {
+  /** Show criterion codes (A1, O, L…) to raters. Off for Tamil: raters see criterion names only. */
+  showCodes: boolean;
   instructions: string[];
   /** When set, the help dialog shows these short groups instead of the instruction list. */
   helpGroups: HelpGroup[] | null;
@@ -54,7 +69,7 @@ export interface FormRubric {
   /** `bands` is null for choice criteria (Sinhala v12), which take their options from `choices`. */
   criterionText: (key: string) => { code: string; label: string; lookFor: string; bands: Bands | null } | null;
   commentQ: string;
-  /** Sinhala v12 choice criteria and extra boxes; null for 1–10 criteria (Tamil). */
+  /** Choice criteria (Sinhala v12, Tamil v0.5.1.5); null for 1–10 criteria. */
   choices: ChoiceRubric | null;
   issueTags: Record<string, { value: string; label: string }[]>;
   /** Criterion key whose boxes can record a letter part, and the parts. */
@@ -121,6 +136,7 @@ export interface FormUi {
 }
 
 const SI: FormRubric = {
+  showCodes: true,
   instructions: si.INSTRUCTIONS,
   helpGroups: null,
   hints: null,
@@ -142,10 +158,11 @@ const SI: FormRubric = {
       const c = si.criterionText(key);
       return c ? si.optionsFor(c) : [];
     },
-    group: si.A6_GROUP,
+    groups: [{ first: "a6a", ...si.A6_GROUP }],
     na: si.NA_LABEL,
     copyError: si.COPY_ERROR_Q,
     unscorable: si.UNSCORABLE_Q,
+    lineGaps: null,
     required: "(අනිවාර්යයි)",
     withinBand: si.WITHIN_BAND_HOWTO,
     problemTitle: "ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටද?",
@@ -222,39 +239,42 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     color: "#64748b",
     title: "தொடங்கும் முன்",
     titleEn: "Before you start",
-    points: ["முதலில் முழுப் பந்தியையும் பாருங்கள்; பின்னர் பெரிதாக்கலாம்.", "உங்கள் சொந்தக் கையெழுத்தை மதிப்பிட வேண்டாம்."],
-    pointsEn: ["Look at the whole paragraph first, then zoom.", "Do not rate your own writing."],
+    points: ["முதலில் முழுப் பந்தியையும் பாருங்கள்; பின்னர் பெரிதாக்கலாம்.", "தரப்பட்ட எல்லாப் பந்திகளையும் மதிப்பிடுங்கள்; தவிர்க்கும் வசதி இல்லை."],
+    pointsEn: ["Look at the whole paragraph first, then zoom.", "Rate every paragraph you are given; there is no skip option."],
   },
   {
-    code: "H1",
+    code: "2",
     color: "#4f46e5",
     title: "முழுமையான அழகு",
-    titleEn: "Overall beauty",
-    points: ["முதல் பார்வையில் தோன்றுவதை வைத்து H1 வழங்குங்கள்.", "பின்னர் அதை மாற்ற வேண்டாம்."],
-    pointsEn: ["Give H1 from your first impression.", "Do not change it afterwards."],
+    titleEn: "Overall aesthetics",
+    points: ["சுமார் 10 வினாடிகள் பார்த்து, முதல் பார்வையை வைத்து மதிப்பெண் வழங்குங்கள்.", "பின்னர் அதை மாற்ற வேண்டாம்."],
+    pointsEn: ["Give this score from your first impression, after about 10 seconds.", "Do not change it afterwards."],
   },
   {
-    code: "L1",
+    code: "3",
     color: "#059669",
     title: "வாசிப்புத் தெளிவு",
     titleEn: "Legibility",
-    points: ["அழகைப் பொருட்படுத்தாமல், எவ்வளவு எளிதாக வாசிக்க முடிகிறது என்பதை மட்டும் மதிப்பிடுங்கள்."],
-    pointsEn: ["Rate only how easy it is to read, not how beautiful it is."],
+    points: [
+      "அழகைப் பொருட்படுத்தாமல், எழுதியுள்ளபடி எவ்வளவு எளிதாக வாசிக்க முடிகிறது என்பதை மட்டும் மதிப்பிடுங்கள்.",
+      "உரை தெரிந்ததால் மட்டுமே வாசிக்க முடியும் எழுத்து இந்த மதிப்பெண்ணைக் குறைக்கும்.",
+    ],
+    pointsEn: ["Rate only how easily it reads as written, not how beautiful it is.", "A letter you can read only because you know the passage counts against this score."],
   },
   {
-    code: "C1–C8",
+    code: "4",
     color: "#d97706",
-    title: "எட்டு அளவுகோல்கள்",
-    titleEn: "Eight criteria",
+    title: "மூன்று பிரிவுகள்",
+    titleEn: "Three groups",
     points: [
-      "ஒவ்வொன்றையும் தனித்தனியாக, முழுப் பந்தியையும் வைத்து மதிப்பிடுங்கள்.",
-      "ஒரு சிறிய குறைக்காக 1 அல்லது 2 வழங்க வேண்டாம்.",
-      "9–10 வழங்க முழுமை தேவையில்லை.",
+      "வரிசையாக மதிப்பிடுங்கள்: எழுத்து நிலை → சொல், வரி அமைப்பு நிலை → பந்தி நிலை.",
+      "பெரும்பாலானவற்றுக்கு ஐந்து விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுங்கள்; சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும் குறையுள்ள இடங்களை எண்ணுங்கள்; வரி இடைவெளிக்கு வரிகளையும் பாதிக்கப்பட்ட இடைவெளிகளையும் எழுதுங்கள்.",
+      "ஒவ்வொரு குறையையும் அதற்குரிய அளவுகோலில் ஒருமுறை மட்டும் கணக்கிடுங்கள்.",
     ],
     pointsEn: [
-      "Rate each one separately, across the whole paragraph.",
-      "One small defect is not a reason for 1 or 2.",
-      "9–10 does not require perfection.",
+      "Rate in order: letter legibility, then readability, then visual design.",
+      "Most take one of five options; for spacing within words and between words, count the problem places; for line spacing, write the lines and affected line gaps.",
+      "Count each problem once, under the criterion that owns it.",
     ],
   },
   {
@@ -262,13 +282,64 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     color: "#dc2626",
     title: "கவனிக்க வேண்டாதவை",
     titleEn: "What to ignore",
-    points: ["எழுத்துப்பிழை, பொருள், பேனா நிறம், காகிதம், அலங்காரம்.", "கிரந்த எழுத்துகள் உட்பட ஏற்கப்பட்ட கையெழுத்து வடிவங்கள் பிழை அல்ல."],
-    pointsEn: ["Spelling, meaning, pen colour, paper and decoration.", "Accepted handwritten variants, including Grantha letters, are not errors."],
+    points: [
+      "நகல் பிழைகள் (விடுபட்ட / கூடுதல் எழுத்து, புள்ளி அல்லது குறி) மதிப்பிடப்படுவதில்லை; குழு தனியாகச் சரிபார்க்கும்.",
+      "ஒரு கோட்டால் சுத்தமாக அடித்து மீண்டும் எழுதிய சொல் குறையல்ல.",
+      "எழுத்துப்பிழை, பொருள், பேனா நிறம், காகிதம், அலங்காரம்; கிரந்த எழுத்துகளும் இயல்பான வடிவங்களும் ஏற்கப்படும்.",
+    ],
+    pointsEn: [
+      "Copying errors (a missing or added letter, புள்ளி or sign) are not rated; the team checks them.",
+      "A word crossed out cleanly with a line and written again is not a fault.",
+      "Spelling, meaning, pen colour, paper and decoration; Grantha letters and natural adult forms are accepted.",
+    ],
   },
 ];
 
+/** Tamil criteria in the choice form's shape (Tamil or English text). */
+function taChoices(english: boolean): ChoiceRubric {
+  return {
+    criterion: (key) => {
+      const c = ta.criterionText(key);
+      return c && ta.asChoice(c, english);
+    },
+    options: (key) => {
+      const c = ta.criterionText(key);
+      return c ? ta.optionsFor(c, english) : [];
+    },
+    groups: ta.GROUPS.map((g) => ({
+      first: g.first,
+      code: "",
+      label: english ? g.labelEn : g.label,
+      question: g.question,
+      lookFor: g.lookFor,
+    })),
+    na: null,
+    copyError: null,
+    unscorable: null,
+    lineGaps: { key: "c7", level: ta.lineGapLevel, text: english ? ta.LINE_GAPS_EN : ta.LINE_GAPS },
+    required: english ? "(required)" : "(கட்டாயம்)",
+    withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
+    problemTitle: english ? "Which criterion owns a problem" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
+    // Raters see the criterion's name (in the form's language) instead of its code.
+    problemMap: ta.PROBLEM_MAP.map((p) => {
+      const c = ta.CRITERIA.find((x) => x.code === p.code);
+      return { ...p, code: c ? (english ? c.labelEn : c.label) : p.code };
+    }),
+    problemNote: ta.PROBLEM_MAP_NOTE,
+    tieBreaksTitle: english ? "Quick tie-breaks" : "விரைவுத் தீர்வுகள்",
+    tieBreaks: ta.TIE_BREAKS,
+  };
+}
+
+/** Tamil criterion text for the form (labels Tamil; "what to judge" stays English, as in the rubric). */
+const taCriterionText = (english: boolean) => (key: string) => {
+  const c = ta.criterionText(key);
+  return c && { code: c.code, label: english ? c.labelEn : c.label, lookFor: c.lookFor, bands: null };
+};
+
 /** Tamil form wording is a first draft; a native Tamil reviewer must check it before the pilot. */
 const TA: FormRubric = {
+  showCodes: false,
   instructions: ta.INSTRUCTIONS,
   helpGroups: TA_HELP.map(({ code, color, title, points }) => ({ code, color, title, points })),
   hints: {
@@ -283,15 +354,15 @@ const TA: FormRubric = {
       { icon: "zoom", text: "அளவை மாற்ற: + / − அல்லது இரு விரல்கள்" },
     ],
   },
-  bandHowto: "முதலில் பொருந்தும் பிரிவைத் தேர்ந்தெடுங்கள்; பின்னர் அதில் குறைந்த அல்லது உயர்ந்த எண்ணைத் தேர்ந்தெடுங்கள்.",
+  bandHowto: ta.BAND_HOWTO,
   bandNames: ta.BAND_NAMES,
   overall: ta.OVERALL,
   legibility: ta.LEGIBILITY,
   legibilityFirst: true,
   criteriaIntro: ta.CRITERIA_INTRO,
-  criterionText: ta.criterionText,
+  criterionText: taCriterionText(false),
   commentQ: ta.COMMENT_Q,
-  choices: null,
+  choices: taChoices(false),
   issueTags: ta.ISSUE_TAGS,
   partsKey: null,
   parts: ta.PARTS,
@@ -330,7 +401,7 @@ const TA: FormRubric = {
     start: "சரி, தொடங்குவோம்",
     lookFor: "கவனிக்க",
     details: "விவரம்",
-    moreFlags: "+ வேறு குறிகள் (வாசிக்க இயலாத எழுத்து, அடித்தல், நகல் பிழை…)",
+    moreFlags: "+ வேறு குறிகள் (வாசிக்க இயலாத எழுத்து, நகல் பிழை)",
     show: "காட்டு",
     hide: "மறை",
     layers: "அடுக்குகள்",
@@ -369,29 +440,14 @@ const TA_EN: FormRubric = {
       { icon: "zoom", text: "Zoom: + / − or pinch" },
     ],
   },
-  bandHowto: "First choose the band whose description fits the paragraph, then choose its lower or higher number.",
+  bandHowto: ta.BAND_HOWTO_EN,
   bandNames: ta.BAND_NAMES_EN,
-  overall: {
-    ...ta.OVERALL,
-    label: "Overall handwriting aesthetics",
-    question: "How visually pleasing is this paragraph as a whole?",
-    help: "Record H1 first and do not change it afterwards.",
-    bands: ta.OVERALL_BANDS_EN,
-  },
-  legibility: {
-    ...ta.LEGIBILITY,
-    label: "Legibility",
-    question: "How easily can you read the handwriting without using the reference passage?",
-    help: "Rate it separately from aesthetics.",
-    bands: ta.LEGIBILITY_BANDS_EN,
-  },
-  criteriaIntro: "Give one score for each criterion.",
-  // For C2–C8 the rubric's look-for examples are already in English (`lookFor`), so they follow the description.
-  criterionText: (key) => {
-    const c = ta.criterionText(key);
-    return c && { code: c.code, label: c.labelEn, lookFor: key === "c1" ? c.lookForEn : `${c.lookForEn} ${c.lookFor}`, bands: c.bandsEn };
-  },
-  commentQ: "Is there anything else that affects how this handwriting looks?",
+  overall: ta.OVERALL_EN,
+  legibility: ta.LEGIBILITY_EN,
+  criteriaIntro: ta.CRITERIA_INTRO_EN,
+  criterionText: taCriterionText(true),
+  commentQ: ta.COMMENT_Q_EN,
+  choices: taChoices(true),
   issueTags: ta.ISSUE_TAGS_EN,
   flags: ta.FLAGS_EN,
   severity: ta.SEVERITY_EN,
@@ -428,7 +484,7 @@ const TA_EN: FormRubric = {
     start: "OK, let’s start",
     lookFor: "Look for",
     details: "Details",
-    moreFlags: "+ Other marks (illegible letter, strike-out, copying error…)",
+    moreFlags: "+ Other marks (illegible letter, copying error)",
     show: "Show",
     hide: "Hide",
     layers: "Layers",
