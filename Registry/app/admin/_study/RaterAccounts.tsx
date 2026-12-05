@@ -1,41 +1,23 @@
 "use client";
 
-import { Check, Copy, ExternalLink, KeyRound, Loader2, UserPlus } from "lucide-react";
+import { Copy, ExternalLink, KeyRound, Loader2, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usernameFromName } from "@/lib/rater-login";
 import { surveyPath, type Study } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { loginMessage } from "./copy";
-import { addRatersToStudy, createStudyRater } from "./rater-actions";
-
-/** A login to hand to a rater: shown once, right after it is made or reset. */
-export interface Credentials {
-  name: string;
-  username: string;
-  password: string;
-}
+import { copyText } from "../raters/RaterDialogs";
+import { addRatersToStudy } from "./rater-actions";
 
 const useOrigin = () => {
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
   return origin;
 };
-
-async function copyText(text: string, msg: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast.success(msg);
-  } catch {
-    toast.error("Couldn't copy. Select the text and copy it by hand.");
-  }
-}
 
 /** Accounts study: the sign-in link, and the button to add raters. */
 export function RaterLinkCard({ study, raters, onAdd }: { study: Study; raters: number; onAdd: () => void }) {
@@ -48,7 +30,7 @@ export function RaterLinkCard({ study, raters, onAdd }: { study: Study; raters: 
         <h3 className="font-medium">Rater sign-in</h3>
         <span className="text-sm text-muted-foreground">
           {study.open
-            ? "Only raters you add can sign in, with their username and password. Each rates every sample; answers are saved one by one, so they can stop and continue later on any device."
+            ? "Only raters you add here can sign in, with the username and password you gave them (make logins in the Raters tab). Each rates every sample; answers are saved one by one, so they can stop and continue later on any device."
             : "The study is closed, so raters can't sign in right now."}
         </span>
       </div>
@@ -63,51 +45,34 @@ export function RaterLinkCard({ study, raters, onAdd }: { study: Study; raters: 
           </a>
         </Button>
         <Button onClick={onAdd}>
-          <UserPlus /> Add rater
+          <UserPlus /> Add raters
         </Button>
       </div>
-      {raters === 0 && <p className="mt-2 text-sm text-muted-foreground">No raters yet. Add one to get their username and password.</p>}
+      {raters === 0 && <p className="mt-2 text-sm text-muted-foreground">No raters in this survey yet. Pick from the raters you have made.</p>}
     </section>
   );
 }
 
-/** Add a rater: a new login (name, optional username) or one that already exists. */
+/** Pick raters (made in the Raters tab) to add to this survey; each gets every sample. */
 export function AddRaterDialog(props: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   study: Study;
   existing: { uid: string; name: string; username: string }[];
-  onCreated: (c: Credentials) => void;
   onAdded: () => void;
 }) {
-  const [tab, setTab] = useState("new");
-  const [name, setName] = useState("");
-  const [username, setUsername] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!props.open) return;
-    setTab("new");
-    setName("");
-    setUsername("");
-    setPicked(new Set());
+    if (props.open) setPicked(new Set());
   }, [props.open]);
 
-  async function create() {
-    setBusy(true);
-    const r = await createStudyRater(props.study.id, { name, username });
-    setBusy(false);
-    if (!r.ok) return void toast.error(r.error);
-    props.onOpenChange(false);
-    props.onCreated({ name: name.trim(), username: r.username, password: r.password });
-  }
-
-  async function addExisting() {
+  async function add() {
     setBusy(true);
     const r = await addRatersToStudy(props.study.id, [...picked]);
     setBusy(false);
     if (!r.ok) return void toast.error(r.error);
-    toast.success(`Added ${r.added} rater${r.added === 1 ? "" : "s"}. They sign in with the login they already have.`);
+    toast.success(`Added ${r.added} rater${r.added === 1 ? "" : "s"}.`);
     props.onOpenChange(false);
     props.onAdded();
   }
@@ -116,119 +81,42 @@ export function AddRaterDialog(props: {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add rater</DialogTitle>
-          <DialogDescription>They get every sample in this survey and can rate at their own pace.</DialogDescription>
+          <DialogTitle>Add raters to this survey</DialogTitle>
+          <DialogDescription>They get every sample here and can rate at their own pace.</DialogDescription>
         </DialogHeader>
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="w-full">
-            <TabsTrigger value="new" className="flex-1">
-              New login
-            </TabsTrigger>
-            <TabsTrigger value="existing" className="flex-1" disabled={!props.existing.length}>
-              Existing rater
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="new" className="mt-4 space-y-3">
-            <div>
-              <Label htmlFor="ra-name" className="mb-1.5">
-                Name
-              </Label>
-              <Input id="ra-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-            </div>
-            <div>
-              <Label htmlFor="ra-user" className="mb-1.5">
-                Username <span className="font-normal text-muted-foreground">(optional)</span>
-              </Label>
-              <Input
-                id="ra-user"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder={name.trim() ? usernameFromName(name) : "made from the name"}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                autoComplete="off"
-              />
-              <p className="mt-1 text-xs text-muted-foreground">Lower-case letters, digits, dot, dash or underscore. A password is made for you.</p>
-            </div>
-          </TabsContent>
-          <TabsContent value="existing" className="mt-4">
-            <div className="max-h-72 divide-y overflow-y-auto rounded-lg border">
-              {props.existing.map((r) => (
-                <label key={r.uid} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/40">
-                  <Checkbox
-                    checked={picked.has(r.uid)}
-                    onCheckedChange={(v) => {
-                      const next = new Set(picked);
-                      if (v) next.add(r.uid);
-                      else next.delete(r.uid);
-                      setPicked(next);
-                    }}
-                  />
-                  <span className="flex-1">{r.name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{r.username}</span>
-                </label>
-              ))}
-            </div>
-          </TabsContent>
-        </Tabs>
+        {props.existing.length === 0 ? (
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            No other raters to add. Make logins in the{" "}
+            <Link href="/admin/raters" className="font-medium text-primary underline-offset-4 hover:underline">
+              Raters
+            </Link>{" "}
+            tab first.
+          </p>
+        ) : (
+          <div className="max-h-72 divide-y overflow-y-auto rounded-lg border">
+            {props.existing.map((r) => (
+              <label key={r.uid} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/40">
+                <Checkbox
+                  checked={picked.has(r.uid)}
+                  onCheckedChange={(v) => {
+                    const next = new Set(picked);
+                    if (v) next.add(r.uid);
+                    else next.delete(r.uid);
+                    setPicked(next);
+                  }}
+                />
+                <span className="flex-1">{r.name}</span>
+                <span className="font-mono text-xs text-muted-foreground">{r.username}</span>
+              </label>
+            ))}
+          </div>
+        )}
         <DialogFooter>
           <Button variant="outline" onClick={() => props.onOpenChange(false)} disabled={busy}>
             Cancel
           </Button>
-          {tab === "new" ? (
-            <Button onClick={create} disabled={busy || !name.trim()}>
-              {busy && <Loader2 className="animate-spin" />} Create login
-            </Button>
-          ) : (
-            <Button onClick={addExisting} disabled={busy || !picked.size}>
-              {busy && <Loader2 className="animate-spin" />} Add {picked.size || ""} rater{picked.size === 1 ? "" : "s"}
-            </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** Shows a new login once, with a ready-to-send message (link, username, password). */
-export function CredentialsDialog({ study, creds, onClose }: { study: Study; creds: Credentials | null; onClose: () => void }) {
-  const origin = useOrigin();
-  const url = study.publicToken && origin ? `${origin}${surveyPath(study.script, study.publicToken)}` : "";
-  const [copied, setCopied] = useState(false);
-  useEffect(() => setCopied(false), [creds]);
-  if (!creds) return null;
-  const message = loginMessage(study.script, url, creds.username, creds.password);
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Login for {creds.name}</DialogTitle>
-          <DialogDescription>Send this to the rater now. The password isn&apos;t shown again (you can reset it later).</DialogDescription>
-        </DialogHeader>
-        <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 rounded-lg bg-muted/60 p-3 text-sm">
-          <span className="text-muted-foreground">Link</span>
-          <span className="truncate font-mono text-xs">{url}</span>
-          <span className="text-muted-foreground">Username</span>
-          <span className="font-mono font-medium">{creds.username}</span>
-          <span className="text-muted-foreground">Password</span>
-          <span className="font-mono font-medium">{creds.password}</span>
-        </div>
-        <pre className="max-h-40 overflow-auto rounded-lg border p-3 text-xs whitespace-pre-wrap">{message}</pre>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => copyText(`${creds.username}\n${creds.password}`, "Username and password copied")}
-          >
-            <Copy /> Copy login only
-          </Button>
-          <Button
-            onClick={async () => {
-              await copyText(message, "Message copied");
-              setCopied(true);
-            }}
-          >
-            {copied ? <Check /> : <Copy />} Copy message
+          <Button onClick={add} disabled={busy || !picked.size}>
+            {busy && <Loader2 className="animate-spin" />} Add {picked.size || ""} rater{picked.size === 1 ? "" : "s"}
           </Button>
         </DialogFooter>
       </DialogContent>
