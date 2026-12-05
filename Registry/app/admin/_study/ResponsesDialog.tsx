@@ -1,22 +1,15 @@
 "use client";
 
-import { ImageAnnotator, MARK_STYLE, colorFor } from "@/components/ImageAnnotator";
+import { ImageAnnotator, FLAG_STYLE, colorFor } from "@/components/ImageAnnotator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { MARK_LABEL, type Criterion, type Region, type StudyType } from "@/lib/types";
+import type { Criterion, Region } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { ItemInfo } from "./load";
 
-export function markCounts(regions: Region[]) {
-  const good = regions.filter((r) => r.tone === "good").length;
-  const weak = regions.filter((r) => r.tone === "weak").length;
-  return good + weak ? [good && `${good} good`, weak && `${weak} to improve`].filter(Boolean).join(" · ") : "–";
-}
-
 /** One sample's responses, with every reader's boxes on the scan (or one reader's, when focused). */
 export function ResponsesDialog({
-  type,
   title,
   sampleId,
   items,
@@ -26,7 +19,6 @@ export function ResponsesDialog({
   onClose,
   readerName,
 }: {
-  type: StudyType;
   title: string;
   sampleId: string;
   items: ItemInfo[];
@@ -39,17 +31,11 @@ export function ResponsesDialog({
   const cIndex = new Map(criteria.map((c, i) => [c.id, i]));
   const cLabel = (id: string) => criteria[cIndex.get(id) ?? -1]?.labelEn ?? "Unknown criterion";
   const regionLabel = (r: Region) =>
-    type === "perception"
-      ? MARK_LABEL[r.tone ?? "weak"]
-      : r.flag
-        ? `Flag: ${r.flag.replace(/_/g, " ")}`
-        : [cLabel(r.criterionId), r.issueTag?.replace(/_/g, " "), r.part, r.severity && `severity ${r.severity}`].filter(Boolean).join(" · ");
+    r.flag
+      ? `Flag: ${r.flag.replace(/_/g, " ")}`
+      : [cLabel(r.criterionId), r.issueTag?.replace(/_/g, " "), r.part, r.severity && `severity ${r.severity}`].filter(Boolean).join(" · ");
   const style = (r: Region) =>
-    type === "perception"
-      ? MARK_STYLE[r.tone ?? "weak"]
-      : r.flag
-        ? MARK_STYLE.weak
-        : { color: colorFor(cIndex.get(r.criterionId) ?? 0), dashed: false };
+    r.flag ? FLAG_STYLE : { color: colorFor(cIndex.get(r.criterionId) ?? 0), dashed: false };
   const boxes = items
     .filter((i) => !focus || i.id === focus)
     .flatMap((i) => i.rating!.regions.map((r) => ({ ...r, ...style(r), label: `${readerName(i.raterId)}: ${r.note || regionLabel(r)}` })));
@@ -60,15 +46,7 @@ export function ResponsesDialog({
         <DialogHeader>
           <DialogTitle className="font-mono">{title}</DialogTitle>
           <DialogDescription>
-            {items.length} response{items.length === 1 ? "" : "s"}.{" "}
-            {type === "perception" ? (
-              <>
-                <Swatch color={MARK_STYLE.good.color} /> looks good · <Swatch color={MARK_STYLE.weak.color} dashed /> could be better.
-              </>
-            ) : (
-              "Box colours follow the criteria."
-            )}{" "}
-            Hover a box to see who marked it and why.
+            {items.length} response{items.length === 1 ? "" : "s"}. Box colours follow the criteria. Hover a box to see who marked it and why.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
@@ -104,18 +82,6 @@ export function ResponsesDialog({
                       </Badge>
                     )}
                   </div>
-                  {r.liked && (
-                    <p>
-                      <span className="text-muted-foreground">Good: </span>
-                      {r.liked}
-                    </p>
-                  )}
-                  {r.disliked && (
-                    <p>
-                      <span className="text-muted-foreground">Could be better: </span>
-                      {r.disliked}
-                    </p>
-                  )}
                   {Object.keys(r.criterionScores).length > 0 && (
                     <ul className="grid grid-cols-2 gap-x-3 text-xs">
                       {criteria
@@ -148,19 +114,16 @@ export function ResponsesDialog({
                     </p>
                   )}
                   {r.comment && <p className="text-muted-foreground">“{r.comment}”</p>}
-                  {r.regions.some((g) => g.note || type === "rubric") && (
+                  {r.regions.length > 0 && (
                     <ul className="list-inside list-disc text-xs text-muted-foreground">
-                      {r.regions
-                        .filter((g) => g.note || type === "rubric")
-                        .map((g, k) => (
-                          <li key={k}>
-                            {regionLabel(g)}
-                            {g.note && `: ${g.note}`}
-                          </li>
-                        ))}
+                      {r.regions.map((g, k) => (
+                        <li key={k}>
+                          {regionLabel(g)}
+                          {g.note && `: ${g.note}`}
+                        </li>
+                      ))}
                     </ul>
                   )}
-                  {type === "perception" && <p className="text-xs text-muted-foreground">Boxes: {markCounts(r.regions)}</p>}
                 </button>
               );
             })}
@@ -169,8 +132,4 @@ export function ResponsesDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-function Swatch({ color, dashed }: { color: string; dashed?: boolean }) {
-  return <span className={cn("inline-block size-2.5 rounded-sm border-2 align-middle", dashed && "border-dashed")} style={{ borderColor: color }} />;
 }

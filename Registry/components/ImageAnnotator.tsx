@@ -16,11 +16,8 @@ export interface Box {
 const PALETTE = ["#2563eb", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#ca8a04", "#db2777", "#0d9488", "#dc2626", "#4f46e5", "#65a30d"];
 export const colorFor = (i: number) => PALETTE[((i % PALETTE.length) + PALETTE.length) % PALETTE.length];
 
-/** Perception marks: solid blue for parts that look good, dashed near-black for parts that could be better. */
-export const MARK_STYLE = {
-  good: { color: "#2563eb", dashed: false },
-  weak: { color: "#111827", dashed: true },
-} as const;
+/** Main-study flags use dashed dark boxes, distinct from criterion colours. */
+export const FLAG_STYLE = { color: "#111827", dashed: true } as const;
 
 /**
  * Zoomable scan with an SVG overlay. The scan fits the width and sits in the middle of the viewer (or at the top

@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, ChevronDown, ClipboardCheck, Download, ImagePlus, MessagesSquare, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ClipboardCheck, Download, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/admin/Confirm";
+import { DatasetDialog } from "@/components/admin/DatasetDialog";
 import { EmptyState, PageHeader, Stat } from "@/components/admin/PageHeader";
 import { FilterBar, LayoutToggle, SampleGrid, useSampleSelection } from "@/components/admin/SampleBrowser";
 import { Button } from "@/components/ui/button";
@@ -18,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { act } from "@/lib/client-action";
 import { PICK_KEY, type SampleRow, type StudyRef } from "@/lib/dataset-types";
-import { SCRIPT_LABEL, STUDY_LABEL, STUDY_PATH, type Participant, type Script, type StudyType } from "@/lib/types";
+import { SCRIPT_LABEL, STUDY_PATH, type Participant, type Script } from "@/lib/types";
 import { addSamplesToStudy } from "../_study/actions";
 import { deleteSamples, setStatus } from "./sample-actions";
 import { SampleSheet } from "./SampleSheet";
@@ -81,15 +83,15 @@ export function DatasetView({
     });
   }
 
-  // Studies come newest first; a script can run several surveys of each type.
-  const surveysOf = (type: StudyType): StudyRef[] => studies.filter((s) => s.type === type && s.open);
+  // Studies come newest first; a script can run several main-study surveys.
+  const openSurveys = studies.filter((s) => s.open);
 
   /** Opens the setup for a new survey with the selection already chosen. */
-  function newSurvey(type: StudyType) {
+  function newSurvey() {
     try {
-      sessionStorage.setItem(PICK_KEY, JSON.stringify({ script, datasetId: dataset.id, type, ids }));
+      sessionStorage.setItem(PICK_KEY, JSON.stringify({ script, datasetId: dataset.id, type: "rubric", ids }));
     } catch {}
-    router.push(`${STUDY_PATH[type]}/new`);
+    router.push(`${STUDY_PATH.rubric}/new?dataset=${encodeURIComponent(dataset.id)}`);
   }
 
   /** Adds the selection to a survey that is already running. */
@@ -107,10 +109,14 @@ export function DatasetView({
   return (
     <div>
       {confirmDialog}
+      <Link href="/admin/dataset" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> All datasets
+      </Link>
       <PageHeader
         title={dataset.name}
-        description={`${SCRIPT_LABEL[script]} handwriting scans in this dataset. Upload, check and browse them here, then select samples to add to the perception or main study. Switch or create datasets in the sidebar.`}
+        description={`${SCRIPT_LABEL[script]} handwriting scans in this dataset. Upload, check and browse them here, then select samples to add to a main-study survey.`}
       >
+        <DatasetDialog script={script} dataset={dataset} />
         <WritersSheet script={script} writers={writers} scanCount={scanCount} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -121,15 +127,15 @@ export function DatasetView({
           <DropdownMenuContent align="end" className="w-72">
             <DropdownMenuLabel className="truncate">{dataset.name}</DropdownMenuLabel>
             <DropdownMenuItem asChild>
-              <a href={`/api/export?scripts=${script}&phases=main&qc=1&mode=public&images=0&surveys=1&datasets=${dataset.id}`}>
+              <a href={`/api/export?scripts=${script}&phases=main&qc=1&mode=public&images=0&datasets=${dataset.id}`}>
                 <div>
                   <div>Labels only (ZIP)</div>
-                  <div className="text-xs text-muted-foreground">CSV/JSON ratings, regions, perception answers</div>
+                  <div className="text-xs text-muted-foreground">CSV/JSON ratings and weak regions</div>
                 </div>
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <a href={`/api/export?scripts=${script}&phases=main&qc=1&mode=public&images=1&surveys=1&datasets=${dataset.id}`}>
+              <a href={`/api/export?scripts=${script}&phases=main&qc=1&mode=public&images=1&datasets=${dataset.id}`}>
                 <div>
                   <div>Public dataset with images (ZIP)</div>
                   <div className="text-xs text-muted-foreground">Writer IDs only; large sets: use npm run export:prod</div>
@@ -138,7 +144,7 @@ export function DatasetView({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <a href={`/api/export?scripts=${script}&phases=main,pilot&qc=0&mode=internal&images=0&surveys=1&datasets=${dataset.id}`}>
+              <a href={`/api/export?scripts=${script}&phases=main,pilot&qc=0&mode=internal&images=0&datasets=${dataset.id}`}>
                 <div>
                   <div>Internal labels, with codes</div>
                   <div className="text-xs text-muted-foreground">Team use only; includes pilot</div>
@@ -212,31 +218,23 @@ export function DatasetView({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
-                {(["perception", "rubric"] as const).map((type, i) => {
-                  const Icon = type === "perception" ? MessagesSquare : ClipboardCheck;
-                  return (
-                    <div key={type}>
-                      {i > 0 && <DropdownMenuSeparator />}
-                      <DropdownMenuLabel className="text-xs text-muted-foreground">{STUDY_LABEL[type]}</DropdownMenuLabel>
-                      <DropdownMenuItem onSelect={() => newSurvey(type)}>
-                        <Plus />
-                        <div>
-                          <div>New survey</div>
-                          <div className="text-xs text-muted-foreground">Start one with these samples</div>
-                        </div>
-                      </DropdownMenuItem>
-                      {surveysOf(type).map((st) => (
-                        <DropdownMenuItem key={st.id} onSelect={() => addTo(st)}>
-                          <Icon />
-                          <div className="min-w-0">
-                            <div className="truncate">{st.title}</div>
-                            <div className="text-xs text-muted-foreground">Add to this running survey</div>
-                          </div>
-                        </DropdownMenuItem>
-                      ))}
+                <DropdownMenuLabel className="text-xs text-muted-foreground">Main study</DropdownMenuLabel>
+                <DropdownMenuItem onSelect={newSurvey}>
+                  <Plus />
+                  <div>
+                    <div>New survey</div>
+                    <div className="text-xs text-muted-foreground">Start one with these samples</div>
+                  </div>
+                </DropdownMenuItem>
+                {openSurveys.map((st) => (
+                  <DropdownMenuItem key={st.id} onSelect={() => addTo(st)}>
+                    <ClipboardCheck />
+                    <div className="min-w-0">
+                      <div className="truncate">{st.title}</div>
+                      <div className="text-xs text-muted-foreground">Add to this running survey</div>
                     </div>
-                  );
-                })}
+                  </DropdownMenuItem>
+                ))}
               </DropdownMenuContent>
             </DropdownMenu>
             <Button variant="ghost" size="icon-sm" onClick={sel.clear} aria-label="Clear selection">

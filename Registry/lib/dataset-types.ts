@@ -1,5 +1,15 @@
 import type { Phase, SampleStatus, StudyType } from "./types";
 
+export interface DatasetOption {
+  id: string;
+  name: string;
+}
+
+export interface DatasetSummary extends DatasetOption {
+  samples: number;
+  surveys: number;
+}
+
 /** "Not rated" = no completed ratings yet; "in progress" = some done, some pending; "rated" = all assigned done. */
 export type RatingState = "not_rated" | "in_progress" | "rated";
 
@@ -11,6 +21,7 @@ export interface SampleRow {
   part: number | null;
   phase: Phase;
   status: SampleStatus;
+  hasImage: boolean;
   writerId: string;
   uploadedAt: number;
   /** Changes when the image is re-cut, so browsers fetch the new one. */

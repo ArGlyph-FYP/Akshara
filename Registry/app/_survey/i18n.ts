@@ -1,4 +1,4 @@
-import type { Script, StudyType } from "@/lib/types";
+import type { Script } from "@/lib/types";
 
 /**
  * Reader-facing text for the public survey pages and the main-study form.
@@ -6,7 +6,7 @@ import type { Script, StudyType } from "@/lib/types";
  */
 export interface SurveyText {
   greeting: string;
-  intro: (type: StudyType, count: number, minutes: number) => string;
+  intro: (count: number, minutes: number) => string;
   name: string;
   age: string;
   ageError: string;
@@ -23,7 +23,6 @@ export interface SurveyText {
   resumeNote: string;
   closedTitle: string;
   closedBody: string;
-  nothingToRate: string;
   allFull: string;
   required: string;
   // Form and end-of-form screens
@@ -47,10 +46,8 @@ export interface SurveyText {
 
 const si: SurveyText = {
   greeting: "ආයුබෝවන්!",
-  intro: (type, count, minutes) =>
-    type === "rubric"
-      ? `මොරටුව විශ්වවිද්‍යාලයේ Akshara පර්යේෂණය සඳහා සිංහල අත් අකුරු ඇගයීම. ඔබට අත් අකුරු ඡේද ${count}ක් එකින් එක පෙන්වනු ඇත. සෑම ඡේදයකටම එහි සමස්ත අලංකාරය, කියවීමේ පහසුව සහ නිර්ණායක අටක් සඳහා 1–10 ලකුණු දෙන්න; කැමති නම් දුර්වල තැන් සලකුණු කරන්න. මිනිත්තු ${minutes}ක් පමණ ගත වේ.`
-      : `සිංහල අත් අකුරුවල පෙනුම පිළිබඳ පර්යේෂණයකි. ඔබට අත් අකුරු නියැදි ${count}ක් එකින් එක පෙන්වනු ඇත. සෑම එකකටම ලකුණක් දී, එය හොඳ හෝ නරක ලෙස පෙනෙන්නේ ඇයිදැයි ඔබේම වචනවලින් කියන්න. මිනිත්තු ${minutes}ක් පමණ ගත වේ.`,
+  intro: (count, minutes) =>
+    `මොරටුව විශ්වවිද්‍යාලයේ Akshara පර්යේෂණය සඳහා සිංහල අත් අකුරු ඇගයීම. ඔබට අත් අකුරු ඡේද ${count}ක් එකින් එක පෙන්වනු ඇත. සෑම ඡේදයකටම එහි සමස්ත අලංකාරය, කියවීමේ පහසුව සහ නිර්ණායක අටක් සඳහා 1–10 ලකුණු දෙන්න; කැමති නම් දුර්වල තැන් සලකුණු කරන්න. මිනිත්තු ${minutes}ක් පමණ ගත වේ.`,
   name: "ඔබේ නම",
   age: "වයස",
   ageError: "වයස 18 සිට 100 දක්වා අංකයක් ලෙස ඇතුළත් කරන්න.",
@@ -68,7 +65,6 @@ const si: SurveyText = {
   resumeNote: "ඔබේ ප්‍රගතිය මෙම උපාංගයේ සුරැකේ. පිටුව වසා පසුව මෙම සබැඳියෙන්ම නැවත පැමිණිය හැක.",
   closedTitle: "මෙම සමීක්ෂණය වසා ඇත",
   closedBody: "Akshara පර්යේෂණය කෙරෙහි ඔබ දැක්වූ උනන්දුවට ස්තූතියි.",
-  nothingToRate: "මෙම සමීක්ෂණයේ ඇගයීමට තවම කිසිවක් නැත.",
   allFull: "සියලු ඡේදවලට අවශ්‍ය ඇගයීම් ලැබී ඇත. ඔබගේ සහාය ගැන ස්තූතියි!",
   required: "කරුණාකර සියලු තොරතුරු පුරවන්න.",
   doneTitle: "ස්තූතියි!",
@@ -91,10 +87,8 @@ const si: SurveyText = {
 
 const en: SurveyText = {
   greeting: "Hello!",
-  intro: (type, count, minutes) =>
-    type === "rubric"
-      ? `You'll rate ${count} handwriting samples, one at a time: how good each looks overall, how easy it is to read, and eight listed qualities, each 1–10. You can also box the weak parts. It takes about ${minutes} minutes.`
-      : `A research study on how handwriting looks. You'll see ${count} handwriting samples, one at a time. For each, give a score and say in your own words what makes it look good or bad. It takes about ${minutes} minutes.`,
+  intro: (count, minutes) =>
+    `You'll rate ${count} handwriting samples, one at a time: how good each looks overall, how easy it is to read, and eight listed qualities, each 1–10. You can also box the weak parts. It takes about ${minutes} minutes.`,
   name: "Your name",
   age: "Age",
   ageError: "Enter your age as a number from 18 to 100.",
@@ -112,7 +106,6 @@ const en: SurveyText = {
   resumeNote: "Your progress is saved on this device, so you can close the page and come back to this link later.",
   closedTitle: "This survey is closed",
   closedBody: "Thank you for your interest in the Akshara study.",
-  nothingToRate: "There is nothing to rate in this survey yet.",
   allFull: "Every sample already has enough ratings. Thank you for your help!",
   required: "Please fill in every field.",
   doneTitle: "Thank you!",

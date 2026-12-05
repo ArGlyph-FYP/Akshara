@@ -1,6 +1,6 @@
 import "server-only";
 import { compareSamples } from "@/lib/codes";
-import { col, criteriaFor, getSamplesByIds, getUsersByIds, listAssignments, listRatings, listStudies } from "@/lib/data";
+import { col, criteriaFor, getSamplesByIds, getUsersByIds, listAssignments, listDatasets, listRatings, listStudies } from "@/lib/data";
 import { surveyStatus, type SurveyStatus } from "./status";
 import { datasetRows } from "@/lib/dataset";
 import type { SampleRow, StudyRef } from "@/lib/dataset-types";
@@ -26,8 +26,6 @@ export interface ResponseInfo {
   /** Null when the rater marked the paragraph unscorable (Sinhala v12). */
   overall: number | null;
   legibility: number | null;
-  liked: string;
-  disliked: string;
   comment: string;
   decoration: string | null;
   alterations: string | null;
@@ -74,6 +72,7 @@ export interface StudyPageData {
 
 export interface SurveySummary {
   id: string;
+  dataset: { id: string; name: string };
   title: string;
   token: string | null;
   status: SurveyStatus;
@@ -84,9 +83,10 @@ export interface SurveySummary {
   createdAt: number;
 }
 
-/** Every survey of one type in a dataset for the list screen, newest first, with reader and response counts. */
-export async function loadSurveyList(script: Script, datasetId: string, type: StudyType): Promise<SurveySummary[]> {
-  const studies = (await listStudies(script)).filter((s) => s.type === type && datasetOf(s) === datasetId);
+/** Every main-study survey of the script, across datasets, with reader and response counts. */
+export async function loadSurveyList(script: Script): Promise<SurveySummary[]> {
+  const [studies, datasets] = await Promise.all([listStudies(script), listDatasets(script)]);
+  const datasetNames = new Map(datasets.map((dataset) => [dataset.id, dataset.name]));
   const count = async (q: FirebaseFirestore.Query) => (await q.count().get()).data().count;
   return Promise.all(
     studies.map(async (s) => {
@@ -99,6 +99,7 @@ export async function loadSurveyList(script: Script, datasetId: string, type: St
       ]);
       return {
         id: s.id,
+        dataset: { id: datasetOf(s), name: datasetNames.get(datasetOf(s)) ?? "Unknown dataset" },
         title: s.title,
         token: s.publicToken ?? null,
         status: surveyStatus(s),
@@ -123,7 +124,7 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
     type,
     study,
     rounds: rounds.map((s) => ({ id: s.id, title: s.title, createdAt: s.createdAt })),
-    rows: rows.filter((r) => r.status !== "excluded" && r.status !== "rejected"),
+    rows: rows.filter((r) => r.hasImage && r.status !== "excluded" && r.status !== "rejected"),
     refs,
     criteria: criteriaFor(script),
   };
@@ -177,8 +178,6 @@ export async function loadStudyPage(script: Script, dataset: Dataset, type: Stud
           ? {
               overall: r.overall,
               legibility: r.legibility,
-              liked: r.likedText,
-              disliked: r.dislikedText,
               comment: r.comment,
               decoration: r.decoration ?? null,
               alterations: r.alterations ?? null,

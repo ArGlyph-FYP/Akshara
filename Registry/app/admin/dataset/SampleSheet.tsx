@@ -291,12 +291,6 @@ export function SampleSheet({ row, onClose }: { row: SampleRow | null; onClose: 
                             {it.kind !== "normal" && ` · ${it.kind}`}
                             {!!it.regions && ` · ${it.regions} region${it.regions === 1 ? "" : "s"}`}
                           </div>
-                          {(it.liked || it.disliked) && (
-                            <div className="mt-1.5 space-y-0.5 text-xs">
-                              {it.liked && <p><span className="text-success">+</span> {it.liked}</p>}
-                              {it.disliked && <p><span className="text-destructive">−</span> {it.disliked}</p>}
-                            </div>
-                          )}
                         </div>
                       ))}
                     </div>

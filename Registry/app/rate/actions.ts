@@ -7,7 +7,7 @@ import { col, criteriaFor, db, getStudy } from "@/lib/data";
 import { assignNextBatch } from "@/lib/public";
 import { rubricVersionFor } from "@/lib/rubric/criteria";
 import { formRubric } from "@/lib/rubric/form";
-import { isAccountsStudy, type Assignment, type Rating, type Region, type Scale } from "@/lib/types";
+import { isAccountsStudy, isSupportedStudy, type Assignment, type Rating, type Region, type Scale } from "@/lib/types";
 
 export interface RatingInput {
   assignmentId: string;
@@ -24,9 +24,6 @@ export interface RatingInput {
   unscorableReason?: string;
   /** Tamil v0.5.1.5 C7: the number of lines and of affected line gaps (the server works out the level). */
   lineGaps?: { lines: number; affected: number } | null;
-  /** Perception studies. */
-  likedText?: string;
-  dislikedText?: string;
   comment?: string;
   durationMs: number;
 }
@@ -35,7 +32,7 @@ const inScale = (v: unknown, s: Scale) => Number.isInteger(v) && (v as number) >
 const clamp = (v: number) => Math.min(1, Math.max(0, Number(v) || 0));
 const clampBox = (g: Region) => ({ x: clamp(g.x), y: clamp(g.y), w: clamp(g.w), h: clamp(g.h) });
 
-/** Saves one rating (either study type) and marks the queue item done. */
+/** Saves one main-study rating and marks the queue item done. */
 export async function submitRating(input: RatingInput) {
   const res = await run(async () => {
     const s = await assertStaff();
@@ -47,7 +44,7 @@ export async function submitRating(input: RatingInput) {
     if (!study.open) throw new Error("This study has been closed by the research team");
 
     // Only a Sinhala main-study paragraph can be marked unscorable; then every other answer stays blank.
-    const unscorable = study.type === "rubric" && study.script === "si" && input.unscorable === true;
+    const unscorable = study.script === "si" && input.unscorable === true;
     const unscorableReason = unscorable ? String(input.unscorableReason ?? "").trim().slice(0, 500) : "";
     if (unscorable && !unscorableReason) throw new Error("ඇගයිය නොහැකි වීමට හේතුව ලියන්න");
     if (!unscorable && !inScale(input.overall, study.overallScale)) throw new Error("Choose a score");
@@ -68,23 +65,12 @@ export async function submitRating(input: RatingInput) {
     };
 
     let rating: Omit<Rating, "id">;
-    if (study.type === "perception") {
-      const likedText = String(input.likedText ?? "").trim().slice(0, 2000);
-      const dislikedText = String(input.dislikedText ?? "").trim().slice(0, 2000);
-      if (!likedText && !dislikedText) throw new Error("Please write at least one reason");
-      const regions: Region[] = (input.regions ?? []).slice(0, 50).map((g) => {
-        if (g.tone !== "good" && g.tone !== "weak") throw new Error("Every marked part needs to be good or could be better");
-        return { criterionId: "", tone: g.tone, ...clampBox(g), note: String(g.note ?? "").slice(0, 300) };
-      });
-      rating = { ...base, legibility: null, criterionScores: {}, regions, likedText, dislikedText, rubricVersion: null };
-    } else if (unscorable) {
+    if (unscorable) {
       rating = {
         ...base,
         legibility: null,
         criterionScores: {},
         regions: [],
-        likedText: "",
-        dislikedText: "",
         notApplicable: [],
         copyError: input.copyError === true,
         unscorable: true,
@@ -134,8 +120,6 @@ export async function submitRating(input: RatingInput) {
         legibility: input.legibility as number,
         criterionScores: scores,
         regions,
-        likedText: "",
-        dislikedText: "",
         ...(study.script === "si" ? { notApplicable: [...na], copyError: input.copyError === true, unscorable: false, unscorableReason: "" } : {}),
         ...(gaps && lineGaps ? { lineGaps } : {}),
         // The form shown is fixed in code, so the version is the current one for the script (not the study's).
@@ -175,6 +159,8 @@ export async function skipItem(assignmentId: string) {
     await db().runTransaction(async (tx) => {
       const a = (await tx.get(ref)).data() as Omit<Assignment, "id"> | undefined;
       if (!a || a.raterId !== s.uid) throw new Error("This item isn't assigned to you");
+      const study = (await tx.get(col.studies().doc(a.studyId))).data();
+      if (!study || !isSupportedStudy(study)) throw new Error("This study no longer exists");
       if (a.status !== "pending") return;
       tx.update(ref, { status: "skipped" });
     });

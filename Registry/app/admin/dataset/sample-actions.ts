@@ -20,7 +20,7 @@ export async function setStatus(_: unknown, fd: FormData) {
     const batch = db().batch();
     for (const id of ids) batch.update(col.samples().doc(id), { status });
     await batch.commit();
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return ids.length > 1 ? `${ids.length} samples marked ${status}` : undefined;
   });
 }
@@ -79,7 +79,7 @@ export async function deleteSamples(_: unknown, fd: FormData) {
       const left = await col.samples().where("participantCode", "==", code).limit(1).get();
       if (left.empty) await ref.delete();
     }
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return `Deleted ${deleted} sample${deleted === 1 ? "" : "s"}${ratings ? ` and ${ratings} rating${ratings === 1 ? "" : "s"}` : ""}`;
   });
 }
@@ -110,8 +110,6 @@ export interface SampleDetail {
     /** Null when the rater marked the paragraph unscorable. */
     overall?: number | null;
     legibility?: number | null;
-    liked?: string;
-    disliked?: string;
     regions?: number;
   }[];
 }
@@ -148,7 +146,7 @@ export async function sampleDetail(id: string): Promise<SampleDetail | { error: 
       hasPage: !!sample.sourcePath,
       rated: ratings.length > 0,
       imageV: sample.editedAt ?? sample.uploadedAt,
-      items: assignments.map((a) => {
+      items: assignments.filter((a) => study[a.studyId]).map((a) => {
         const r = byAssignment.get(a.id);
         return {
           rater: alias[a.raterId] ?? "?",
@@ -157,7 +155,7 @@ export async function sampleDetail(id: string): Promise<SampleDetail | { error: 
           kind: a.kind,
           status: a.status,
           ...(r
-            ? { overall: r.overall, legibility: r.legibility, liked: r.likedText, disliked: r.dislikedText, regions: r.regions.length }
+            ? { overall: r.overall, legibility: r.legibility, regions: r.regions.length }
             : {}),
         };
       }),

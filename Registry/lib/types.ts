@@ -127,23 +127,19 @@ export interface Scale {
   max: number;
 }
 
-export const DEFAULT_SCALES = {
-  overall: { min: 1, max: 7 } as Scale,
-  legibility: { min: 1, max: 5 } as Scale,
-};
-
 /** Main study: O and L on 1–10 (Tamil criteria too; Sinhala v12 criteria have their own scales). */
 export const MAIN_SCALE: Scale = { min: 1, max: 10 };
 
 /** Main study defaults: samples per form, and ratings per sample (aim, and the point a sample stops going out). */
 export const MAIN_DEFAULTS = { formSize: 10, targetPerSample: 5, maxPerSample: 10 };
 
-/**
- * perception = Phase A perception study (score, open-text reasons, good/weak marks);
- * rubric = Phase C main study (overall, legibility, rubric criteria, weak regions).
- * A script can run several surveys of each type, each with its own samples and public link.
- */
-export type StudyType = "perception" | "rubric";
+/** Main-study surveys: overall, legibility, rubric criteria and weak regions. */
+export type StudyType = "rubric";
+export type StudySampleMode = "all" | "selected";
+
+/** Ignore retired study types still present in older databases. */
+export const isSupportedStudy = (s: { type?: unknown }) => s.type === "rubric";
+export const isSupportedRating = (r: { studyType?: unknown }) => r.studyType === "rubric";
 
 /**
  * Who can rate a study. "link": anyone with the link fills in the sign-up form (default; progress stays on that browser).
@@ -152,8 +148,8 @@ export type StudyType = "perception" | "rubric";
  */
 export type StudyAccess = "link" | "accounts";
 export const isAccountsStudy = (s: { access?: StudyAccess | null }) => s.access === "accounts";
-export const STUDY_LABEL: Record<StudyType, string> = { perception: "Perception study", rubric: "Main study" };
-export const STUDY_PATH: Record<StudyType, string> = { perception: "/admin/perception", rubric: "/admin/main" };
+export const STUDY_LABEL: Record<StudyType, string> = { rubric: "Main study" };
+export const STUDY_PATH: Record<StudyType, string> = { rubric: "/admin/main" };
 
 export interface Study {
   id: string;
@@ -205,15 +201,9 @@ export interface Assignment {
   createdAt: number;
 }
 
-/** Perception studies: a part the reader marked as looking good, or as one that could be better. */
-export type MarkTone = "good" | "weak";
-export const MARK_LABEL: Record<MarkTone, string> = { good: "Looks good", weak: "Could be better" };
-
 export interface Region {
-  /** Rubric studies; empty for perception marks. */
+  /** Rubric criterion; empty for a flag. */
   criterionId: string;
-  /** Perception studies only. */
-  tone?: MarkTone;
   /** Normalised 0–1 coordinates relative to the full image. */
   x: number;
   y: number;
@@ -249,9 +239,6 @@ export interface Rating {
   /** Tamil v0.5.1.5 C7: the number of lines and of line gaps the rater counted (C7's level is in criterionScores). */
   lineGaps?: { lines: number; affected: number } | null;
   regions: Region[];
-  /** Perception studies only. */
-  likedText: string;
-  dislikedText: string;
   comment: string;
   /** Sinhala Rubric v1 only (dropped in v12): decoration flag (D) and crossings-out / overwriting. */
   decoration?: "none" | "present_ok" | "present_hurts" | null;

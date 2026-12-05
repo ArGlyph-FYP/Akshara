@@ -9,7 +9,6 @@ import { col, db, getDataset, getStudy, listAssignments, listDatasetSamples, lis
 import { assignAllSamples } from "@/lib/public";
 import {
   datasetOf,
-  DEFAULT_SCALES,
   isAccountsStudy,
   MAIN_DEFAULTS,
   MAIN_SCALE,
@@ -17,6 +16,7 @@ import {
   type Script,
   type Study,
   type StudyAccess,
+  type StudySampleMode,
   type StudyType,
   type UserDoc,
 } from "@/lib/types";
@@ -45,10 +45,10 @@ function cleanRepeatPct(v: unknown): number {
 }
 
 /** Usable samples of one dataset (withdrawn and rejected scans are never handed out). */
-async function usableSamples(script: Script, datasetId: string, ids: string[]) {
-  const wanted = new Set(ids);
+async function usableSamples(script: Script, datasetId: string, ids: string[] | null) {
+  const wanted = ids === null ? null : new Set(ids);
   return (await listDatasetSamples(script, datasetId)).filter(
-    (s) => wanted.has(s.id) && s.imagePath && s.status !== "excluded" && s.status !== "rejected",
+    (s) => (!wanted || wanted.has(s.id)) && s.imagePath && s.status !== "excluded" && s.status !== "rejected",
   );
 }
 
@@ -69,8 +69,8 @@ async function deleteAll(refs: DocumentReference[]) {
 }
 
 /**
- * Creates a perception or main-study survey with the chosen samples. Its share link is on straight away.
- * Score ranges aren't set by admins: they're fixed per study type (questions are being finalised per script).
+ * Creates a main-study survey with the chosen samples. Its share link is on straight away.
+ * Score ranges and criteria are fixed in code for each script.
  */
 export async function startStudy(input: {
   script: Script;
@@ -82,6 +82,8 @@ export async function startStudy(input: {
   title: string;
   instructions: string;
   sampleIds: string[];
+  /** "all" selects every usable sample in the chosen dataset at creation time. */
+  sampleMode?: StudySampleMode;
   perReader: number | null;
   repeatPct: number;
   /** Main study only. */
@@ -91,40 +93,36 @@ export async function startStudy(input: {
   try {
     await assertAdmin();
     if (input.script !== "si" && input.script !== "ta") throw new Error("Choose a script");
-    if (input.type !== "perception" && input.type !== "rubric") throw new Error("Choose a study type");
+    if (input.type !== "rubric") throw new Error("Only main-study surveys are supported");
     const dataset = await getDataset(String(input.datasetId ?? ""));
     if (!dataset || dataset.script !== input.script) throw new Error("Choose a dataset");
-    const samples = await usableSamples(input.script, dataset.id, input.sampleIds ?? []);
+    if (input.sampleMode !== undefined && input.sampleMode !== "all" && input.sampleMode !== "selected") throw new Error("Choose all samples or select samples");
+    const samples = await usableSamples(input.script, dataset.id, input.sampleMode === "all" ? null : input.sampleIds ?? []);
     if (samples.length === 0) throw new Error("Pick at least one sample (withdrawn or rejected scans can't be used)");
 
     // Main study: the fixed criteria in code (Sinhala rubric v_final, Tamil rubric v0.3).
-    const rubricVersion = input.type === "rubric" ? rubricVersionFor(input.script) : null;
+    const rubricVersion = rubricVersionFor(input.script);
     const id = newId();
-    const main = input.type === "rubric";
     const accounts = input.access === "accounts";
     const doc: Omit<Study, "id"> = {
       script: input.script,
       datasetId: dataset.id,
-      type: input.type,
+      type: "rubric",
       access: accounts ? "accounts" : "link",
       ...(accounts ? { raterIds: [] } : {}),
-      title: String(input.title ?? "").trim().slice(0, 120) || `${SCRIPT_LABEL[input.script]} ${input.type === "rubric" ? "main study" : "perception"} survey`,
+      title: String(input.title ?? "").trim().slice(0, 120) || `${SCRIPT_LABEL[input.script]} main study survey`,
       instructions: String(input.instructions ?? "").slice(0, 4000),
       sampleIds: samples.map((s) => s.id),
       open: true,
-      overallScale: main ? MAIN_SCALE : DEFAULT_SCALES.overall,
-      legibilityScale: main ? MAIN_SCALE : null,
+      overallScale: MAIN_SCALE,
+      legibilityScale: MAIN_SCALE,
       rubricVersion,
       publicToken: newPublicToken(),
       publicOpen: true,
-      perReader: cleanPerReader(input.perReader) ?? (main ? MAIN_DEFAULTS.formSize : null),
-      repeatPct: main ? cleanRepeatPct(input.repeatPct) : null,
-      ...(main
-        ? {
-            targetPerSample: cleanPerSample(input.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample,
-            maxPerSample: input.maxPerSample === undefined ? MAIN_DEFAULTS.maxPerSample : cleanPerSample(input.maxPerSample),
-          }
-        : {}),
+      perReader: cleanPerReader(input.perReader) ?? MAIN_DEFAULTS.formSize,
+      repeatPct: cleanRepeatPct(input.repeatPct),
+      targetPerSample: cleanPerSample(input.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample,
+      maxPerSample: input.maxPerSample === undefined ? MAIN_DEFAULTS.maxPerSample : cleanPerSample(input.maxPerSample),
       createdAt: Date.now(),
     };
     await col.studies().doc(id).set(doc);
@@ -164,7 +162,7 @@ export async function updateStudy(
 ): Promise<Result> {
   try {
     await assertAdmin();
-    const study = await loadStudy(studyId);
+    await loadStudy(studyId);
     const upd: Record<string, unknown> = {};
     if (patch.title !== undefined) {
       const t = patch.title.trim().slice(0, 120);
@@ -172,13 +170,10 @@ export async function updateStudy(
       upd.title = t;
     }
     if (patch.instructions !== undefined) upd.instructions = patch.instructions.slice(0, 4000);
-    if (patch.perReader !== undefined) upd.perReader = cleanPerReader(patch.perReader);
-    if (patch.repeatPct !== undefined && study.type === "rubric") upd.repeatPct = cleanRepeatPct(patch.repeatPct);
-    if (study.type === "rubric") {
-      if (patch.perReader !== undefined) upd.perReader = cleanPerReader(patch.perReader) ?? MAIN_DEFAULTS.formSize;
-      if (patch.targetPerSample !== undefined) upd.targetPerSample = cleanPerSample(patch.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample;
-      if (patch.maxPerSample !== undefined) upd.maxPerSample = cleanPerSample(patch.maxPerSample);
-    }
+    if (patch.repeatPct !== undefined) upd.repeatPct = cleanRepeatPct(patch.repeatPct);
+    if (patch.perReader !== undefined) upd.perReader = cleanPerReader(patch.perReader) ?? MAIN_DEFAULTS.formSize;
+    if (patch.targetPerSample !== undefined) upd.targetPerSample = cleanPerSample(patch.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample;
+    if (patch.maxPerSample !== undefined) upd.maxPerSample = cleanPerSample(patch.maxPerSample);
     await col.studies().doc(studyId).update(upd);
     refresh();
     return { ok: true };

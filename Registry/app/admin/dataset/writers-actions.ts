@@ -51,7 +51,7 @@ export async function issueCodes(_: ActionResult, fd: FormData) {
       tx.set(counterRef, { nextNumber: next }, { merge: true });
       return codes;
     });
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return `Issued ${issued[0]} – ${issued[issued.length - 1]}`;
   });
 }
@@ -71,7 +71,7 @@ export async function registerCode(_: ActionResult, fd: FormData) {
       tx.set(ref, newParticipant(parsed.code, parsed.script, phase, consent ? s.user.email : null));
       if (parsed.number >= next) tx.set(counterRef, { nextNumber: parsed.number + 1 }, { merge: true });
     });
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return `Registered ${parsed.code}`;
   });
 }
@@ -85,7 +85,7 @@ export async function setConsent(_: ActionResult, fd: FormData) {
       consentReceivedAt: received ? Date.now() : null,
       consentVerifiedBy: received ? s.user.email : null,
     });
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
   });
 }
 
@@ -99,7 +99,7 @@ export async function setPhase(_: ActionResult, fd: FormData) {
     const samples = await col.samples().where("participantCode", "==", code).get();
     samples.docs.forEach((d) => batch.update(d.ref, { phase }));
     await batch.commit();
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
   });
 }
 
@@ -107,7 +107,7 @@ export async function saveNotes(_: ActionResult, fd: FormData) {
   return run(async () => {
     await assertAdmin();
     await col.participants().doc(str(fd, "code")).update({ notes: str(fd, "notes").slice(0, 500) });
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return "Saved";
   });
 }
@@ -126,7 +126,7 @@ export async function withdraw(_: ActionResult, fd: FormData) {
       pending.docs.forEach((a) => batch.delete(a.ref));
     }
     await batch.commit();
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return `${code} withdrawn. Their samples are excluded from rating and exports.`;
   });
 }
@@ -142,7 +142,7 @@ export async function reinstate(_: ActionResult, fd: FormData) {
     batch.update(col.participants().doc(code), { status: "active", withdrawnAt: null });
     samples.docs.filter((d) => d.data().imagePath).forEach((d) => batch.update(d.ref, { status: "uploaded" }));
     await batch.commit();
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
   });
 }
 
@@ -171,7 +171,7 @@ export async function purge(_: ActionResult, fd: FormData) {
       await batch.commit();
     }
     await col.participants().doc(code).update({ notes: `Data purged ${new Date().toISOString().slice(0, 10)}` });
-    revalidatePath("/admin/dataset");
+    revalidatePath("/admin", "layout");
     return `Deleted ${samples.size} scan(s) and all their ratings for ${code}.`;
   });
 }

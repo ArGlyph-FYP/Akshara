@@ -25,7 +25,7 @@ import { addSamplesToStudy, deleteStudy, removeReader, removeSamplesFromStudy, s
 import { COPY } from "./copy";
 import type { ItemInfo, StudyPageData } from "./load";
 import { AddRaterDialog, RaterLinkCard } from "./RaterAccounts";
-import { markCounts, ResponsesDialog } from "./ResponsesDialog";
+import { ResponsesDialog } from "./ResponsesDialog";
 import { SamplePicker } from "./SamplePicker";
 import { deleteDescription, STATUS, surveyStatus as statusOf, type SurveyStatus } from "./status";
 
@@ -36,7 +36,6 @@ const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: "nu
 export function StudyView({ data, study }: { data: StudyPageData; study: Study }) {
   const router = useRouter();
   const copy = COPY[data.type];
-  const main = data.type === "rubric";
   const [confirmDialog, ask] = useConfirm();
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -57,7 +56,6 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
   const done = data.items.filter((i) => i.status === "done");
   const pct = data.items.length ? Math.round((100 * done.length) / data.items.length) : 0;
   const bySample = (sid: string) => done.filter((i) => i.sampleId === sid && i.kind !== "repeat");
-  const coverage = data.samples.map((s) => bySample(s.id).length);
   const finished = data.readers.filter((r) => data.items.every((i) => i.raterId !== r.uid || i.status !== "pending")).length;
   // Main study: how many samples have reached the target number of ratings (and the cap, where they stop going out).
   // Accounts studies: every rater rates every sample, so the target is the number of raters and there is no cap.
@@ -103,6 +101,9 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
             {SCRIPT_LABEL[study.script]} {copy.noun} · created {when(study.createdAt)}
             {study.rubricVersion && ` · rubric v${study.rubricVersion}`}
           </p>
+          <Link href={`/admin/dataset/${encodeURIComponent(data.dataset.id)}`} className="text-sm text-primary hover:underline">
+            Dataset: {data.dataset.name}
+          </Link>
         </div>
         <div className="flex items-center gap-2">
           <Select value={status} onValueChange={(v) => call(setStudyStatus(study.id, v as StudyStatus), `Survey: ${STATUS[v as StudyStatus].label.toLowerCase()}`)}>
@@ -177,11 +178,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={accounts ? "Raters" : "Readers joined"} value={data.readers.length} />
         <Stat label="Finished" value={`${finished} / ${data.readers.length}`} tone={finished && finished === data.readers.length ? "good" : undefined} />
-        {main ? (
-          <Stat label={`Samples at target (${target}+ ratings)`} value={`${atTarget} / ${regular.length}`} tone={regular.length && atTarget === regular.length ? "good" : undefined} />
-        ) : (
-          <Stat label="Readers per sample" value={coverage.length ? (Math.min(...coverage) === Math.max(...coverage) ? coverage[0] : `${Math.min(...coverage)}–${Math.max(...coverage)}`) : "–"} />
-        )}
+        <Stat label={`Samples at target (${target}+ ratings)`} value={`${atTarget} / ${regular.length}`} tone={regular.length && atTarget === regular.length ? "good" : undefined} />
         <div className="rounded-xl border bg-card px-4 py-3">
           <div className="text-xs text-muted-foreground">Responses</div>
           <div className="mt-0.5 flex items-center gap-2">
@@ -191,7 +188,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
         </div>
       </div>
 
-      {main && regular.length > 0 && (
+      {regular.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border bg-card px-4 py-2.5 text-sm">
           <span className="text-muted-foreground">Ratings per sample:</span>
           {coverageBands.map((b) => (
@@ -356,16 +353,14 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                     <div className="font-mono font-medium">{code(s.id)}</div>
                     <div className="text-xs text-muted-foreground">
                       {its.length} response{its.length === 1 ? "" : "s"}
-                      {main && ` of ${target}`}
+                      {` of ${target}`}
                       {avg !== null && ` · average ${avg.toFixed(1)}`}
-                      {main && s.part && ` · text ${s.part}`}
+                      {s.part && ` · text ${s.part}`}
                     </div>
                   </div>
-                  {main && (
-                    <Badge variant={its.length >= target ? "default" : "outline"} className="tabular-nums" title={`${its.length} of ${target} ratings`}>
-                      {its.length}/{target}
-                    </Badge>
-                  )}
+                  <Badge variant={its.length >= target ? "default" : "outline"} className="tabular-nums" title={`${its.length} of ${target} ratings`}>
+                    {its.length}/{target}
+                  </Badge>
                   <Button variant="outline" size="sm" disabled={!its.length} onClick={() => setViewing({ sampleId: s.id, itemId: null })}>
                     <Eye /> View
                   </Button>
@@ -412,7 +407,7 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
                 </Select>
                 <span className="text-sm text-muted-foreground">Click a row to see the scan with the boxes.</span>
               </div>
-              <ResponsesTable items={responses} main={main} code={code} name={name} criteriaCount={criteria.length} onOpen={(i) => setViewing({ sampleId: i.sampleId, itemId: i.id })} />
+              <ResponsesTable items={responses} code={code} name={name} criteriaCount={criteria.length} onOpen={(i) => setViewing({ sampleId: i.sampleId, itemId: i.id })} />
             </>
           )}
         </TabsContent>
@@ -420,7 +415,6 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
 
       {viewing && (
         <ResponsesDialog
-          type={data.type}
           title={code(viewing.sampleId)}
           sampleId={viewing.sampleId}
           items={done.filter((i) => i.sampleId === viewing.sampleId)}
@@ -527,14 +521,12 @@ function ShareCard({ study, status, invite, onReopen }: { study: Study; status: 
 
 function ResponsesTable({
   items,
-  main,
   code,
   name,
   criteriaCount,
   onOpen,
 }: {
   items: ItemInfo[];
-  main: boolean;
   code: (sid: string) => string;
   name: (uid: string) => string;
   criteriaCount: number;
@@ -548,20 +540,12 @@ function ResponsesTable({
             <th className="px-3 py-2 font-medium">Sample</th>
             <th className="px-3 py-2 font-medium">Reader</th>
             <th className="px-3 py-2 font-medium">Score</th>
-            {main ? (
-              <>
-                <th className="px-3 py-2 font-medium">Legibility</th>
-                <th className="px-3 py-2 font-medium">Criteria scored</th>
-                <th className="px-3 py-2 font-medium">Weak regions</th>
-                <th className="px-3 py-2 font-medium">Comment</th>
-              </>
-            ) : (
-              <>
-                <th className="px-3 py-2 font-medium">Looks good because…</th>
-                <th className="px-3 py-2 font-medium">Could be better because…</th>
-                <th className="px-3 py-2 font-medium">Boxes</th>
-              </>
-            )}
+            <>
+              <th className="px-3 py-2 font-medium">Legibility</th>
+              <th className="px-3 py-2 font-medium">Criteria scored</th>
+              <th className="px-3 py-2 font-medium">Weak regions</th>
+              <th className="px-3 py-2 font-medium">Comment</th>
+            </>
           </tr>
         </thead>
         <tbody className="divide-y">
@@ -581,22 +565,14 @@ function ResponsesTable({
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap">{name(i.raterId)}</td>
                 <td className="px-3 py-2 tabular-nums">{r.overall ?? <span className="text-xs text-muted-foreground">unscorable</span>}</td>
-                {main ? (
-                  <>
-                    <td className="px-3 py-2 tabular-nums">{r.legibility ?? "–"}</td>
-                    <td className="px-3 py-2 text-xs text-muted-foreground tabular-nums">
-                      {r.unscorable ? "–" : `${Object.keys(r.criterionScores).length + r.notApplicable.length} / ${criteriaCount}`}
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">{r.regions.length}</td>
-                    <td className="max-w-xs px-3 py-2 text-muted-foreground">{r.comment}</td>
-                  </>
-                ) : (
-                  <>
-                    <td className="max-w-sm px-3 py-2">{r.liked}</td>
-                    <td className="max-w-sm px-3 py-2">{r.disliked}</td>
-                    <td className="px-3 py-2 text-xs whitespace-nowrap text-muted-foreground">{markCounts(r.regions)}</td>
-                  </>
-                )}
+                <>
+                  <td className="px-3 py-2 tabular-nums">{r.legibility ?? "–"}</td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground tabular-nums">
+                    {r.unscorable ? "–" : `${Object.keys(r.criterionScores).length + r.notApplicable.length} / ${criteriaCount}`}
+                  </td>
+                  <td className="px-3 py-2 tabular-nums">{r.regions.length}</td>
+                  <td className="max-w-xs px-3 py-2 text-muted-foreground">{r.comment}</td>
+                </>
               </tr>
             );
           })}
@@ -628,7 +604,6 @@ function SettingsDialog({
   const [instructions, setInstructions] = useState(study.instructions);
   const [perReader, setPerReader] = useState(study.perReader ? String(study.perReader) : "");
   const [repeatPct, setRepeatPct] = useState(study.repeatPct ?? 10);
-  const main = study.type === "rubric";
   const accounts = isAccountsStudy(study);
   const capOf = (st: Study) => (st.maxPerSample === undefined ? String(MAIN_DEFAULTS.maxPerSample) : st.maxPerSample ? String(st.maxPerSample) : "");
   const [targetPer, setTargetPer] = useState(String(study.targetPerSample ?? MAIN_DEFAULTS.targetPerSample));
@@ -668,19 +643,19 @@ function SettingsDialog({
           <div className="flex flex-wrap gap-4">
             <div className={cn(accounts && "hidden")}>
               <Label htmlFor="set-per" className="mb-1.5">
-                {main ? "Samples per form" : "Samples per reader"}
+                Samples per form
               </Label>
               <Input
                 id="set-per"
                 type="number"
                 min={1}
                 className="w-28"
-                placeholder={main ? String(MAIN_DEFAULTS.formSize) : `all ${study.sampleIds.length}`}
+                placeholder={String(MAIN_DEFAULTS.formSize)}
                 value={perReader}
                 onChange={(e) => setPerReader(e.target.value)}
               />
             </div>
-            {main && !accounts && (
+            {!accounts && (
               <>
                 <div>
                   <Label htmlFor="set-target" className="mb-1.5">
@@ -696,14 +671,12 @@ function SettingsDialog({
                 </div>
               </>
             )}
-            {study.type === "rubric" && (
-              <div>
-                <Label htmlFor="set-rep" className="mb-1.5">
-                  Blinded repeats %
-                </Label>
-                <Input id="set-rep" type="number" min={0} max={50} className="w-20" value={repeatPct} onChange={(e) => setRepeatPct(Number(e.target.value))} />
-              </div>
-            )}
+            <div>
+              <Label htmlFor="set-rep" className="mb-1.5">
+                Blinded repeats %
+              </Label>
+              <Input id="set-rep" type="number" min={0} max={50} className="w-20" value={repeatPct} onChange={(e) => setRepeatPct(Number(e.target.value))} />
+            </div>
           </div>
         </div>
         <DialogFooter>
@@ -716,9 +689,9 @@ function SettingsDialog({
                 title,
                 instructions,
                 perReader: perReader.trim() ? Number(perReader) : null,
-                ...(main
-                  ? { repeatPct, targetPerSample: targetPer.trim() ? Number(targetPer) : null, maxPerSample: maxPer.trim() ? Number(maxPer) : null }
-                  : {}),
+                repeatPct,
+                targetPerSample: targetPer.trim() ? Number(targetPer) : null,
+                maxPerSample: maxPer.trim() ? Number(maxPer) : null,
               });
               if (ok) onOpenChange(false);
             }}

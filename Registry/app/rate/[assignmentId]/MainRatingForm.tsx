@@ -4,7 +4,7 @@ import { Check, ChevronDown, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers,
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImageAnnotator, MARK_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
+import { ImageAnnotator, FLAG_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
 import { ScoreButtons } from "@/components/ScoreButtons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -116,7 +116,7 @@ export function MainRatingForm(props: {
   const boxLabel = (r: Region) => (r.flag ? (R.flags.find((f) => f.value === r.flag)?.label ?? r.flag) : code(r.criterionId));
   /** Each criterion has its own colour (same as the admin view); flags are dashed near-black. */
   const tagColor = (t: string) =>
-    t.startsWith(FLAG_PREFIX) ? MARK_STYLE.weak.color : colorFor(Math.max(0, criteria.findIndex((c) => c.id === t)));
+    t.startsWith(FLAG_PREFIX) ? FLAG_STYLE.color : colorFor(Math.max(0, criteria.findIndex((c) => c.id === t)));
   const regionTag = (r: Region) => (r.flag ? `${FLAG_PREFIX}${r.flag}` : r.criterionId);
   const isHidden = (r: Mark) => hiddenUids.has(r.uid) || hiddenTags.has(regionTag(r));
   /** Layers: A1–A8 always, then flags that have boxes, with their box counts. */
