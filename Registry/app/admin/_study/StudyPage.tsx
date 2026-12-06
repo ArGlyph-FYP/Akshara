@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, ClipboardList, Copy, FolderOpen, Loader2, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, ClipboardList, Copy, FolderOpen, Loader2, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { BackLink } from "@/components/admin/BackLink";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { DatasetOption } from "@/lib/dataset-types";
+import { formatDate } from "@/lib/dates";
 import { SCRIPT_LABEL, STUDY_PATH, surveyPath, type Script, type StudyType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { deleteStudy } from "./actions";
@@ -100,7 +102,7 @@ function SurveyRow({ survey: s, script, href }: { survey: SurveySummary; script:
         </div>
         <p className="mt-1 text-xs text-muted-foreground">Dataset: {s.dataset.name}</p>
         <div className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
-          {s.token ? surveyPath(script, s.token) : "No link"} · created {new Date(s.createdAt).toLocaleDateString()}
+          {s.token ? surveyPath(script, s.token) : "No link"} · created {formatDate(s.createdAt)}
         </div>
       </div>
       <div className="flex items-center gap-5 text-sm">
@@ -155,9 +157,9 @@ export function NewSurvey({ script, datasets, data }: { script: Script; datasets
   const copy = COPY.rubric;
   return (
     <div>
-      <Link href={STUDY_PATH.rubric} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> All {copy.listNoun}
-      </Link>
+      <BackLink href={STUDY_PATH.rubric} className="mb-1.5">
+        All {copy.listNoun}
+      </BackLink>
       <PageHeader
         title={`New ${SCRIPT_LABEL[script]} ${copy.noun} survey`}
         description="Choose a dataset, use all its available samples or pick individual ones, then create your survey."

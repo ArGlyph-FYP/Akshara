@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowLeft, Check, Copy, Download, ExternalLink, Eye, ImagePlus, Link2, MessageSquareText, MoreHorizontal, Settings2, Trash2, UserPlus, UserX, Users } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Eye, ImagePlus, Link2, MessageSquareText, MoreHorizontal, Settings2, Trash2, UserPlus, UserX, Users } from "lucide-react";
 import Link from "next/link";
+import { BackLink } from "@/components/admin/BackLink";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { sampleLabel } from "@/lib/codes";
+import { formatDateTime as when } from "@/lib/dates";
 import { isAccountsStudy, MAIN_DEFAULTS, SCRIPT_LABEL, STUDY_PATH, surveyPath, type Study } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { addSamplesToStudy, deleteStudy, removeReader, removeSamplesFromStudy, setStudyStatus, updateStudy } from "./actions";
@@ -30,8 +32,6 @@ import { SamplePicker } from "./SamplePicker";
 import { deleteDescription, STATUS, surveyStatus as statusOf, type SurveyStatus } from "./status";
 
 type StudyStatus = SurveyStatus;
-
-const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export function StudyView({ data, study }: { data: StudyPageData; study: Study }) {
   const router = useRouter();
@@ -88,9 +88,10 @@ export function StudyView({ data, study }: { data: StudyPageData; study: Study }
 
   return (
     <div className="space-y-6">
-      <Link href={STUDY_PATH[data.type]} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> All {copy.listNoun}
-      </Link>
+      {/* mb-4.5: with BackLink's -my-1.5 this keeps the space-y-6 gap below it */}
+      <BackLink href={STUDY_PATH[data.type]} className="mb-4.5">
+        All {copy.listNoun}
+      </BackLink>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
