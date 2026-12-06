@@ -3,25 +3,45 @@
 ## Folders
 - `data/01_raw` — original scans. Read-only; never edit.
 - `data/02_intermediate` — registered pages, extracted handwriting (colour + ink masks), paragraph cuts, the private sample key.
-- `data/03_processed` — paragraph images (what raters and the model see); current version in `display_v2/`.
+- `data/03_processed` — paragraph images (what raters and the model see); accepted preprocessing output in `display_v3/`, with `display_v2/` retained unchanged.
 - `data/04_annotations` — ratings and weak-region annotations.
 - `data/05_final` — final dataset splits for training and evaluation.
 - `templates/` — collection form template / box geometry.
 - `notebooks/` — 01 preprocessing → 06 evaluation.
 - `src/` — reusable code moved out of notebooks.
-- `configs/` — pipeline settings (`display_v1`, `display_v2`).
+- `configs/` — pipeline settings (`display_v1`, `display_v2`, `display_v3`).
 - `results/` — figures, tables, metrics.
 
 ## Preprocessing pipeline (notebooks/01_preprocessing)
 01 data inspection → 02 page registration → 03 handwriting extraction → 04 paragraph segmentation → 05 text completeness → 06 quality control → 07 rating dataset export (08 batch run). The uniform-tone ink normalisation (formerly 04) is now `03_feature_extraction/01_ink_normalization` and is not used for the rating images.
 
-Notebooks `09_box_line_removal_experiment`, `10_box_line_context_experiment`, `11_box_line_multipass_experiment` and `12_box_line_four_experiments` are optional, isolated border-cleanup comparisons. They cover local pixel classifiers, protected multi-pass cleanup, local safety vetoes, boosted residuals, toner contrast and graph cuts. They write only to `data/02_intermediate/experiments/`, do not feed the rating pipeline, and leave current extractions and paragraph images unchanged. Findings are under `results/box_line_experiment_2026-12-06/`, `results/box_line_context_2026-12-06/`, `results/box_line_multipass_2026-12-06/` and `results/box_line_four_2026-12-06/`.
+Notebook 08 now provides the accepted `display_v3` batch export. It reuses the verified registration/extraction and accepted 200-page cleanup checkpoint, then renders all 400 paragraph canvases afresh from cleaned page RGB with the existing IDs, cuts and placement. The renderer is `src/preprocessing/export_display_v3.py`. All outputs are checked against the accepted review images. Notebook 07's rating-cohort release remains separate and requires completeness/QC results for the chosen display version.
+
+Notebooks `09_box_line_removal_experiment`, `10_box_line_context_experiment`, `11_box_line_multipass_experiment` and `12_box_line_four_experiments` provide isolated border-cleanup comparisons. They cover local pixel classifiers, protected multi-pass cleanup, local safety vetoes, boosted residuals, toner contrast and graph cuts. Their comparison outputs remain under `data/02_intermediate/experiments/`, leaving earlier extractions and paragraph images unchanged. The selected notebook-13 page checkpoint is now consumed by notebook 08's explicit `display_v3` export; other comparison candidates remain separate. Findings are under `results/box_line_experiment_2026-12-06/`, `results/box_line_context_2026-12-06/`, `results/box_line_multipass_2026-12-06/` and `results/box_line_four_2026-12-06/`.
 
 Notebook `13_box_line_precision_experiment` tests confidence protection and grey-line cleanup inside manually protected areas. Its selected candidate must reduce line residue and weighted ink loss without increasing the measured core, faint-edge or total loss, pooled or within either pen group. It includes explicit keep-window stress cases alongside the ordinary cases. Source and findings are under `src/experiments/box_line_precision.py` and `results/box_line_precision_2026-12-06/`; all review images remain isolated under `data/02_intermediate/experiments/`.
 
 Notebook 05 checks each paragraph against the printed passage (`templates/passage_form_v10.json`). It uses the ink ratio between a writer's two paragraphs, and Google Cloud Vision OCR lined up letter by letter with the passage; a person decides every flagged case. It is the only step that sends data outside: the anonymised paragraph images. Keep the Vision API key (or any credential) outside the repo.
 
-## Display rules (display_v2, current)
+## Accepted preprocessing export (display_v3)
+
+- 200 source pages produce 400 paragraph PNGs under `data/03_processed/display_v3/paragraphs/`.
+- Accepted precision border cleanup, existing anonymous IDs and paragraph cuts, 5100 × 2550 frames, original pixel scale, source colour and placement.
+- Fresh rendering from page images; the preceding paragraph images serve only as equality checks. All 400 outputs match the accepted review copies pixel for pixel.
+- `manifest.csv` contains sample IDs only; `checksums.csv`, `config.json` and `verification.json` support reproducibility. The private participant mapping and source lineage stay under `data/02_intermediate/`.
+- Original scans, `display_v2`, accepted page images and earlier experiments remain unchanged. No new global tone, colour, slant, scale or stroke normalization is applied.
+
+Run from the repository root:
+
+```powershell
+python -B -u Research/Sinhala/src/preprocessing/export_display_v3.py
+```
+
+The private writer-named working copy is `data/paragraph-images/`, using `SIN_001-1.png` / `SIN_001-2.png`. It can be refreshed from the anonymous display_v3 set with `python -B -u Research/Sinhala/src/preprocessing/export_writer_paragraphs.py`. The utility validates the existing sample mapping, backs up the complete current folder under `data/02_intermediate/exports/`, stages the copies and verifies all 400 file hashes. The existing `sample_key.csv` is preserved; the anonymous display_v3 set remains unchanged.
+
+The original pipeline notebooks reproduce `display_v2`; the accepted cleanup and batch export produce `display_v3`. Bind completeness/QC decisions to the selected display version before the rating-cohort export.
+
+## Display rules (display_v2, retained previous version)
 - Normalise: page registration, box and printed-text removal, white background, fixed display frame, no participant code.
 - Keep the handwriting as written, **in its original colour**, including writing outside the box. No tone or colour change, no hard binarisation, deskewing lines, slant/size fixes, resizing, stroke thickening/thinning, or removal of crossings-out.
 - Black ink on black print can't be separated reliably: such places are flagged for manual verification, never reconstructed.
