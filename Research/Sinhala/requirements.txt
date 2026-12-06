@@ -1,6 +1,10 @@
 numpy
 opencv-python
 scikit-image
+scikit-learn
+scipy
+threadpoolctl
+joblib
 pillow
 pandas
 matplotlib

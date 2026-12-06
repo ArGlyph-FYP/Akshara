@@ -15,6 +15,10 @@
 ## Preprocessing pipeline (notebooks/01_preprocessing)
 01 data inspection → 02 page registration → 03 handwriting extraction → 04 paragraph segmentation → 05 text completeness → 06 quality control → 07 rating dataset export (08 batch run). The uniform-tone ink normalisation (formerly 04) is now `03_feature_extraction/01_ink_normalization` and is not used for the rating images.
 
+Notebooks `09_box_line_removal_experiment`, `10_box_line_context_experiment`, `11_box_line_multipass_experiment` and `12_box_line_four_experiments` are optional, isolated border-cleanup comparisons. They cover local pixel classifiers, protected multi-pass cleanup, local safety vetoes, boosted residuals, toner contrast and graph cuts. They write only to `data/02_intermediate/experiments/`, do not feed the rating pipeline, and leave current extractions and paragraph images unchanged. Findings are under `results/box_line_experiment_2026-12-06/`, `results/box_line_context_2026-12-06/`, `results/box_line_multipass_2026-12-06/` and `results/box_line_four_2026-12-06/`.
+
+Notebook `13_box_line_precision_experiment` tests confidence protection and grey-line cleanup inside manually protected areas. Its selected candidate must reduce line residue and weighted ink loss without increasing the measured core, faint-edge or total loss, pooled or within either pen group. It includes explicit keep-window stress cases alongside the ordinary cases. Source and findings are under `src/experiments/box_line_precision.py` and `results/box_line_precision_2026-12-06/`; all review images remain isolated under `data/02_intermediate/experiments/`.
+
 Notebook 05 checks each paragraph against the printed passage (`templates/passage_form_v10.json`). It uses the ink ratio between a writer's two paragraphs, and Google Cloud Vision OCR lined up letter by letter with the passage; a person decides every flagged case. It is the only step that sends data outside: the anonymised paragraph images. Keep the Vision API key (or any credential) outside the repo.
 
 ## Display rules (display_v2, current)
