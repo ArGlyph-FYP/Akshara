@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { clientAuth } from "@/lib/firebase/client";
 
-// Shown only on an item page (/rate/<assignmentId>). Every submitted rating is already saved,
-// so leaving resumes at the next unrated item the next time the rater logs in.
+// Shown only on an item page (/rate/<assignmentId>). Every submitted rating is already saved, and the rating form keeps
+// unsent answers in the browser, so leaving resumes at the same item, answers included, on the same device.
 export function SaveExitButton({ publicLink }: { publicLink: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -37,8 +37,8 @@ export function SaveExitButton({ publicLink }: { publicLink: boolean }) {
           <DialogHeader>
             <DialogTitle>Save your progress and leave?</DialogTitle>
             <DialogDescription>
-              Everything you have submitted so far is saved. The item on screen is not submitted yet. When you come back and log in,
-              you will continue from this item.
+              Everything you have submitted so far is saved. Your answers on the paragraph on screen are kept in this browser, so
+              come back on this device to keep them. When you come back and log in, you will continue from this paragraph.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

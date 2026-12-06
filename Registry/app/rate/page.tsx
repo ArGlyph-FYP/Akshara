@@ -52,7 +52,10 @@ export default async function RateHome() {
                 <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Closed</span>
               ) : next ? (
                 <Button asChild>
-                  <Link href={`/rate/${next.id}`}>{done === 0 ? "Start" : "Continue"}</Link>
+                  {/* Raters who sign in here (not through the study link) get the intro tour before their first paragraph too. */}
+                  <Link href={done === 0 && !s.user.training ? `/rate/intro?study=${st.id}` : `/rate/${next.id}`}>
+                    {done === 0 ? "Start" : "Continue"}
+                  </Link>
                 </Button>
               ) : (
                 <span className="inline-flex items-center gap-1 text-sm text-success">

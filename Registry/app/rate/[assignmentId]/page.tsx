@@ -62,6 +62,10 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
         total={form.length}
         block={block}
         blockChanged={block === 2 && !!prev && blockOf(prev) !== 2}
+        // Everything this rater has finished in the study, for the break prompt every few paragraphs.
+        rated={queue.items.filter((x) => x.status !== "pending").length}
+        // Raters who took the intro tour have just read the instructions: don't open them again.
+        openHelp={at === 0 && s.user.training !== "done"}
         title={study.title}
         instructions={study.instructions}
         overallScale={study.overallScale}

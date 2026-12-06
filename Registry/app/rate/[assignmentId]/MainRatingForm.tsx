@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, Minus, PanelRightClose, Plus, SquareDashedMousePointer, X } from "lucide-react";
+import Link from "next/link";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -36,6 +37,53 @@ const FLAG_PREFIX = "flag:";
 type Mark = Region & { uid: number };
 const toRegion = ({ uid, ...r }: Mark): Region => (void uid, r);
 
+/** A break prompt after every this many finished paragraphs (tired eyes drift; see the usability review). */
+const BREAK_EVERY = 20;
+
+/**
+ * Answers on a paragraph that isn't submitted yet, kept in this browser so a refresh, a closed tab or "Save & continue
+ * later" doesn't lose them. Removed on submit; old ones are cleared after DRAFT_DAYS.
+ */
+interface Draft {
+  v: 1;
+  savedAt: number;
+  /** Time spent on the paragraph so far, so durationMs leaves out the time away. */
+  elapsedMs: number;
+  overall: number | null;
+  legibility: number | null;
+  scores: Record<string, number>;
+  na: string[];
+  copyError: boolean;
+  unscorable: boolean;
+  unscorableReason: string;
+  lineGaps: { lines: number; affected: number } | null;
+  /** Which line gaps were tapped (only their count is submitted). */
+  gapMarks: number[];
+  regions: Mark[];
+  comment: string;
+}
+const DRAFT_PREFIX = "akshara.draft.";
+const DRAFT_DAYS = 30;
+
+function readDraft(key: string): Draft | null {
+  try {
+    const d = JSON.parse(localStorage.getItem(key) ?? "null") as Draft | null;
+    return d && d.v === 1 ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Drops drafts older than DRAFT_DAYS (paragraphs that were reassigned or never finished). */
+function pruneDrafts() {
+  try {
+    const cutoff = Date.now() - DRAFT_DAYS * 86_400_000;
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith(DRAFT_PREFIX) && (readDraft(k)?.savedAt ?? 0) < cutoff) localStorage.removeItem(k);
+    }
+  } catch {}
+}
+
 /** The study's rubric text and form wording, for the small components below. */
 const RubricCtx = createContext<FormRubric>(formRubric("si"));
 
@@ -55,6 +103,10 @@ export function MainRatingForm(props: {
   blockChanged: boolean;
   position: number;
   total: number;
+  /** Paragraphs this rater has finished in the study (for the break prompt). */
+  rated: number;
+  /** Open the instructions on arrival (first paragraph of a form, unless the rater just took the intro tour). */
+  openHelp: boolean;
   next: { href: string; imageSrc: string | null };
   title: string;
   instructions: string;
@@ -124,7 +176,106 @@ export function MainRatingForm(props: {
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [help, setHelp] = useState(props.position === 1);
+  const [help, setHelp] = useState(props.openHelp);
+
+  // Break prompt: after every BREAK_EVERY finished paragraphs, once per milestone (remembered on this device, so
+  // coming back from the break doesn't show it again).
+  const breakKey = `akshara.break.${props.studyId}`;
+  const [pause, setPause] = useState(false);
+  useEffect(() => {
+    if (props.rated === 0 || props.rated % BREAK_EVERY !== 0) return;
+    try {
+      if (localStorage.getItem(breakKey) === String(props.rated)) return;
+    } catch {}
+    setHelp(false);
+    setPause(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const breakSeen = () => {
+    try {
+      localStorage.setItem(breakKey, String(props.rated));
+    } catch {}
+  };
+  const endBreak = () => {
+    breakSeen();
+    setPause(false);
+    // The time in the prompt (or on the break) isn't time spent on this paragraph.
+    started.current = Date.now() - elapsedBefore.current;
+  };
+
+  // Unsent answers: restored from this browser on arrival, then kept up to date as the rater answers.
+  const draftKey = `${DRAFT_PREFIX}${props.assignmentId}`;
+  /** Time spent on this paragraph before the page was (re)loaded, from a draft. */
+  const elapsedBefore = useRef(0);
+  const [gapMarks, setGapMarks] = useState<number[]>([]);
+  /** Bumped on restore, so the line-gap question (which keeps its own taps) starts again from the draft. */
+  const [restoreGen, setRestoreGen] = useState(0);
+  const [draftReady, setDraftReady] = useState(false);
+  const submitted = useRef(false);
+  useEffect(() => {
+    pruneDrafts();
+    const d = readDraft(draftKey);
+    if (d) {
+      setOverall(d.overall);
+      setLegibility(d.legibility);
+      setScores(d.scores ?? {});
+      setNa(new Set(d.na ?? []));
+      setCopyError(!!d.copyError);
+      setUnscorable(!!d.unscorable);
+      setUnscorableReason(d.unscorableReason ?? "");
+      setLineGaps(d.lineGaps ?? null);
+      setGapMarks(d.gapMarks ?? []);
+      setRegions(d.regions ?? []);
+      nextUid.current = Math.max(0, ...(d.regions ?? []).map((r) => r.uid)) + 1;
+      setComment(d.comment ?? "");
+      elapsedBefore.current = Math.max(0, d.elapsedMs || 0);
+      started.current = Date.now() - elapsedBefore.current;
+      setRestoreGen((g) => g + 1);
+      // The language setting loads in the same pass, so read it here rather than from `ui`.
+      let en = false;
+      try {
+        en = localStorage.getItem("akshara.formLang") === "en";
+      } catch {}
+      toast((en && englishR ? englishR : formRubric(props.script)).ui.draftRestored);
+    }
+    setDraftReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!draftReady || submitted.current) return;
+    const empty =
+      overall === null &&
+      legibility === null &&
+      Object.keys(scores).length === 0 &&
+      na.size === 0 &&
+      !copyError &&
+      !unscorable &&
+      !unscorableReason.trim() &&
+      lineGaps === null &&
+      regions.length === 0 &&
+      !comment.trim();
+    try {
+      if (empty) return localStorage.removeItem(draftKey);
+      const d: Draft = {
+        v: 1,
+        savedAt: Date.now(),
+        elapsedMs: Date.now() - started.current,
+        overall,
+        legibility,
+        scores,
+        na: [...na],
+        copyError,
+        unscorable,
+        unscorableReason,
+        lineGaps,
+        gapMarks,
+        regions,
+        comment,
+      };
+      localStorage.setItem(draftKey, JSON.stringify(d));
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftReady, overall, legibility, scores, na, copyError, unscorable, unscorableReason, lineGaps, gapMarks, regions, comment]);
 
   const keyOf = Object.fromEntries(criteria.map((c) => [c.id, c.key]));
   /** A criterion's short name for raters: its code (Sinhala), or its label where codes are hidden (Tamil). */
@@ -308,6 +459,10 @@ export function MainRatingForm(props: {
       setBusy(false);
       return setError(res.error);
     }
+    submitted.current = true;
+    try {
+      localStorage.removeItem(draftKey);
+    } catch {}
     next();
   }
 
@@ -601,7 +756,7 @@ export function MainRatingForm(props: {
                 const q =
                   gaps && gaps.key === c.key ? (
                     <LineGapsQuestion
-                      key={c.id}
+                      key={`${c.id}-${restoreGen}`}
                       id={`q-${c.id}`}
                       code={choice.code}
                       label={choice.label}
@@ -613,8 +768,10 @@ export function MainRatingForm(props: {
                       text={gaps.text}
                       levelOf={gaps.level}
                       value={lineGaps}
-                      onChange={(v, level) => {
+                      marked={gapMarks}
+                      onChange={(v, level, marks) => {
                         setLineGaps(v);
+                        setGapMarks(marks);
                         if (level === null) setScores(({ [c.id]: _, ...rest }) => (void _, rest));
                         else setAnswer(c.id, level);
                       }}
@@ -715,6 +872,23 @@ export function MainRatingForm(props: {
           </Button>
         </section>
       </aside>
+
+      <Dialog open={pause} onOpenChange={(o) => !o && endBreak()}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{ui.breakTitle}</DialogTitle>
+            <DialogDescription className="leading-relaxed">{ui.breakBody(props.rated)}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/rate" onClick={breakSeen}>
+                {ui.breakLater}
+              </Link>
+            </Button>
+            <Button onClick={endBreak}>{ui.breakContinue}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={help} onOpenChange={setHelp}>
         {/* Header and start button stay put; only the middle scrolls, so the start button is always in view. */}
@@ -860,7 +1034,7 @@ function ScoreQuestion(props: {
 }
 
 /** The help dialog's short groups: a coloured card with a code badge, a title and one to three points each, plus the language switch. */
-function HelpGroups({ groups, onSwitchLang }: { groups: HelpGroup[]; onSwitchLang: (() => void) | null }) {
+export function HelpGroups({ groups, onSwitchLang }: { groups: HelpGroup[]; onSwitchLang: (() => void) | null }) {
   const { ui } = useContext(RubricCtx);
   const tint = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
   return (
@@ -1128,14 +1302,18 @@ function LineGapsQuestion(props: {
   text: NonNullable<ChoiceRubric["lineGaps"]>["text"];
   levelOf: (lines: number, affected: number) => number | null;
   value: { lines: number; affected: number } | null;
-  onChange: (v: { lines: number; affected: number } | null, level: number | null) => void;
+  /** The tapped gaps, when known (a restored draft); otherwise the first `affected` gaps. */
+  marked?: number[];
+  onChange: (v: { lines: number; affected: number } | null, level: number | null, marked: number[]) => void;
 }) {
   const { ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<number | null>(props.value?.lines ?? null);
   /** Tapped gaps: gap g lies between lines g and g + 1. Only their count is saved. */
-  const [marked, setMarked] = useState<Set<number>>(
-    () => new Set(Array.from({ length: props.value?.affected ?? 0 }, (_, i) => i + 1)),
+  const [marked, setMarked] = useState<Set<number>>(() =>
+    props.marked?.length === props.value?.affected
+      ? new Set(props.marked)
+      : new Set(Array.from({ length: props.value?.affected ?? 0 }, (_, i) => i + 1)),
   );
   const gaps = lines === null ? 0 : lines - 1;
   const level = lines === null ? null : props.levelOf(lines, marked.size);
@@ -1146,7 +1324,7 @@ function LineGapsQuestion(props: {
     setLines(l);
     setMarked(kept);
     const lv = l === null ? null : props.levelOf(l, kept.size);
-    props.onChange(lv === null || l === null ? null : { lines: l, affected: kept.size }, lv);
+    props.onChange(lv === null || l === null ? null : { lines: l, affected: kept.size }, lv, [...kept].sort((a, b) => a - b));
   };
   const setLineCount = (raw: number) => update(Number.isFinite(raw) ? Math.min(MAX_LINES, Math.max(1, Math.round(raw))) : null, marked);
   const toggle = (g: number) => {
