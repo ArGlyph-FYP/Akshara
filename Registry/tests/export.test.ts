@@ -104,6 +104,20 @@ describe("buildExport", () => {
     expect(loose.images.map((i) => i.sampleId).sort()).toEqual(["s1", "s3", "s4"]);
   });
 
+  it("treats the same code in another dataset as a different writer (withdrawal doesn't carry over)", () => {
+    // SI-002 withdrew in the initial dataset; a different SI-002 in a new dataset is unaffected.
+    const withNew = { ...data, samples: [...data.samples, sample("n2", "SI-002", { datasetId: "ds_new" })] };
+    const ids = buildExport(withNew, opts).images.map((i) => i.sampleId);
+    expect(ids).toContain("n2");
+    expect(ids).not.toContain("s2");
+    // And a withdrawal recorded in the new dataset only affects that dataset.
+    const withdrawnNew = { ...withNew, participants: [...withNew.participants, { ...participant("SI-001", "withdrawn"), datasetId: "ds_new" }, ] };
+    const both = { ...withdrawnNew, samples: [...withdrawnNew.samples, sample("n1", "SI-001", { datasetId: "ds_new" })] };
+    const out = buildExport(both, opts).images.map((i) => i.sampleId);
+    expect(out).toContain("s1");
+    expect(out).not.toContain("n1");
+  });
+
   it("filters by script and phase", () => {
     expect(buildExport(data, { ...opts, scripts: ["ta"] }).images.map((i) => i.sampleId)).toEqual(["s3"]);
     expect(buildExport(data, { ...opts, phases: ["pilot"], qcOnly: false }).images.map((i) => i.sampleId)).toEqual(["p1"]);
