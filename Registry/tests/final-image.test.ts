@@ -16,13 +16,22 @@ function png(dpi: number | null): Uint8Array {
 
 describe("parseFinalName", () => {
   it("reads the Research names and the Registry names", () => {
-    expect(parseFinalName("SIN_001-1.png")).toEqual({ code: "SI-001", script: "si", part: 1 });
-    expect(parseFinalName("C:\\x\\SIN_200-2.PNG")).toEqual({ code: "SI-200", script: "si", part: 2 });
-    expect(parseFinalName("si-7-2.png")).toEqual({ code: "SI-007", script: "si", part: 2 });
-    expect(parseFinalName("TA-012_1.jpg")).toEqual({ code: "TA-012", script: "ta", part: 1 });
+    expect(parseFinalName("SIN_001-1.png", "si")).toEqual({ code: "SI-001", script: "si", part: 1 });
+    expect(parseFinalName("C:\\x\\SIN_200-2.PNG", "si")).toEqual({ code: "SI-200", script: "si", part: 2 });
+    expect(parseFinalName("si-7-2.png", "si")).toEqual({ code: "SI-007", script: "si", part: 2 });
+    expect(parseFinalName("TA-012_1.jpg", "ta")).toEqual({ code: "TA-012", script: "ta", part: 1 });
+  });
+  it("takes the script from the dataset, not the prefix in the name", () => {
+    // The Tamil form prints "SI - 001" (sample index): in a Tamil dataset that is TA-001.
+    expect(parseFinalName("SI-001-1.png", "ta")).toEqual({ code: "TA-001", script: "ta", part: 1 });
+    expect(parseFinalName("SI_045-2.png", "ta")).toEqual({ code: "TA-045", script: "ta", part: 2 });
+    expect(parseFinalName("TA-012_1.jpg", "si")).toEqual({ code: "SI-012", script: "si", part: 1 });
+    expect(parseFinalName("001-2.png", "ta")).toEqual({ code: "TA-001", script: "ta", part: 2 });
   });
   it("rejects anything else", () => {
-    for (const n of ["SIN_001.png", "SIN_001-3.png", "S7AW6LK.png", "SIN_001-1.gif", "notes.txt"]) expect(parseFinalName(n)).toBeNull();
+    for (const n of ["SIN_001.png", "SIN_001-3.png", "S7AW6LK.png", "SIN_001-1.gif", "notes.txt", "img20260412-1.png", "SI-000-1.png"]) {
+      expect(parseFinalName(n, "ta")).toBeNull();
+    }
   });
 });
 

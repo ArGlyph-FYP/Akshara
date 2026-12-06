@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { act } from "@/lib/client-action";
 import { sampleLabel } from "@/lib/codes";
+import { formatDate } from "@/lib/dates";
 import { QC_LABEL, type SampleRow } from "@/lib/dataset-types";
 import type { Box } from "@/lib/form-split";
 import type { SampleStatus } from "@/lib/types";
@@ -21,8 +22,7 @@ import { deleteSamples, sampleDetail, setStatus, type SampleDetail } from "./sam
 import { changeFormCode } from "./upload-actions";
 import { recropSample } from "./upload-client";
 
-const when = (t: number | null) =>
-  t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
+const when = (t: number | null) => (t ? formatDate(t) : "—");
 
 export function SampleSheet({ row, onClose }: { row: SampleRow | null; onClose: () => void }) {
   const router = useRouter();

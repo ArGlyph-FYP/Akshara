@@ -19,10 +19,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { act } from "@/lib/client-action";
+import { formatDate } from "@/lib/dates";
 import type { Participant, Script } from "@/lib/types";
 import { issueCodes, purge, registerCode, reinstate, setConsent, setPhase, withdraw } from "./writers-actions";
 
-const day = (t: number | null) => (t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
+const day = (t: number | null) => (t ? formatDate(t) : "");
 
 export function WritersSheet({
   script,

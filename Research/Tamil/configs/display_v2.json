@@ -1,0 +1,13 @@
+{
+  "version": "display_v2",
+  "colour": "original ink colour: registered scan divided by the local paper colour (paper -> white); no tone, contrast or colour change",
+  "background": "white wherever step 03's soft mask is 0 (paper, box lines, printed text, dust)",
+  "extraction": "Tamil 03_extract (Sinhala 03 v2 method): box lines and print removed, writing outside the box kept (canvas: 260 px left/right, 300 px below, up to 14 px under the passage above)",
+  "frame_px": [
+    5100,
+    2550
+  ],
+  "placement": "box centre at the frame centre; paragraph top 120 px below the frame top; no resizing",
+  "unchanged": "stroke shape, width, colour, slant, size, line spacing, crossings-out, position relative to the box",
+  "names": "TA-xxx-1.png (paragraph 1, upper) and TA-xxx-2.png (paragraph 2, lower); 600 dpi stored"
+}
