@@ -185,6 +185,13 @@ export interface FormUi {
   part: string;
   note: string;
   ok: string;
+  /** Break prompt every few paragraphs: title, text (with the number rated so far), and its two buttons. */
+  breakTitle: string;
+  breakBody: (rated: number) => string;
+  breakContinue: string;
+  breakLater: string;
+  /** Toast when unsent answers on this paragraph are brought back from this device. */
+  draftRestored: string;
 }
 
 const SI: FormRubric = {
@@ -295,6 +302,11 @@ const SI: FormRubric = {
     part: "අකුරේ කොටස (අනිවාර්ය නොවේ)",
     note: "සටහන (අනිවාර්ය නොවේ)",
     ok: "හරි",
+    breakTitle: "කෙටි විවේකයක් ගන්න",
+    breakBody: (n) => `ඔබ මේ වන විට ඡේද ${n}ක් ඇගයුවා. නැවුම් ඇසකින් බැලීමට, ඉදිරියට යාමට පෙර මිනිත්තු 5–10ක විවේකයක් ගන්න. ඔබ ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත.`,
+    breakContinue: "ඇගයීම දිගටම කරන්න",
+    breakLater: "පසුව දිගටම කරන්නම්",
+    draftRestored: "මෙම ඡේදයට ඔබ කලින් දුන් පිළිතුරු නැවත ලබා දුන්නා.",
   },
 };
 
@@ -521,6 +533,11 @@ const TA: FormRubric = {
     part: "எழுத்தின் பகுதி (கட்டாயமில்லை)",
     note: "குறிப்பு (கட்டாயமில்லை)",
     ok: "சரி",
+    breakTitle: "சிறிது ஓய்வு எடுங்கள்",
+    breakBody: (n) => `நீங்கள் இதுவரை ${n} பந்திகளை மதிப்பிட்டுள்ளீர்கள். கண்களுக்கு ஓய்வு தர, தொடர்வதற்கு முன் 5–10 நிமிடங்கள் இடைவேளை எடுங்கள். நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன.`,
+    breakContinue: "மதிப்பீட்டைத் தொடருங்கள்",
+    breakLater: "பின்னர் தொடர்கிறேன்",
+    draftRestored: "இந்தப் பந்திக்கு நீங்கள் முன்பு அளித்த பதில்கள் மீட்டெடுக்கப்பட்டன.",
   },
 };
 
@@ -611,6 +628,11 @@ const TA_EN: FormRubric = {
     part: "Letter part (optional)",
     note: "Note (optional)",
     ok: "OK",
+    breakTitle: "Time for a short break",
+    breakBody: (n) => `You have rated ${n} paragraphs so far. Rest your eyes for 5–10 minutes before going on. Everything you submitted is saved.`,
+    breakContinue: "Keep rating",
+    breakLater: "Continue later",
+    draftRestored: "Your earlier answers on this paragraph were brought back.",
   },
 };
 
