@@ -4,12 +4,14 @@
  *
  * - Example crops are the Stronger / Weaker pairs already in "Rubric for Sinhala Scripts – Sinhala version v2"
  *   (pilot writers W01–W17), exported to public/rubric/si/*.webp. Captions are the rubric's own captions.
- * - Term meanings (`terms`) are a FIRST DRAFT written for the app: a native reader must proofread them, and they
- *   should go into the rubric document too, so the paper and the app say the same thing.
+ * - Term meanings (`terms`) are no longer shown in the app (7 Dec 2026: pilot readers wanted only short "how to rate"
+ *   lines and examples). They are kept here as wording for the rubric document.
+ * - `HOW_TO` holds the short, plain "how to rate" lines the panel shows instead of the long "what to judge" text.
+ *   FIRST DRAFT: a native reader must proofread them.
  * - A8b has no example yet (same gap as the rubric document).
  */
 
-export const GUIDE_VERSION = "si-guide-1";
+export const GUIDE_VERSION = "si-guide-3";
 
 export interface GuideTerm {
   term: string;
@@ -32,7 +34,10 @@ export interface GuideExample {
 }
 
 export interface CriterionGuide {
+  /** Not shown in the app since 7 Dec 2026 (kept as wording for the rubric document). */
   terms: GuideTerm[];
+  /** Short, plain "how to rate" lines, shown first in the panel. */
+  howTo?: string[];
   examples: GuideExample[];
   /** Shown when a criterion has no example yet. */
   pending?: string;
@@ -41,6 +46,7 @@ export interface CriterionGuide {
 /** Section labels of the guide panel. */
 export interface GuideUi {
   terms: string;
+  howTo: string;
   lookFor: string;
   examples: string;
   stronger: string;
@@ -52,6 +58,7 @@ export interface GuideUi {
 
 export const GUIDE_UI: GuideUi = {
   terms: "වචනවල තේරුම",
+  howTo: "ලකුණු දෙන්නේ කොහොමද",
   lookFor: "බලන්නේ කුමක්ද",
   examples: "උදාහරණ",
   stronger: "වඩා හොඳ",
@@ -67,7 +74,7 @@ const TERM_SANDHI: GuideTerm = { term: "සන්ධි", meaning: "අකුර
 const TERM_INNER: GuideTerm = { term: "ඇතුළත ඉඩ", meaning: "අකුරේ වළල්ලක් හෝ ඇසක් ඇතුළත ඇති හිස් (සුදු) ඉඩ." };
 const TERM_BODY: GuideTerm = {
   term: "ප්‍රධාන කොටස (main body)",
-  meaning: "අකුරේ වටකුරු පාදම කොටස; පේළිය මත පිහිටන, අකුරේ මැද කොටස. උස සසඳන්නේ මෙයට සාපේක්ෂවයි.",
+  meaning: "පේළිය මත පිහිටන අකුරේ මැද කොටස (උඩට හෝ පහළට යන කොටස් නොවේ). උස සසඳන්නේ මෙයට සාපේක්ෂවයි.",
 };
 
 export const SI_GUIDE: Record<string, CriterionGuide> = {
@@ -95,7 +102,7 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
   },
   a2: {
     terms: [
-      { term: "වක්‍ර", meaning: "අකුරේ වටකුරු, නැමුණු රේඛා." },
+      { term: "වක්‍ර (round)", meaning: "අකුරේ රවුම්, නැමුණු කොටස්. ඒවා රවුම් සහ පිරුණු ලෙස පෙනිය යුතුය; පරිපූර්ණ රවුම් විය යුතු නැත." },
       { term: "පළල", meaning: "අකුරේ වම් කෙළවරේ සිට දකුණු කෙළවරට ඇති දුර. අකුර පටු වී (තෙරපී) හෝ පළලට ඇදී නොතිබිය යුතුය." },
       TERM_SANDHI,
       { term: "සමබරතාව", meaning: "අකුරේ වටකුරු කොටස් එකිනෙකට ගැළපෙන ප්‍රමාණයෙන් තිබීම; එක් කොටසක් අනෙක් ඒවාට වඩා බොහෝ විශාල හෝ බර නොවීම." },
@@ -122,13 +129,13 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
   a3: {
     terms: [
       TERM_BODY,
-      { term: "ඉහළට යන කොටස්", meaning: "ප්‍රධාන කොටසට ඉහළින් නැඟී යන අකුරේ රේඛා." },
+      { term: "උඩට යන කොටස්", meaning: "ප්‍රධාන කොටසට ඉහළින් නැඟී යන අකුරේ කොටස්." },
       {
-        term: "වලිග",
+        term: "වලිග (පහළට යන කොටස්)",
         meaning:
           "ප්‍රධාන කොටසට පහළින් (පේළියට පහළට) යන අකුරේ රේඛා. පහත “සමානුපාතය” උදාහරණයේ කොළ ඉරිවලට පහළින්, අළු කඩ ඉර දෙසට යන කොටස් වලිග වේ.",
       },
-      { term: "සමානුපාතික", meaning: "ප්‍රධාන කොටසට සාපේක්ෂව ඉතා දිග හෝ ඉතා කෙටි නොවී, ගැළපෙන ප්‍රමාණයෙන් තිබීම." },
+      { term: "සමානුපාතික (proportion)", meaning: "ගැළපෙන ප්‍රමාණයෙන් තිබීම: ප්‍රධාන කොටසට සාපේක්ෂව ඉතා දිග හෝ ඉතා කෙටි නොවීම." },
     ],
     examples: [
       {
@@ -162,10 +169,10 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
   },
   a5: {
     terms: [
-      { term: "පිලි සහ ලකුණු", meaning: "අකුරට එකතු කරන ලකුණු: ඇලපිල්ල, ඉස්පිල්ල, පාපිල්ල, කොම්බුව, හල් කිරීම, යංශය, රකාරාංශය ආදිය." },
+      { term: "පිල්ලම් (පිලි) සහ ලකුණු", meaning: "අකුරට එකතු කරන ලකුණු: ඇලපිල්ල, ඉස්පිල්ල, පාපිල්ල, කොම්බුව, හල් කිරීම, යංශය, රකාරාංශය ආදිය." },
       { term: "පාවී", meaning: "ලකුණ අකුරෙන් ඈත් වී, තනිව පාවෙන්නාක් මෙන් පිහිටීම." },
       { term: "හිර වී", meaning: "ලකුණ අකුරට ඉතා ළං වී, අකුර සමඟ තද වී හෝ මිශ්‍ර වී තිබීම." },
-      { term: "දිගු / කෙටි පිලි", meaning: "උදා: කි / කී, කු / කූ, කෙ / කේ. දිගු ආකාරය කෙටි ආකාරයෙන් පැහැදිලිව වෙනස්ව පෙනිය යුතුය." },
+      { term: "දිගු / කෙටි පිල්ලම්", meaning: "උදා: කි / කී, කු / කූ, කෙ / කේ. දිගු ආකාරය කෙටි ආකාරයෙන් පැහැදිලිව වෙනස්ව පෙනිය යුතුය." },
     ],
     examples: [
       {
@@ -221,7 +228,10 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
     ],
   },
   a6c: {
-    terms: [{ term: "පේළි යුගලය", meaning: "එකිනෙකට යාබද පේළි දෙකක් සහ ඒ දෙක අතර ඇති ඉඩ. පේළි 6ක ඡේදයක පේළි යුගල 5ක් ඇත." }],
+    terms: [
+      { term: "පේළි අතර ඉඩ (line spacing)", meaning: "එක් පේළියක් සහ ඊළඟ පේළිය අතර ඇති හිස් ඉඩ." },
+      { term: "පේළි යුගලය", meaning: "එකිනෙකට යාබද පේළි දෙකක් සහ ඒ දෙක අතර ඇති ඉඩ. පේළි 6ක ඡේදයක පේළි යුගල 5ක් ඇත." },
+    ],
     examples: [
       {
         title: "පේළි තුනක කොටසක්",
@@ -232,7 +242,7 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
   },
   a7: {
     terms: [
-      { term: "රේඛාව (stroke)", meaning: "පෑන කඩදාසියෙන් ඔසවන්නේ නැතිව, එක් වරකට ඇඳෙන කොටස." },
+      { term: "රේඛාව (stroke)", meaning: "පෑන කඩදාසියෙන් ඔසවන්නේ නැතිව, එක් වරකට ඇඳෙන ඉර. ලියූ පේළියක් (line of text) නොවේ." },
       { term: "ස්ථාවර බව", meaning: "රේඛාව වෙව්ලීමක් හෝ රැළි නැතිව, සුමටව සහ පාලනය වී ගමන් කිරීම." },
       {
         term: "නිමාව",
@@ -255,7 +265,7 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
   },
   a8a: {
     terms: [
-      { term: "ඇලවීම (slant)", meaning: "අකුරු වමට හෝ දකුණට ඇල වී (නැඹුරු වී) ඇති ආකාරය." },
+      { term: "ඇලවීම (slant / italic)", meaning: "italic අකුරු වගේ, අකුරු වමට හෝ දකුණට ඇල වී (නැඹුරු වී) ඇති ආකාරය." },
       { term: "ස්ථාවර ඇලවීම", meaning: "ඡේදය පුරාම එකම දිශාවට, එකම ප්‍රමාණයෙන් ඇල වීම. මෙය දෝෂයක් නොවේ; වෙනස් වීම පමණක් සලකන්න." },
     ],
     examples: [
@@ -266,7 +276,7 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
       },
       {
         title: "සටහන",
-        plain: [{ shot: img("a8a-steady-slant", 1400, 147), note: "ස්ථිරව ඇල වූ ලිවීම දෝෂයක් නොවේ (මට්ටම 0: නැත)" }],
+        plain: [{ shot: img("a8a-steady-slant", 1400, 147), note: "ස්ථිරව ඇල වූ ලිවීම දෝෂයක් නොවේ (විශිෂ්ටයි)" }],
       },
     ],
   },
@@ -280,4 +290,61 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
   },
 };
 
-export const siGuide = (key: string): CriterionGuide | null => SI_GUIDE[key] ?? null;
+/** Short "how to rate" lines per criterion (plain words; draft, native check needed). */
+const HOW_TO: Record<string, string[]> = {
+  a1: [
+    "එක් එක් අකුරේ ඇස, වළලු, ගැට, කොක්ක වැනි කොටස් සියල්ල ඇඳ ඇත්දැයි බලන්න.",
+    "කොටස් නැති හෝ අඩකින් නතර වූ අකුරු වැඩි නම් අඩු ලකුණක් දෙන්න.",
+    "සරල කර ලියූ නමුත් සම්පූර්ණ අකුරු හරි.",
+  ],
+  a2: [
+    "අකුරු හොඳ හැඩයකින් ලියා තිබේද බලන්න: වක්‍ර රවුම් (round) ද, අකුරු ඉතා පටු හෝ පළල නැද්ද?",
+    "පැතලි, උල් හෝ ඇද වූ අකුරු වැඩි නම් අඩු ලකුණක් දෙන්න.",
+    "පරිපූර්ණ රවුම් විය යුතු නැත.",
+  ],
+  a3: [
+    "අකුරුවල මැද කොටසේ උස මුළු ඡේදයේම සමානද බලන්න.",
+    "උඩට යන සහ පහළට යන කොටස් (වලිග) ඉතා දිග හෝ ඉතා කෙටි නම් අඩු ලකුණක් දෙන්න.",
+    "ලොකු හෝ පොඩි අත්අකුරු එයින්ම වරදක් නොවේ.",
+  ],
+  a4: [
+    "පේළි කෙළින් හරහා යනවාද, අකුරු එකම මට්ටමක සිටිනවාද බලන්න.",
+    "පේළි ඉහළට හෝ පහළට ඇල වී, රැළි ගැසී ඇත්නම් අඩු ලකුණක් දෙන්න.",
+    "වලිග සහ පාපිල්ල පේළියෙන් පහළට යාම සාමාන්‍යයි.",
+  ],
+  a5: [
+    "පිල්ලම් (උදා: කි, කු, කා, කෙ, ක්) අකුරට හරියට සම්බන්ධ කර, හරි තැනක, හරි ප්‍රමාණයෙන් ලියා ඇත්දැයි බලන්න.",
+    "දිගු පිල්ලම (කී, කූ) කෙටි පිල්ලමෙන් (කි, කු) වෙනස්ව පෙනේදැයි බලන්න.",
+    "පිල්ලම් අකුරෙන් ඈත් වී, හිර වී හෝ අපැහැදිලි නම් අඩු ලකුණක් දෙන්න.",
+  ],
+  a6: [
+    "ලියන්නාගේම සාමාන්‍ය ඉඩ සමඟ සසඳන්න.",
+    "ඉඩ පැහැදිලිවම ඉතා කුඩා (ස්පර්ශ වන) හෝ ඉතා විශාල තැන් ගණන් කරන්න: නැත, තැන් 1–2 (කලාතුරකින්), 3–5 (තැන් කිහිපයක), 6+ (බොහෝ තැන්වල).",
+    "නිවැරදි ගණන ලිවීම අවශ්‍ය නැත; මට්ටම පමණක් තෝරන්න.",
+  ],
+  a6a: ["එකම වචනයක අකුරු එකිනෙක ස්පර්ශ වෙනවාද, නැත්නම් වචනය කෑලි දෙකක් වගේ ඈත් වී ඇත්ද බලන්න."],
+  a6b: ["වචන දෙකක් එකට ඇලී ඇත්ද, නැත්නම් සමහර වචන අතර ඉඩ අනෙක් ඒවාට වඩා ගොඩක් වැඩිද බලන්න."],
+  a6c: [
+    "එක් පේළියක් සහ ඊළඟ පේළිය අතර ඉඩ බලන්න.",
+    "පේළි එකිනෙක ස්පර්ශ වන, හිර වූ හෝ ඉඩ අසමාන පේළි යුගල කීයද බලන්න.",
+    "උදා: පේළි 6ක (පේළි යුගල 5ක) ඡේදයක 1ක් → කලාතුරකින්; 2–3ක් → තැන් කිහිපයක; 4–5ක් → බොහෝ තැන්වල.",
+  ],
+  a7: [
+    "මෙහි “රේඛා” යනු පේළි නොව, පෑනෙන් අඳින ඉරි ය.",
+    "ඉරි නොසැලී සුමටව ගොස්, පිළිවෙළට පටන් ගෙන ඉවර කර ඇත්දැයි බලන්න.",
+    "වෙව්ලන ඉරි හෝ නොසැලකිල්ලෙන් ඉවර කළ අග වැඩි නම් අඩු ලකුණක් දෙන්න. පෑනේ තද බව හෝ ඉරේ ඝනකම නොසලකන්න.",
+  ],
+  a8a: [
+    "අකුරු ඇල වී ඇති ආකාරය (italic වගේ) මුළු ඡේදයේම එක හා සමානද බලන්න.",
+    "ස්ථිරව ඇල වූ ලිවීම වරදක් නොවේ; වචනයෙන් වචනයට ඇලවීම වෙනස් වේ නම් පමණක් අඩු ලකුණක් දෙන්න.",
+  ],
+  a8b: [
+    "එකම අකුර මුළු ඡේදයේම එකම විදිහට ලියා ඇත්දැයි බලන්න.",
+    "එකම අකුර වෙනස් ආකාර දෙකකින් ලියා ඇත්නම් අඩු ලකුණක් දෙන්න.",
+  ],
+};
+
+export const siGuide = (key: string): CriterionGuide | null => {
+  const g = SI_GUIDE[key];
+  return g ? { ...g, howTo: HOW_TO[key] } : null;
+};

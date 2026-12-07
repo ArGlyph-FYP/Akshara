@@ -1,0 +1,29 @@
+{
+  "version": "display_v3",
+  "parent_version": "display_v2",
+  "source_pages": 200,
+  "paragraph_images": 400,
+  "frame_px": [
+    5100,
+    2550
+  ],
+  "pad_top_px": 120,
+  "colour": "Retained original-extraction RGB; recovery uses verified corrected scan pixels; no recolouring",
+  "placement": "Frozen box-centre alignment and paragraph-top placement; no resizing, deskewing or slant/size normalization",
+  "cleanup": {
+    "method": "h1p0_m22_w4p0",
+    "parameters": {
+      "id": "h1p0_m22_w4p0",
+      "halo": 1.0,
+      "margin": 0.22,
+      "toner_halo": 4.0
+    },
+    "inference_digest": "a0c4cf3abf2512628104604eb386d3c586b58b3d9d6fd6efaf97c74c8afbb86e",
+    "boosted_model_sha256": "e54018a0cab34799d1ade4b4b049b1233eb728682bce84773d9f4e5615fd0a43"
+  },
+  "upstream_checkpoints": "Verified registration, original extraction and accepted 200-page cleanup are reused",
+  "paragraphs": "Fresh canvases from cleaned page RGB; existing cuts, extents, component membership, far-mark decisions and anonymous IDs retained",
+  "new_source_pixel_assignment": "Nearest original solid-ink label within 5 px; prior crop allowance 3 px",
+  "sample_key_exported": false,
+  "accepted_page_checkpoint": "data/02_intermediate/experiments/box_lines_precision_2026-12-06/candidate"
+}
