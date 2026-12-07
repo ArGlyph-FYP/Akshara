@@ -8,8 +8,9 @@ import type { Option } from "@/lib/rubric/si";
 import { cn } from "@/lib/utils";
 
 /**
- * Side panel opened from "බලන්න" next to a criterion: key words with plain meanings, what to judge, Stronger / Weaker
- * example crops and the option list. Non-modal on purpose, so the rater can keep zooming and panning the scan beside it
+ * Side panel opened from "බලන්න" next to a criterion: a few short "how to rate" lines and Stronger / Weaker example
+ * crops (since the 7 Dec 2026 pilot: no word list and no long text; the options are on the form as cards). Without
+ * how-to lines it falls back to the full "what to judge" text and the option list. Non-modal on purpose, so the rater can keep zooming and panning the scan beside it
  * (on a wide screen the panel covers only the form column). It closes with ✕ or Esc, not by touching the scan.
  */
 export function CriterionGuidePanel(props: {
@@ -47,25 +48,22 @@ export function CriterionGuidePanel(props: {
         </SheetHeader>
 
         <div className="space-y-5 p-4 text-xs leading-relaxed">
-          {g && g.terms.length > 0 && (
+          {g?.howTo && g.howTo.length > 0 ? (
             <section>
-              <h3 className="mb-1.5 text-sm font-semibold">{props.ui.terms}</h3>
-              <dl className="space-y-1.5 rounded-lg border border-primary/20 bg-brand-soft p-2.5">
-                {g.terms.map((t) => (
-                  <div key={t.term}>
-                    <dt className="inline font-semibold">{t.term}</dt>
-                    <dd className="inline"> — {t.meaning}</dd>
-                  </div>
+              <h3 className="mb-1.5 text-sm font-semibold">{props.ui.howTo}</h3>
+              <ul className="list-disc space-y-1 rounded-lg border border-primary/20 bg-brand-soft p-2.5 pl-6 text-[13px]">
+                {g.howTo.map((line) => (
+                  <li key={line}>{line}</li>
                 ))}
-              </dl>
+              </ul>
+            </section>
+          ) : (
+            <section>
+              <h3 className="mb-1.5 text-sm font-semibold">{props.ui.lookFor}</h3>
+              <p className="whitespace-pre-line">{props.lookFor}</p>
+              {props.notJudged && <p className="mt-2 text-muted-foreground">{props.notJudged}</p>}
             </section>
           )}
-
-          <section>
-            <h3 className="mb-1.5 text-sm font-semibold">{props.ui.lookFor}</h3>
-            <p className="whitespace-pre-line">{props.lookFor}</p>
-            {props.notJudged && <p className="mt-2 text-muted-foreground">{props.notJudged}</p>}
-          </section>
 
           {g && (g.examples.length > 0 || g.pending) && (
             <section>
@@ -84,7 +82,7 @@ export function CriterionGuidePanel(props: {
             </section>
           )}
 
-          {props.options.length > 0 && (
+          {props.options.length > 0 && !g?.howTo?.length && (
             <section>
               <h3 className="mb-1.5 text-sm font-semibold">{props.ui.options}</h3>
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-muted/60 p-2.5">

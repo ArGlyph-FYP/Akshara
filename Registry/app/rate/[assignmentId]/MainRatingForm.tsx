@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, Minus, PanelRightClose, Plus, SquareDashedMousePointer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, Minus, PanelRightClose, Plus, SquareDashedMousePointer, X } from "lucide-react";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { formRubric, formRubricEnglish, type ChoiceExamples, type ChoiceRubric, type FormRubric, type HelpGroup, type Hint } from "@/lib/rubric/form";
+import { formRubric, formRubricEnglish, type ChoiceExamples, type ChoiceRubric, type FormRubric, type HelpGroup, type Hint, type RubricOverview } from "@/lib/rubric/form";
 import { BAND_RANGES, bandIndex, type Bands, type Option } from "@/lib/rubric/si";
 import type { Region, Scale, Script } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -92,8 +92,8 @@ export function MainRatingForm(props: {
   /** Tamil C7: the number of lines and of affected line gaps the rater wrote (their level goes into `scores`). */
   const [lineGaps, setLineGaps] = useState<{ lines: number; affected: number } | null>(null);
   /**
-   * Worst-first level questions (Tamil): show each level with what it means, as cards, so raters read the definition
-   * before they choose. On by default for the first two paragraphs, then one compact row; the rater's own choice of
+   * Level questions (Tamil and, since the Dec 2026 pilot, Sinhala): show each level with what it means, as cards, so
+   * raters read the definition before they choose. On by default for the first two paragraphs, then one compact row; the rater's own choice of
    * the toggle is remembered on this device.
    */
   const [meanings, setMeanings] = useState(props.position <= 2);
@@ -126,6 +126,7 @@ export function MainRatingForm(props: {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [help, setHelp] = useState(props.position === 1);
+  const [overviewOpen, setOverviewOpen] = useState(false);
 
   const keyOf = Object.fromEntries(criteria.map((c) => [c.id, c.key]));
   /** A criterion's short name for raters: its code (Sinhala), or its label where codes are hidden (Tamil). */
@@ -203,7 +204,7 @@ export function MainRatingForm(props: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("input, textarea, select, [role=combobox]")) return;
-      if (e.key === "d") setDrawMode((v) => !v);
+      if (e.key === "d" && R.boxTool !== false) setDrawMode((v) => !v);
       if (e.key === "m") setDrawMode(false);
       if (e.key === "Escape") {
         setDrawMode(false);
@@ -362,6 +363,11 @@ export function MainRatingForm(props: {
               <Languages /> {ui.switchLang}
             </Button>
           )}
+          {R.overview && (
+            <Button variant="outline" size="sm" className="h-7 shrink-0 text-xs" onClick={() => setOverviewOpen(true)}>
+              <BookOpen /> {R.overview.button}
+            </Button>
+          )}
           <Button variant="ghost" size="icon-sm" aria-label={ui.help} onClick={() => setHelp(true)}>
             <Info />
           </Button>
@@ -372,6 +378,7 @@ export function MainRatingForm(props: {
             {ui.blockChanged}
           </p>
         )}
+        {R.boxTool !== false && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-1.5">
           <div className="flex rounded-md border p-0.5" role="radiogroup" aria-label="Tool">
             <button
@@ -434,6 +441,7 @@ export function MainRatingForm(props: {
             </div>
           )}
         </div>
+        )}
         {drawMode && (
           <div className="shrink-0 space-y-1.5 rounded-lg border bg-card p-2">
             <p className="text-xs font-medium">{ui.drawPrompt}</p>
@@ -586,7 +594,7 @@ export function MainRatingForm(props: {
             <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
               {/* At least 16rem wide, so in the narrow side panel the toggle drops below the text instead of squeezing it. */}
               <p className="min-w-[16rem] flex-1 text-xs text-muted-foreground">{R.criteriaIntro}</p>
-              {R.choices?.worstFirst && (
+              {R.choices && (
                 <Button variant="outline" size="sm" className="h-8 shrink-0 text-xs" aria-pressed={meanings} onClick={toggleMeanings}>
                   {meanings ? ui.meaningsHide : ui.meaningsShow}
                 </Button>
@@ -760,6 +768,8 @@ export function MainRatingForm(props: {
         </DialogContent>
       </Dialog>
 
+      {R.overview && <OverviewDialog open={overviewOpen} onOpenChange={setOverviewOpen} overview={R.overview} showCodes={R.showCodes} />}
+
       {/* Phones only: look at the scan while answering. */}
       {scanDock ? (
         <section
@@ -866,6 +876,55 @@ function ScoreQuestion(props: {
 }
 
 /** The help dialog's short groups: a coloured card with a code badge, a title and one to three points each, plus the language switch. */
+/** The whole rubric on one screen: one plain line per question (form order), then the answer scales. */
+function OverviewDialog(props: { open: boolean; onOpenChange: (v: boolean) => void; overview: RubricOverview; showCodes: boolean }) {
+  const o = props.overview;
+  return (
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader className="shrink-0 border-b px-4 pt-4 pr-12 pb-3">
+          <DialogTitle>{o.title}</DialogTitle>
+          <DialogDescription>{o.intro}</DialogDescription>
+        </DialogHeader>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 text-sm">
+          <ul className="divide-y rounded-lg border">
+            {o.rows.map((r) => (
+              <li key={r.code} className="flex gap-3 px-3 py-2">
+                {props.showCodes && <span className="w-9 shrink-0 font-mono text-xs leading-6 text-muted-foreground">{r.code}</span>}
+                <div className="min-w-0">
+                  <p className="font-semibold">{r.label}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{r.line}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {o.scales.map((s) => (
+              <div key={s.title} className="rounded-lg bg-muted/60 p-2.5 text-xs">
+                <p className="mb-1.5 font-semibold">{s.title}</p>
+                <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
+                  {s.items.map((it) => (
+                    <div key={it.name} className="contents">
+                      <span className="font-medium tabular-nums">{it.name}</span>
+                      <span>{it.line}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{o.note}</p>
+        </div>
+        <DialogFooter className="mx-0 mb-0 shrink-0">
+          <Button className="w-full" onClick={() => props.onOpenChange(false)}>
+            {o.close}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function HelpGroups({ groups, onSwitchLang }: { groups: HelpGroup[]; onSwitchLang: (() => void) | null }) {
   const { ui } = useContext(RubricCtx);
   const tint = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
@@ -963,12 +1022,12 @@ function LevelQuestion(props: {
   onNa: () => void;
   /** One of the A6 sub-questions (indented under the A6 heading). */
   sub?: boolean;
-  /** Worst-first scales: show each level as a card with what it means, instead of one row of names. */
+  /** Show each level as a card with what it means, instead of one row of names (Tamil and Sinhala). */
   detailed?: boolean;
 }) {
   const { ui, choices, showCodes } = useContext(RubricCtx);
   const worstFirst = !!choices?.worstFirst;
-  const cards = worstFirst && !!props.detailed;
+  const cards = !!props.detailed;
   const [open, setOpen] = useState(false);
   const guide = choices?.guide ?? null;
   const chosen = props.options.find((o) => o.value === props.value);
@@ -1028,8 +1087,12 @@ function LevelQuestion(props: {
                   on ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50",
                 )}
               >
-                {/* Red (worst) to green (best), the same colours as the scale bar. */}
-                <span aria-hidden className="w-1.5 shrink-0" style={{ background: scaleColor(i, props.options.length) }} />
+                {/* Red (worst) to green (best), the same colours as the scale bar; Sinhala lists the best option first. */}
+                <span
+                  aria-hidden
+                  className="w-1.5 shrink-0"
+                  style={{ background: scaleColor(worstFirst ? i : props.options.length - 1 - i, props.options.length) }}
+                />
                 <span className="min-w-0 flex-1 py-1.5 pr-2">
                   <span className="font-semibold">{o.name}</span>
                   <span className={cn("block leading-snug", on ? "text-primary-foreground/90" : "text-muted-foreground")}>{o.description}</span>
