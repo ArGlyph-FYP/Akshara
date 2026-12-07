@@ -1,4 +1,5 @@
 import type { Criterion, Script } from "../types";
+import { plainText } from "./bold";
 import { COUNT_NAMES_EN, LEVEL_NAMES_EN, CRITERIA as SI_CRITERIA, RUBRIC_VERSION as SI_RUBRIC_VERSION } from "./si";
 import { CRITERIA as TA_CRITERIA, RUBRIC_VERSION as TA_RUBRIC_VERSION } from "./ta";
 
@@ -27,7 +28,7 @@ export function rubricCriteria(script: Script): Criterion[] {
         key: c.key,
         labelEn: `${c.code} ${c.labelEn}`,
         labelLocal: c.label,
-        description: c.lookFor,
+        description: plainText(c.lookFor),
         scaleMin: count ? 0 : 1,
         scaleMax: count ? 3 : 5,
         levels: count ? [...COUNT_NAMES_EN] : LEVELS_LOW_FIRST,

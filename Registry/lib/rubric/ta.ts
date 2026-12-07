@@ -72,13 +72,13 @@ export const CRITERIA: TaCriterion[] = [
     question: "எழுத்துகளின் உறுப்புகள் முழுமையாகவும் அவற்றின் தனித்துவமான வடிவங்கள் தெளிவாகவும் அமைந்துள்ளனவா?",
     questionEn: "Are the letters complete and clearly formed, with their distinctive shapes preserved?",
     lookFor:
-      "Whether each letter has its conventional parts and balanced curves, loops and openings, using accepted adult forms rather than a printed font. Look for: a small end stroke or curve left out (for example in க, ச, த); a squeezed or distorted loop that makes the letter look like another (ண → ன, ல → வ, ழ → ம; the arrow shows a possible misreading, not an equivalence); an extra line or curve (for example in ம).",
+      "Whether each letter has its conventional parts and balanced curves, loops and openings, using accepted adult forms rather than a printed font. Look for: **a small end stroke or curve left out** (for example in க, ச, த); **a squeezed or distorted loop that makes the letter look like another** (ண → ன, ல → வ, ழ → ம; the arrow shows a possible misreading, not an equivalence); **an extra line or curve** (for example in ம).",
     notJudged:
-      "Not judged here: sign placement (Pulli and vowel-sign placement), size (Letter size and proportion), stroke tidiness (Stroke neatness), a letter written correctly but in different ways (Consistency of style) or whether a letter can be read (Legibility). A different letter written correctly is not rated; the team checks copying.",
+      "**Not judged here:** sign placement (Pulli and vowel-sign placement), size (Letter size and proportion), stroke tidiness (Stroke neatness), a letter written correctly but in different ways (Consistency of style) or whether a letter can be read (Legibility). **A different letter written correctly is not rated**; the team checks copying.",
     lookForTa:
-      "ஒவ்வொரு எழுத்துக்கும் அதற்குரிய உறுப்புகளும் சமநிலையான வளைவுகள், சுழிகள், திறப்புகளும் உள்ளனவா என்பதைப் பாருங்கள்; அச்சு எழுத்துருவை அல்ல, வயது வந்தோரின் ஏற்கப்பட்ட கையெழுத்து வடிவங்களை அடிப்படையாகக் கொள்ளுங்கள். கவனிக்க: விடுபட்ட சிறிய முடிவுக் கோடு அல்லது வளைவு (எ.கா. க, ச, த); எழுத்தை வேறு எழுத்துப் போலக் காட்டும் நெருக்கப்பட்ட அல்லது சிதைந்த சுழி (ண → ன, ல → வ, ழ → ம; அம்புக்குறி சாத்தியமான தவறான வாசிப்பைக் காட்டுகிறது, இரண்டும் ஒன்று என்பதை அல்ல); தேவையற்ற கூடுதல் கோடு அல்லது வளைவு (எ.கா. ம-வில்).",
+      "ஒவ்வொரு எழுத்துக்கும் அதற்குரிய உறுப்புகளும் சமநிலையான வளைவுகள், சுழிகள், திறப்புகளும் உள்ளனவா என்பதைப் பாருங்கள்; அச்சு எழுத்துருவை அல்ல, வயது வந்தோரின் ஏற்கப்பட்ட கையெழுத்து வடிவங்களை அடிப்படையாகக் கொள்ளுங்கள். கவனிக்க: **விடுபட்ட சிறிய முடிவுக் கோடு அல்லது வளைவு** (எ.கா. க, ச, த); **எழுத்தை வேறு எழுத்துப் போலக் காட்டும் நெருக்கப்பட்ட அல்லது சிதைந்த சுழி** (ண → ன, ல → வ, ழ → ம; அம்புக்குறி சாத்தியமான தவறான வாசிப்பைக் காட்டுகிறது, இரண்டும் ஒன்று என்பதை அல்ல); **தேவையற்ற கூடுதல் கோடு அல்லது வளைவு** (எ.கா. ம-வில்).",
     notJudgedTa:
-      "இங்கு மதிப்பிடாதவை: குறிகளின் இடம் (“புள்ளி, உயிர்க்குறி அமைவு”), அளவு (“அளவும் விகிதமும்”), கோடுகளின் நேர்த்தி (“கீற்றுகளின் நேர்த்தி”), சரியாக இருந்தும் வேறு வேறு முறையில் எழுதப்பட்ட எழுத்து (“நடை ஒருமைப்பாடு”), எழுத்தை வாசிக்க முடிகிறதா என்பது (“வாசிப்புத் தெளிவு”). சரியாக எழுதப்பட்ட வேறு எழுத்து மதிப்பிடப்படுவதில்லை; குழு நகலைச் சரிபார்க்கும்.",
+      "**இங்கு மதிப்பிடாதவை:** குறிகளின் இடம் (“புள்ளி, உயிர்க்குறி அமைவு”), அளவு (“அளவும் விகிதமும்”), கோடுகளின் சீர்மை (“கோடுகளின் நேர்த்தி”), சரியாக இருந்தும் வேறு வேறு முறையில் எழுதப்பட்ட எழுத்து (“நடை ஒருமைப்பாடு”), எழுத்தை வாசிக்க முடிகிறதா என்பது (“வாசிப்புத் தெளிவு”). **சரியாக எழுதப்பட்ட வேறு எழுத்து மதிப்பிடப்படுவதில்லை**; குழு நகலைச் சரிபார்க்கும்.",
     options: [
       "பந்தி முழுவதும் எழுத்துகளின் வடிவங்களும் உறுப்புகளும் முறையாகவும் சீராகவும் அமைந்துள்ளன.",
       "பெரும்பாலான எழுத்துகளின் வடிவங்களும் உறுப்புகளும் முறையாக அமைந்துள்ளன; சில எழுத்துகளில் மட்டும் சிறிய குறைபாடுகள் காணப்படுகின்றன.",
@@ -106,13 +106,13 @@ export const CRITERIA: TaCriterion[] = [
     questionEn:
       "Are the pulli and vowel signs correctly positioned and clearly associated with their consonants? For two-part signs, do both parts clearly belong to the same consonant?",
     lookFor:
-      "The placement and visual grouping of each புள்ளி or vowel sign with its own consonant, including both parts of two-part signs. A sign need not touch its consonant. Look for: the புள்ளி as a solid dot just above the middle of its consonant, not hollow, touching or drifting; both parts of கொ, கோ and கௌ close to their consonant; the கொம்பு of கெ not nearer the previous letter; the signs of கி, கீ, கு, கூ, சு, சூ written in that consonant's own form.",
+      "The placement and visual grouping of each புள்ளி or vowel sign with its own consonant, including both parts of two-part signs. **A sign need not touch its consonant.** Look for: the புள்ளி as **a solid dot just above the middle of its consonant**, not hollow, touching or drifting; **both parts of கொ, கோ and கௌ close to their consonant**; the கொம்பு of கெ not nearer the previous letter; the signs of கி, கீ, கு, கூ, சு, சூ written in that consonant's own form.",
     notJudged:
-      "A missing or extra mark is not rated here; the team checks copying separately. A sign touching the next line belongs to Line spacing. How long or large a sign is relative to its consonant belongs to Letter size and proportion.",
+      "**A missing or extra mark is not rated here**; the team checks copying separately. A sign touching the next line belongs to Line spacing. How long or large a sign is relative to its consonant belongs to Letter size and proportion.",
     lookForTa:
-      "ஒவ்வொரு புள்ளியும் உயிர்க்குறியும் தன் மெய்யெழுத்துடன் உரிய இடத்தில் அமைந்து, அதனுடன் சேர்ந்தது போலத் தோன்றுகிறதா என்பதைப் பாருங்கள்; இருபகுதிக் குறிகளின் இரு பகுதிகளும் இதில் அடங்கும். குறி மெய்யெழுத்தைத் தொட வேண்டியதில்லை. கவனிக்க: புள்ளி மெய்யெழுத்தின் நடுவுக்குச் சற்று மேலே திடமான புள்ளியாக இருக்க வேண்டும், வெற்றாகவோ தொட்டோ விலகியோ அல்ல; கொ, கோ, கௌ ஆகியவற்றின் இரு பகுதிகளும் மெய்யெழுத்துக்கு அருகில்; கெ-வின் கொம்பு முந்தைய எழுத்துக்கு அருகில் இல்லாமல்; கி, கீ, கு, கூ, சு, சூ ஆகியவற்றின் குறிகள் அந்த மெய்யெழுத்துக்குரிய வடிவில்.",
+      "ஒவ்வொரு புள்ளியும் உயிர்க்குறியும் தன் மெய்யெழுத்துடன் உரிய இடத்தில் அமைந்து, அதனுடன் சேர்ந்தது போலத் தோன்றுகிறதா என்பதைப் பாருங்கள்; இருபகுதிக் குறிகளின் இரு பகுதிகளும் இதில் அடங்கும். **குறி மெய்யெழுத்தைத் தொட வேண்டியதில்லை.** கவனிக்க: புள்ளி **மெய்யெழுத்தின் நடுவுக்குச் சற்று மேலே திடமான புள்ளியாக** இருக்க வேண்டும், வெற்றாகவோ தொட்டோ விலகியோ அல்ல; **கொ, கோ, கௌ ஆகியவற்றின் இரு பகுதிகளும் மெய்யெழுத்துக்கு அருகில்**; கெ-வின் கொம்பு முந்தைய எழுத்துக்கு அருகில் இல்லாமல்; கி, கீ, கு, கூ, சு, சூ ஆகியவற்றின் குறிகள் அந்த மெய்யெழுத்துக்குரிய வடிவில்.",
     notJudgedTa:
-      "விடுபட்ட அல்லது கூடுதல் குறி இங்கு மதிப்பிடப்படுவதில்லை; குழு நகலைத் தனியாகச் சரிபார்க்கும். அடுத்த வரியைத் தொடும் குறி “வரி இடைவெளி” அளவுகோலுக்கு உரியது. மெய்யெழுத்துடன் ஒப்பிடுகையில் குறியின் நீளம் அல்லது அளவு “அளவும் விகிதமும்” அளவுகோலுக்கு உரியது.",
+      "**விடுபட்ட அல்லது கூடுதல் குறி இங்கு மதிப்பிடப்படுவதில்லை**; குழு நகலைத் தனியாகச் சரிபார்க்கும். அடுத்த வரியைத் தொடும் குறி “வரி இடைவெளி” அளவுகோலுக்கு உரியது. மெய்யெழுத்துடன் ஒப்பிடுகையில் குறியின் நீளம் அல்லது அளவு “அளவும் விகிதமும்” அளவுகோலுக்கு உரியது.",
     options: [
       "பந்தி முழுவதும் புள்ளிகளும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்துள்ளன; அவை எந்த மெய்யெழுத்துக்குரியவை என்பதும் தெளிவாகத் தெரிகிறது.",
       "பெரும்பாலான குறிகள் உரிய இடங்களில் அமைந்துள்ளன; சில இடங்களில் மட்டும் சிறிய அமைவுக் குறைபாடுகள் காணப்படுகின்றன.",
@@ -132,63 +132,63 @@ export const CRITERIA: TaCriterion[] = [
     key: "c3",
     code: "C3",
     labelEn: "Letter size and proportion",
-    label: "எழுத்துகளின் அளவும் வடிவ விகிதமும்",
+    label: "எழுத்துகளின் அளவும் விகிதமும்",
     group: "letter",
     kind: "level",
-    question: "எழுத்துகளின் உடற்பகுதி ஒரே உயரத்தில் உள்ளதா? வால்கள், சுழிகள், கொம்பு, அரவு, புள்ளி போன்ற குறிகள் அதற்கு ஏற்ற அளவில் உள்ளனவா?",
-    questionEn: "Is the letter body a steady height, with tails, curls and signs such as the கொம்பு, அரவு and புள்ளி in proportion to it?",
+    question: "ஒத்த எழுத்துகளின் அளவு சீராக உள்ளதா? வால், சுழி, கொம்பு, அரவு, புள்ளி போன்ற பகுதிகள் அந்தந்த எழுத்திற்கு ஏற்ற அளவில் உள்ளனவா?",
+    questionEn: "Are comparable letters consistent in size? Are their tails, curls and signs, such as கொம்பு, அரவு and புள்ளி, proportionate to their letter bodies?",
     lookFor:
-      "Only size and proportion: the height of letter bodies, and the size of each extension or sign relative to its own consonant. Compare similar letter bodies across the paragraph, and the balance between each body and its own extensions: the tails of கு, கூ, the curl of கீ, and signs such as the கொம்பு of கெ and the அரவு of கா relative to their consonant, and the size of a புள்ளி. Small or large writing overall is fine, and Tamil letters naturally differ in width and height; school four-line proportions inform anatomy but are not an adult size target.",
-    notJudged: "Not judged here: sign placement (Pulli and vowel-sign placement), where a letter sits on the line (Line alignment) or the shape inside a letter (Letter formation).",
+      "**Only size and proportion:** the height of letter bodies, and the size of each extension or sign relative to its own consonant. Compare similar letter bodies across the paragraph, and the balance between each body and its own extensions: the tails of கு, கூ, the curl of கீ, and signs such as the கொம்பு of கெ and the அரவு of கா relative to their consonant, and the size of a புள்ளி. **Small or large writing overall is fine**, and Tamil letters naturally differ in width and height; school four-line proportions inform anatomy but are not an adult size target.",
+    notJudged: "**Not judged here:** sign placement (Pulli and vowel-sign placement), where a letter sits on the line (Line alignment) or the shape inside a letter (Letter formation).",
     lookForTa:
-      "அளவும் விகிதமும் மட்டும்: எழுத்து உடற்பகுதிகளின் உயரம், ஒவ்வொரு நீட்சி அல்லது குறியின் அளவு அதன் மெய்யெழுத்துடன் ஒப்பிடுகையில். பந்தி முழுவதும் ஒத்த உடற்பகுதிகளை ஒப்பிடுங்கள்; ஒவ்வொரு உடற்பகுதிக்கும் அதன் நீட்சிகளுக்கும் இடையிலான சமநிலையையும் பாருங்கள்: கு, கூ-வின் வால்கள், கீ-யின் சுழி, கெ-வின் கொம்பு, கா-வின் அரவு போன்ற குறிகள், புள்ளியின் அளவு. ஒட்டுமொத்தமாகச் சிறிய அல்லது பெரிய கையெழுத்து பரவாயில்லை; தமிழ் எழுத்துகள் இயல்பாகவே அகலத்திலும் உயரத்திலும் வேறுபடுகின்றன. பள்ளியின் நான்கு வரி விகிதங்கள் வடிவத்தைப் புரிந்துகொள்ள உதவும்; ஆனால் அவை வயது வந்தோருக்கான அளவு இலக்கு அல்ல.",
+      "**அளவும் விகிதமும் மட்டும்:** எழுத்து உடற்பகுதிகளின் உயரம், ஒவ்வொரு நீட்சி அல்லது குறியின் அளவு அதன் மெய்யெழுத்துடன் ஒப்பிடுகையில். பந்தி முழுவதும் ஒத்த உடற்பகுதிகளை ஒப்பிடுங்கள்; ஒவ்வொரு உடற்பகுதிக்கும் அதன் நீட்சிகளுக்கும் இடையிலான சமநிலையையும் பாருங்கள்: கு, கூ-வின் வால்கள், கீ-யின் சுழி, கெ-வின் கொம்பு, கா-வின் அரவு போன்ற குறிகள், புள்ளியின் அளவு. **ஒட்டுமொத்தமாகச் சிறிய அல்லது பெரிய கையெழுத்து பரவாயில்லை**; தமிழ் எழுத்துகள் இயல்பாகவே அகலத்திலும் உயரத்திலும் வேறுபடுகின்றன. பள்ளியின் நான்கு வரி விகிதங்கள் வடிவத்தைப் புரிந்துகொள்ள உதவும்; ஆனால் அவை வயது வந்தோருக்கான அளவு இலக்கு அல்ல.",
     notJudgedTa:
-      "இங்கு மதிப்பிடாதவை: குறிகளின் இடம் (“புள்ளி, உயிர்க்குறி அமைவு”), எழுத்து வரியில் அமரும் இடம் (“வரி ஒழுங்கும் சாய்வும்”), எழுத்தின் உள் வடிவம் (“எழுத்து வடிவம்”).",
+      "**இங்கு மதிப்பிடாதவை:** குறிகளின் இடம் (“புள்ளி, உயிர்க்குறி அமைவு”), எழுத்து வரியில் அமரும் இடம் (“வரி ஒழுங்கும் சாய்வும்”), எழுத்தின் உள் வடிவம் (“எழுத்து வடிவம்”).",
     options: [
-      "ஒத்த எழுத்துகளின் அளவு சீராக உள்ளது; உடற்பகுதியும் நீட்சிகளும் சமநிலையில் உள்ளன.",
-      "அளவும் விகிதமும் பெரும்பாலும் சீராக உள்ளன; சிறிய மாற்றங்கள் மட்டும் உள்ளன.",
-      "அளவும் விகிதமும் சில இடங்களில் மீண்டும் மீண்டும் மாறுகின்றன.",
-      "பல சொற்களில் எழுத்தளவு திடீரென மாறுகிறது; நீட்சிகளின் அளவும் சீராக இல்லை.",
-      "பந்தி முழுவதும் எழுத்தளவும் விகிதமும் பெரிதும் மாறுபடுகின்றன.",
+      "பந்தி முழுவதும் ஒத்த எழுத்துகளின் அளவு சீராக உள்ளது; அவற்றின் நீட்சிகளும் குறிகளும் எழுத்தின் உடற்பகுதிக்கு ஏற்ற அளவில் அமைந்துள்ளன.",
+      "எழுத்துகளின் அளவும் விகிதமும் பெரும்பாலும் சீராக உள்ளன; சில இடங்களில் மட்டும் சிறிய வேறுபாடுகள் காணப்படுகின்றன.",
+      "பல எழுத்துகளின் அளவும் விகிதமும் சீராக இருந்தாலும், சில இடங்களில் அடிக்கடி வேறுபாடுகள் காணப்படுகின்றன.",
+      "பல சொற்களில் ஒத்த எழுத்துகளின் அளவு குறிப்பிடத்தக்க வகையில் மாறுகிறது; நீட்சிகளும் குறிகளும் எழுத்தின் உடற்பகுதிக்கு ஏற்ற விகிதத்தில் இல்லை.",
+      "பந்தியின் பெரும்பகுதியில் எழுத்துகளின் அளவும் விகிதமும் மிகவும் சீரற்றுக் காணப்படுகின்றன.",
     ],
     optionsEn: [
-      "Comparable bodies are consistent; extensions remain proportionate.",
-      "Size and proportions are mostly steady, with minor variation.",
-      "Recurring body-size or proportion changes interrupt consistency.",
-      "Frequent size jumps or disproportionate extensions disrupt many words.",
-      "Large, pervasive size and proportion changes dominate.",
+      "Comparable letters are consistent in size, and their extensions and signs are proportionate.",
+      "Letter size and proportions are mostly consistent, with only a few minor variations.",
+      "Letter size or proportion varies repeatedly in several places, although many letters remain well proportioned.",
+      "Many words contain noticeable differences in the size of comparable letters or extensions and signs that are out of proportion.",
+      "Major inconsistencies in letter size and proportion occur throughout most of the paragraph.",
     ],
   },
   {
     key: "c8",
     code: "C8",
     labelEn: "Stroke neatness and control",
-    label: "எழுத்துக் கீற்றுகளின் நேர்த்தியும் தூய்மையும்",
+    label: "எழுத்துக் கோடுகளின் நேர்த்தி",
     group: "letter",
     kind: "level",
-    question: "கோடுகள் எவ்வளவு சீராகவும் தூய்மையாகவும் உள்ளன?",
-    questionEn: "How steady and clean are the strokes?",
+    question: "எழுத்துக் கோடுகள் எவ்வளவு சீராகவும் நேர்த்தியாகவும் உள்ளன?",
+    questionEn: "How steady and neat are the handwritten strokes?",
     lookFor:
-      "Whether strokes are steady and clean: a letter written over itself instead of being written once; shaky or wobbly lines; retraced or doubled strokes; tails and hooks that overshoot where they should stop; blots and stray marks. A mistake crossed out cleanly with a line is not a fault; a word scribbled over until it becomes a blot is. Do not judge pen colour or scanner shading.",
+      "Check whether **the handwritten strokes are steady and neat**. Look for:\n• **Shaky or uneven lines.**\n• **Strokes drawn over repeatedly** instead of just once.\n• **Tails or hooks that extend** unintentionally beyond where they should stop.\n• **Ink blots and unwanted marks.**\n**A word neatly crossed out with a single line and rewritten is not a fault.** However, **repeatedly scribbling over a word until it becomes a blot is a fault.** Do not judge pen colour or shadows caused by scanning.",
     notJudged:
-      "A whole stretch that looks darker or fainter belongs to Paragraph texture. The letter's shape is not judged here (Letter formation); rate Letter formation down too only if an overwritten letter ends with the wrong shape.",
+      "**Which criterion applies?** A whole section of writing that appears darker or lighter belongs to Paragraph texture. Do not judge the letter's shape here. If overwriting also distorts its distinctive shape, assess that additional problem under Letter formation too.",
     lookForTa:
-      "கோடுகள் சீராகவும் தூய்மையாகவும் உள்ளனவா என்பதைப் பாருங்கள்: ஒருமுறை எழுதாமல் மேல் எழுதப்பட்ட எழுத்து; நடுங்கும் அல்லது அலையும் கோடுகள்; மீண்டும் வரைந்த அல்லது இரட்டைக் கோடுகள்; நிற்க வேண்டிய இடத்தைத் தாண்டி நீளும் வால்கள், கொக்கிகள்; கறைகள், தேவையற்ற குறிகள். ஒரு கோட்டால் சுத்தமாக அடித்த தவறு குறையல்ல; கறையாகும் வரை கிறுக்கப்பட்ட சொல் குறையே. பேனா நிறத்தையோ ஸ்கேனர் நிழலையோ மதிப்பிட வேண்டாம்.",
+      "**எழுத்துக் கோடுகள் சீராகவும் நேர்த்தியாகவும் உள்ளனவா** என்பதைப் பாருங்கள். குறிப்பாகப் பின்வருவனவற்றைக் கவனியுங்கள்:\n• கோடுகளில் **நடுக்கம் அல்லது சீரற்ற தன்மை** காணப்படுதல்.\n• ஏற்கெனவே எழுதிய **கோட்டின் மீது மீண்டும் மீண்டும் கோடிடுதல்**.\n• வால், கொக்கி போன்ற பகுதிகள் முடிவடைய வேண்டிய இடத்தைத் **தாண்டித் தேவையின்றி நீளுதல்**.\n• **மைக் கறைகள் அல்லது தேவையற்ற கோடுகள்** காணப்படுதல்.\n**தவறாக எழுதிய சொல்லை ஒரே கோட்டால் தெளிவாகக் கோடிட்டு மீண்டும் எழுதுவது குறையல்ல.** ஆனால், **ஒரு சொல்லின் மீது பலமுறை கிறுக்கி, மைக் கறைபோல் ஆக்குவது குறையாகும்.** பேனாவின் நிறத்தையோ ஸ்கேன் செய்யும்போது தோன்றும் நிழல்களையோ மதிப்பிட வேண்டாம்.",
     notJudgedTa:
-      "ஒரு பகுதி முழுவதும் கருமையாக அல்லது வெளிறியதாகத் தெரிவது “அடர்த்திச் சீர்மை” அளவுகோலுக்கு உரியது. எழுத்தின் வடிவம் இங்கு மதிப்பிடப்படுவதில்லை (“எழுத்து வடிவம்”); மேல் எழுதிய எழுத்து தவறான வடிவில் முடிந்தால் மட்டும் “எழுத்து வடிவம்” அளவுகோலிலும் மதிப்பைக் குறையுங்கள்.",
+      "**எந்த அளவுகோலில் மதிப்பிட வேண்டும்?** பந்தியின் ஒரு பகுதி முழுவதும் அதிகக் கருமையாகவோ வெளிறியதாகவோ தோன்றினால், அதை “அடர்த்திச் சீர்மை” அளவுகோலில் மதிப்பிடுங்கள். எழுத்தின் அடிப்படை வடிவத்தை இங்கு மதிப்பிட வேண்டாம். மீண்டும் கோடிட்டு எழுதியதால் எழுத்தின் தனித்துவமான வடிவமும் சிதைந்திருந்தால் மட்டுமே “எழுத்து வடிவம்” அளவுகோலிலும் மதிப்பிடுங்கள்.",
     options: [
-      "கோடுகள் சீராகவும் தெளிவாகவும் உள்ளன; மேல் எழுதுதலோ தேவையற்ற குறிகளோ இல்லை.",
-      "கோடுகள் பெரும்பாலும் சீராக உள்ளன; ஓரிரு எழுத்துகளில் மட்டும் மேல் எழுதுதல் அல்லது சிறிய நடுக்கம் உள்ளது.",
-      "சில இடங்களில் நடுங்கும் கோடுகள் அல்லது மேல் எழுதுதல் காணப்படுகின்றன; ஆனாலும் பந்தி ஒழுங்காகத் தோன்றுகிறது.",
-      "பல இடங்களில் மேல் எழுதுதல், கறைகள் அல்லது கட்டுப்பாடற்ற கோடுகள் உள்ளன.",
-      "பந்தி முழுவதும் கோடுகள் கட்டுப்பாடின்றியும் மேல் எழுதுதல் நிறைந்தும் உள்ளன.",
+      "பந்தி முழுவதும் எழுத்துக் கோடுகள் சீராகவும் நேர்த்தியாகவும் உள்ளன; ஒரே கோட்டின் மீது மீண்டும் எழுதுதலோ தேவையற்ற குறிகளோ காணப்படவில்லை.",
+      "பெரும்பாலான எழுத்துக் கோடுகள் சீராக உள்ளன; ஓரிரு எழுத்துகளில் மட்டும் சிறிய நடுக்கமோ மீண்டும் கோடிட்டு எழுதிய தடமோ காணப்படுகிறது.",
+      "பல இடங்களில் கோடுகளில் நடுக்கமோ மீண்டும் கோடிட்டு எழுதிய தடங்களோ காணப்படுகின்றன; இருப்பினும் பெரும்பாலான கோடுகள் ஓரளவு சீராக உள்ளன.",
+      "பல எழுத்துகளில் நடுக்கமான கோடுகள், மீண்டும் கோடிட்டு எழுதிய தடங்கள் அல்லது மைக் கறைகள் காணப்படுவதால் கையெழுத்து நேர்த்தியின்றித் தோன்றுகிறது.",
+      "பந்தியின் பெரும்பகுதியில் எழுத்துக் கோடுகள் மிகவும் சீரற்றுள்ளன; நடுக்கம், மீண்டும் கோடிட்ட தடங்கள் அல்லது மைக் கறைகள் அதிகமாகக் காணப்படுகின்றன.",
     ],
     optionsEn: [
-      "Strokes are steady and clean throughout, with no overwriting or stray marks.",
-      "Strokes are mostly steady, with one or two overwritten letters or small wobbles.",
-      "Recurring shaky strokes or overwritten letters, but the paragraph still looks orderly.",
-      "Frequent overwriting, blots or uncontrolled strokes make the paragraph look untidy.",
-      "Uncontrolled and overwritten strokes dominate the paragraph.",
+      "Strokes are consistently steady and neat, without overwriting or unwanted marks.",
+      "Most strokes are steady and neat, with only one or two letters showing minor wobbling or overwriting.",
+      "Shaky or overwritten strokes occur repeatedly in several letters, but most strokes remain reasonably controlled.",
+      "Many letters have shaky, overwritten or uncontrolled strokes, making the handwriting noticeably untidy.",
+      "Severely shaky, uncontrolled or repeatedly overwritten strokes affect most of the paragraph.",
     ],
   },
   {
@@ -201,12 +201,12 @@ export const CRITERIA: TaCriterion[] = [
     question: "சொல்லினுள் எழுத்துகள் ஒன்றையொன்று தொடாமலும் தேவையற்ற பிளவு இல்லாமலும் சீரான இடைவெளியில் உள்ளனவா?",
     questionEn: "Inside words, are letters evenly spaced, without touching or false splits?",
     lookFor:
-      "Judge against the writer's own spacing rhythm, not an ideal gap: a problem is a place that clearly breaks that rhythm. Count only problems clearly visible at normal viewing size, across the whole paragraph. One problem place is: two letters that touch or chain (Tamil letters are written separately); two letters crowded so close that they read as one unit; or a gap so wide that one word looks split.",
-    notJudged: "Treat a consonant and its signs as one unit; space inside that unit belongs to Pulli and vowel-sign placement.",
+      "Judge the spacing between letters based on **the writer's usual spacing pattern**, rather than expecting every gap to be identical. **Count only clear spacing problems visible at normal viewing size** across the paragraph.\n**Count a problem when:**\n• Two neighbouring letters **touch or appear joined**.\n• Letters are so close together that they **appear as one**.\n• A gap within a word is so wide that **the word appears split into two**.",
+    notJudged: "**Which criterion applies?** **Treat a letter and its pulli or vowel signs as one unit** when assessing spacing within words. Problems with the position or visual association of signs belong to Pulli and vowel-sign placement, not here.",
     lookForTa:
-      "சிறந்த இடைவெளியுடன் அல்ல, எழுதுபவரின் சொந்த இடைவெளித் தாளத்துடன் ஒப்பிடுங்கள்: அந்தத் தாளத்தைத் தெளிவாக உடைக்கும் இடமே குறை. சாதாரணப் பார்வை அளவில் தெளிவாகத் தெரியும் குறைகளை மட்டும், பந்தி முழுவதும் எண்ணுங்கள். ஒரு குறையிடம் என்பது: ஒன்றையொன்று தொடும் அல்லது இணையும் இரு எழுத்துகள் (தமிழ் எழுத்துகள் தனித்தனியாக எழுதப்படுகின்றன); ஒரே அலகு போலத் தோன்றும் அளவுக்கு நெருங்கிய இரு எழுத்துகள்; அல்லது ஒரு சொல் பிரிந்தது போலத் தோன்றும் அளவுக்கு அகலமான இடைவெளி.",
+      "எழுத்துகளுக்கிடையிலான இடைவெளியை மதிப்பிடும்போது, **எழுதுபவரின் வழக்கமான எழுத்திடைவெளியை** அடிப்படையாகக் கொள்ளுங்கள். எல்லா இடைவெளிகளும் ஒரே அளவில் இருக்க வேண்டும் என்று எதிர்பார்க்க வேண்டாம். **சாதாரணப் பார்வை அளவில் தெளிவாகத் தெரியும் இடைவெளிக் குறைகளை மட்டும்** பந்தி முழுவதும் எண்ணுங்கள்.\n**பின்வருவனவற்றைக் குறைகளாகக் கணக்கிடுங்கள்:**\n• அடுத்தடுத்த எழுத்துகள் **ஒன்றையொன்று தொடுதல் அல்லது இணைந்து காணப்படுதல்**.\n• எழுத்துகள் மிக நெருக்கமாக அமைந்து, **தனித்தனியாகத் தெரியாமல் இருத்தல்**.\n• ஒரு சொல்லுக்குள் அதிக இடைவெளி இருப்பதால், அந்தச் சொல் **இரண்டாகப் பிரிந்தது போலத் தோன்றுதல்**.",
     notJudgedTa:
-      "மெய்யெழுத்தையும் அதன் குறிகளையும் ஒரே அலகாகக் கொள்ளுங்கள்; அந்த அலகினுள் உள்ள இடைவெளி “புள்ளி, உயிர்க்குறி அமைவு” அளவுகோலுக்கு உரியது.",
+      "**எந்த அளவுகோலில் மதிப்பிட வேண்டும்?** **ஓர் எழுத்தையும் அதற்குரிய புள்ளி அல்லது உயிர்க்குறிகளையும் ஒரே எழுத்தாகக் கருதுங்கள்.** எழுத்துக்கும் அதன் குறிகளுக்கும் இடையிலான அமைவு அல்லது தொடர்புக் குறைகளை “புள்ளி, உயிர்க்குறி அமைவு” அளவுகோலில் மதிப்பிடுங்கள்; இங்கு கணக்கிட வேண்டாம்.",
     options: COUNT_PLACES,
     optionsEn: COUNT_PLACES_EN,
   },
@@ -220,12 +220,12 @@ export const CRITERIA: TaCriterion[] = [
     question: "சொற்களுக்கிடையிலான இடைவெளிகள் சீராகவும், சொல்லினுள் உள்ள இடைவெளிகளைவிடத் தெளிவாக அகலமாகவும் உள்ளனவா?",
     questionEn: "Are word gaps steady and clearly wider than the gaps inside words?",
     lookFor:
-      "Whether word gaps form a steady rhythm and stay clearly wider than the gaps inside words. One problem place is: two words that run together (the gap is no wider than the gaps between letters), or a word gap much wider than the writer's other word gaps.",
-    notJudged: "There is no fixed millimetre gap; ignore the natural space next to punctuation.",
+      "Judge the spacing between words based on **the writer's usual spacing pattern**. Word gaps should be **clearly wider than the gaps between letters within a word** and should remain reasonably consistent throughout the paragraph.\n**Count a spacing problem when:**\n• Two words are so close together that they **appear to form one word**.\n• A gap between words is **much wider than the writer's other word gaps**.\n**Count each problem location once.**",
+    notJudged: "**There is no fixed measurement for word spacing.** Do not count natural spacing around punctuation marks as a problem.",
     lookForTa:
-      "சொல் இடைவெளிகள் சீரான தாளத்தில் உள்ளனவா, சொல்லினுள் உள்ள இடைவெளிகளைவிடத் தெளிவாக அகலமாக உள்ளனவா என்பதைப் பாருங்கள். ஒரு குறையிடம் என்பது: ஒன்றோடொன்று இணையும் இரு சொற்கள் (இடைவெளி எழுத்துகளுக்கிடையிலான இடைவெளியைவிட அகலமாக இல்லை), அல்லது எழுதுபவரின் மற்ற சொல் இடைவெளிகளைவிட மிக அகலமான இடைவெளி.",
+      "சொற்களுக்கிடையிலான இடைவெளியை மதிப்பிடும்போது, **எழுதுபவரின் வழக்கமான சொல் இடைவெளியை** அடிப்படையாகக் கொள்ளுங்கள். சொற்களுக்கிடையிலான இடைவெளிகள், **சொல்லுக்குள் எழுத்துகளுக்கிடையிலான இடைவெளிகளைவிடத் தெளிவாக அகலமாகவும்**, பந்தி முழுவதும் ஓரளவு சீராகவும் உள்ளனவா என்பதைப் பாருங்கள்.\n**பின்வருவனவற்றைக் குறைகளாகக் கணக்கிடுங்கள்:**\n• இரண்டு சொற்களுக்கிடையில் போதுமான இடைவெளி இல்லாமல், அவை **ஒரே சொல்லைப் போலத் தோன்றுதல்**.\n• ஒரு சொல்லின் பின்னுள்ள இடைவெளி, **எழுதுபவரின் மற்ற சொல் இடைவெளிகளைவிட மிகவும் அகலமாக** இருத்தல்.\n**குறை காணப்படும் ஒவ்வொரு இடத்தையும் ஒருமுறை மட்டும் எண்ணுங்கள்.**",
     notJudgedTa:
-      "நிலையான மில்லிமீட்டர் இடைவெளி எதுவும் இல்லை; நிறுத்தக்குறிகளுக்கு அருகிலுள்ள இயல்பான இடைவெளியைப் பொருட்படுத்த வேண்டாம்.",
+      "**சொற்களுக்கிடையிலான இடைவெளிக்கு நிர்ணயிக்கப்பட்ட அளவு இல்லை.** நிறுத்தற்குறிகளுக்கு அருகில் இயல்பாகக் காணப்படும் இடைவெளிகளைக் குறையாகக் கணக்கிட வேண்டாம்.",
     options: COUNT_PLACES,
     optionsEn: COUNT_PLACES_EN,
   },
@@ -236,15 +236,15 @@ export const CRITERIA: TaCriterion[] = [
     label: "வரிகளின் ஒழுங்கும் எழுத்துச் சாய்வின் நிலைத்தன்மையும்",
     group: "layout",
     kind: "level",
-    question: "எழுத்துகள் நிலையான வரியில் அமர்ந்துள்ளனவா? வரிகள் நேராகவும் சாய்வு நிலையாகவும் உள்ளனவா?",
-    questionEn: "Do letters sit on a steady line, with straight lines and a steady slant?",
+    question: "ஒவ்வொரு வரியிலும் எழுத்துகள் சீராக அமைந்துள்ளனவா? வரிகள் நேராகவும் எழுத்துகளின் சாய்வு சீராகவும் உள்ளதா?",
+    questionEn: "Are the letters aligned along each line? Are the lines straight and the letter slant consistent?",
     lookFor:
-      "Drift in the line of letter bodies, and changes in letter orientation. Look for: letter bodies bouncing above or dropping below the line; lines that rise, fall or wave across the unruled page; slant that changes from word to word, or mixes left and right lean. Ignore natural tails and upper extensions when estimating the body line. Tamil is traditionally written upright, but a steady mild slant in any direction is not penalised.",
-    notJudged: "Not judged here: letter size (Letter size and proportion) or line gaps (Line spacing).",
+      "Check whether **the letters are aligned within each line**, whether **the lines run straight**, and whether **the letter slant remains consistent**. Look for:\n• Letter bodies appearing **noticeably above or below the general line**.\n• Lines that gradually **rise, fall or become wavy**.\n• Letter slant **changing noticeably between words**.\n• Letters **leaning alternately to the left and right**.\nWhen checking line alignment, **focus on the main bodies of the letters** rather than their natural upper and lower extensions. **A slight, consistent slant in either direction is acceptable** and should not be considered a fault.",
+    notJudged: "**Which criterion applies?** Do not assess letter size here; that belongs to Letter size and proportion. Do not assess gaps between lines here; those belong to Line spacing.",
     lookForTa:
-      "எழுத்து உடற்பகுதிகளின் வரி நகர்வையும் எழுத்துச் சாய்வின் மாற்றங்களையும் பாருங்கள். கவனிக்க: வரிக்கு மேலே எழும் அல்லது கீழே இறங்கும் எழுத்து உடற்பகுதிகள்; கோடிடப்படாத தாளில் ஏறும், இறங்கும் அல்லது அலையும் வரிகள்; சொல்லுக்குச் சொல் மாறும் சாய்வு, அல்லது இடது, வலது சாய்வுகள் கலந்திருப்பது. உடற்பகுதி வரியை மதிப்பிடும்போது இயல்பான வால்களையும் மேல் நீட்சிகளையும் பொருட்படுத்த வேண்டாம். தமிழ் பாரம்பரியமாக நேராக எழுதப்படுகிறது; ஆனால் எந்தத் திசையிலும் நிலையான மிதமான சாய்வு குறையல்ல.",
+      "ஒவ்வொரு வரியிலும் **எழுத்துகள் சீராக அமைந்துள்ளனவா**, **வரிகள் நேராகச் செல்கின்றனவா**, **எழுத்துகளின் சாய்வு ஒரே மாதிரியாக உள்ளதா** என்பதைப் பாருங்கள். குறிப்பாகப் பின்வருவனவற்றைக் கவனியுங்கள்:\n• எழுத்துகளின் உடற்பகுதிகள் வரியின் பொதுவான அமைவிலிருந்து **மேலேயோ கீழேயோ விலகுதல்**.\n• வரிகள் படிப்படியாக **மேலே ஏறுதல், கீழே இறங்குதல் அல்லது அலைபோல் வளைதல்**.\n• எழுத்துகளின் சாய்வு **சொல்லுக்குச் சொல் குறிப்பிடத்தக்க வகையில் மாறுதல்**.\n• சில எழுத்துகள் **இடப்புறமாகவும் மற்றவை வலப்புறமாகவும் மாறி மாறிச் சாய்ந்திருத்தல்**.\nவரிகளின் சீர்மையை மதிப்பிடும்போது, **எழுத்துகளின் உடற்பகுதிகளை அடிப்படையாகக் கொள்ளுங்கள்**. இயல்பாக மேலேயோ கீழேயோ நீளும் எழுத்துப் பகுதிகளைக் குறையாகக் கருத வேண்டாம். **எழுத்துகள் ஒரே திசையில் சீராகச் சற்று சாய்ந்திருந்தால், அதைக் குறையாகக் கருத வேண்டாம்.**",
     notJudgedTa:
-      "இங்கு மதிப்பிடாதவை: எழுத்தின் அளவு (“அளவும் விகிதமும்”), வரி இடைவெளிகள் (“வரி இடைவெளி”).",
+      "**எந்த அளவுகோலில் மதிப்பிட வேண்டும்?** எழுத்துகளின் அளவை “அளவும் விகிதமும்” அளவுகோலில் மதிப்பிடுங்கள். வரிகளுக்கிடையிலான இடைவெளியை “வரி இடைவெளி” அளவுகோலில் மதிப்பிடுங்கள். இவற்றை இங்கு கணக்கிட வேண்டாம்.",
     options: [
       "வரிகள் சீராகச் செல்கின்றன; எழுத்துகளின் சாய்வும் நிலையாக உள்ளது.",
       "சிறிய ஏற்ற இறக்கங்கள் இருந்தாலும் வரி ஒழுங்கும் சாய்வும் பெரும்பாலும் சீராக உள்ளன.",
@@ -270,10 +270,10 @@ export const CRITERIA: TaCriterion[] = [
     question: "வரிகள் தெளிவாகவும் சீராகவும் பிரிந்துள்ளனவா? வரித் தொடக்கங்கள் நிலையாக உள்ளனவா?",
     questionEn: "Are the lines clearly and evenly separated, with steady line starts?",
     lookFor:
-      "Count the line gaps (the spaces between neighbouring lines) that show a problem: the tails of கு, கூ, the curl of கீ or a sign from one line touching the next line; two lines squeezed together; a gap clearly wider or narrower than the writer's other line gaps; or a line whose start drifts clearly in or out, or that is crushed against the edge of the writing area. A ragged right edge and a short last line are normal. A problem between two lines is counted on that gap; a problem that belongs to one line is counted on the gap above it (for the first line, the gap below). Count each gap once, even if it has several problems.",
+      "**Count the line gaps** (the spaces between neighbouring lines) that show a problem: the tails of கு, கூ, the curl of கீ or a sign from one line touching the next line; two lines squeezed together; a gap clearly wider or narrower than the writer's other line gaps; or a line whose start drifts clearly in or out, or that is crushed against the edge of the writing area. **A ragged right edge and a short last line are normal.** A problem between two lines is counted on that gap; a problem that belongs to one line is counted on the gap above it (for the first line, the gap below). **Count each gap once, even if it has several problems.**",
     notJudged: "A sign displaced from its own consonant belongs to Pulli and vowel-sign placement; the same sign colliding with the next line is counted here.",
     lookForTa:
-      "குறையுள்ள வரி இடைவெளிகளை (அடுத்தடுத்த வரிகளுக்கிடையிலான இடைவெளிகள்) எண்ணுங்கள்: ஒரு வரியின் கு, கூ வால்கள், கீ-யின் சுழி அல்லது ஒரு குறி அடுத்த வரியைத் தொடுவது; நெருக்கப்பட்ட இரு வரிகள்; எழுதுபவரின் மற்ற வரி இடைவெளிகளைவிடத் தெளிவாக அகலமான அல்லது குறுகிய இடைவெளி; அல்லது தொடக்கம் தெளிவாக உள்ளே அல்லது வெளியே நகரும் வரி, எழுதும் பகுதியின் ஓரத்தில் நெருக்கப்பட்ட வரி. சீரற்ற வலது ஓரமும் குறுகிய கடைசி வரியும் இயல்பானவை. இரு வரிகளுக்கிடையிலான குறை அந்த இடைவெளியில் எண்ணப்படும்; ஒரு வரிக்கு மட்டும் உரிய குறை அதற்கு மேலுள்ள இடைவெளியில் எண்ணப்படும் (முதல் வரிக்கு, கீழுள்ள இடைவெளி). பல குறைகள் இருந்தாலும் ஒவ்வொரு இடைவெளியையும் ஒருமுறை மட்டும் எண்ணுங்கள்.",
+      "**குறையுள்ள வரி இடைவெளிகளை** (அடுத்தடுத்த வரிகளுக்கிடையிலான இடைவெளிகள்) எண்ணுங்கள்: ஒரு வரியின் கு, கூ வால்கள், கீ-யின் சுழி அல்லது ஒரு குறி அடுத்த வரியைத் தொடுவது; நெருக்கப்பட்ட இரு வரிகள்; எழுதுபவரின் மற்ற வரி இடைவெளிகளைவிடத் தெளிவாக அகலமான அல்லது குறுகிய இடைவெளி; அல்லது தொடக்கம் தெளிவாக உள்ளே அல்லது வெளியே நகரும் வரி, எழுதும் பகுதியின் ஓரத்தில் நெருக்கப்பட்ட வரி. **சீரற்ற வலது ஓரமும் குறுகிய கடைசி வரியும் இயல்பானவை.** இரு வரிகளுக்கிடையிலான குறை அந்த இடைவெளியில் எண்ணப்படும்; ஒரு வரிக்கு மட்டும் உரிய குறை அதற்கு மேலுள்ள இடைவெளியில் எண்ணப்படும் (முதல் வரிக்கு, கீழுள்ள இடைவெளி). **பல குறைகள் இருந்தாலும் ஒவ்வொரு இடைவெளியையும் ஒருமுறை மட்டும் எண்ணுங்கள்.**",
     notJudgedTa:
       "தன் மெய்யெழுத்திலிருந்து விலகிய குறி “புள்ளி, உயிர்க்குறி அமைவு” அளவுகோலுக்கு உரியது; அதே குறி அடுத்த வரியுடன் மோதினால் இங்கே எண்ணப்படும்.",
     options: [
@@ -299,13 +299,13 @@ export const CRITERIA: TaCriterion[] = [
     question: "பந்தி முழுவதும் எழுத்துகளின் அடர்த்தி (கருமை) சீராகத் தெரிகிறதா?",
     questionEn: "Does the writing look evenly dark across the paragraph, without heavy or faint patches?",
     lookFor:
-      "Judge the whole paragraph from arm's length, before looking at single letters. The texture (or colour) of a block of text is the overall balance of dark strokes and white space. Look for: words or lines that look clearly darker because of heavy pressure or thick strokes; stretches that look faint or thin; crowded patches that look dense next to open patches. Judge evenness, not darkness: a light, even paragraph and a dark, even paragraph can both be Excellent.",
+      "Judge the whole paragraph **from arm's length**, before looking at single letters. The texture (or colour) of a block of text is the overall balance of dark strokes and white space. Look for: words or lines that look clearly darker because of heavy pressure or thick strokes; stretches that look faint or thin; crowded patches that look dense next to open patches. **Judge evenness, not darkness:** a light, even paragraph and a dark, even paragraph can both be Excellent.",
     notJudged:
-      "A single overwritten letter belongs to Stroke neatness; spacing problems are counted under the spacing criteria (within words, between words, line spacing) and only count here when they make the paragraph look patchy as a whole. Ink colour is not rated.",
+      "A single overwritten letter belongs to Stroke neatness; spacing problems are counted under the spacing criteria (within words, between words, line spacing) and only count here when they make the paragraph look patchy as a whole. **Ink colour is not rated.**",
     lookForTa:
-      "தனி எழுத்துகளைப் பார்ப்பதற்கு முன், கை நீட்டும் தூரத்திலிருந்து முழுப் பந்தியையும் மதிப்பிடுங்கள். உரைத் தொகுதியின் அடர்த்தி (அல்லது நிறம்) என்பது கருமையான கோடுகளுக்கும் வெள்ளை இடத்துக்கும் இடையிலான ஒட்டுமொத்தச் சமநிலை. கவனிக்க: அதிக அழுத்தம் அல்லது தடித்த கோடுகளால் தெளிவாகக் கருமையாகத் தெரியும் சொற்கள் அல்லது வரிகள்; வெளிறிய அல்லது மெல்லிய பகுதிகள்; திறந்த பகுதிகளுக்கு அருகில் அடர்ந்து தெரியும் நெருக்கமான பகுதிகள். கருமையை அல்ல, சீர்மையை மதிப்பிடுங்கள்: மெல்லிய சீரான பந்தியும் கருமையான சீரான பந்தியும் இரண்டுமே “மிகச் சிறப்பு” பெறலாம்.",
+      "தனி எழுத்துகளைப் பார்ப்பதற்கு முன், **கை நீட்டும் தூரத்திலிருந்து** முழுப் பந்தியையும் மதிப்பிடுங்கள். உரைத் தொகுதியின் அடர்த்தி (அல்லது நிறம்) என்பது கருமையான கோடுகளுக்கும் வெள்ளை இடத்துக்கும் இடையிலான ஒட்டுமொத்தச் சமநிலை. கவனிக்க: அதிக அழுத்தம் அல்லது தடித்த கோடுகளால் தெளிவாகக் கருமையாகத் தெரியும் சொற்கள் அல்லது வரிகள்; வெளிறிய அல்லது மெல்லிய பகுதிகள்; திறந்த பகுதிகளுக்கு அருகில் அடர்ந்து தெரியும் நெருக்கமான பகுதிகள். **கருமையை அல்ல, சீர்மையை மதிப்பிடுங்கள்:** மெல்லிய சீரான பந்தியும் கருமையான சீரான பந்தியும் இரண்டுமே “மிகச் சிறப்பு” பெறலாம்.",
     notJudgedTa:
-      "மேல் எழுதிய ஒரு எழுத்து “கீற்றுகளின் நேர்த்தி” அளவுகோலுக்கு உரியது; இடைவெளிக் குறைகள் இடைவெளி அளவுகோல்களில் (சொல்லினுள், சொற்களுக்கிடையில், வரி இடைவெளி) எண்ணப்படுகின்றன; அவை பந்தியை முழுமையாகத் திட்டுத்திட்டாகக் காட்டினால் மட்டுமே இங்கே கணக்கில் வரும். மையின் நிறம் மதிப்பிடப்படுவதில்லை.",
+      "மேல் எழுதிய ஒரு எழுத்து “கோடுகளின் நேர்த்தி” அளவுகோலுக்கு உரியது; இடைவெளிக் குறைகள் இடைவெளி அளவுகோல்களில் (சொல்லினுள், சொற்களுக்கிடையில், வரி இடைவெளி) எண்ணப்படுகின்றன; அவை பந்தியை முழுமையாகத் திட்டுத்திட்டாகக் காட்டினால் மட்டுமே இங்கே கணக்கில் வரும். **மையின் நிறம் மதிப்பிடப்படுவதில்லை.**",
     options: [
       "பந்தி முழுவதும் எழுத்தின் அடர்த்தி சீராக உள்ளது; கருமையான அல்லது வெளிறிய பகுதிகள் இல்லை.",
       "அடர்த்தி பெரும்பாலும் சீராக உள்ளது; ஓரிரு இடங்களில் மட்டும் சிறிய மாற்றம் உள்ளது.",
@@ -331,10 +331,10 @@ export const CRITERIA: TaCriterion[] = [
     question: "ஒரே எழுத்து எல்லா இடங்களிலும் ஒரே முறையில் எழுதப்பட்டுள்ளதா?",
     questionEn: "Is the same letter written the same way each time, with the same kind of stroke ends throughout?",
     lookFor:
-      "Whether the paragraph looks like the work of one steady hand. Look for: the same letter written in two or more different ways (for example து sometimes with and sometimes without its lower bowl); loops present in some letters and missing in others of the same kind; stroke starts and ends that change style (hooked, blunt, flicked) without reason. Either form of a letter is accepted; switching between forms is what this criterion notices. Compare letters inside this paragraph only.",
+      "Whether the paragraph looks like the work of one steady hand. Look for: **the same letter written in two or more different ways** (for example து sometimes with and sometimes without its lower bowl); loops present in some letters and missing in others of the same kind; stroke starts and ends that change style (hooked, blunt, flicked) without reason. Either form of a letter is accepted; switching between forms is what this criterion notices. **Compare letters inside this paragraph only.**",
     notJudged: "A letter that is wrong belongs to Letter formation; a letter that changes size to Letter size and proportion; a changing slant to Line alignment.",
     lookForTa:
-      "பந்தி ஒரே நிதானமான கையால் எழுதப்பட்டது போலத் தோன்றுகிறதா என்பதைப் பாருங்கள். கவனிக்க: ஒரே எழுத்து இரண்டு அல்லது அதற்கு மேற்பட்ட முறைகளில் எழுதப்படுவது (எ.கா. து சில இடங்களில் கீழ்ச் சுழியுடனும் சில இடங்களில் அது இல்லாமலும்); ஒரே வகை எழுத்துகளில் சிலவற்றில் மட்டும் சுழி இருப்பது; காரணமின்றி பாணி மாறும் கோட்டுத் தொடக்கங்களும் முடிவுகளும் (கொக்கி, மழுங்கல், சுண்டல்). ஒரு எழுத்தின் எந்த வடிவமும் ஏற்கப்படும்; வடிவங்களுக்கிடையே மாறுவதையே இந்த அளவுகோல் கவனிக்கிறது. இந்தப் பந்தியினுள் உள்ள எழுத்துகளை மட்டும் ஒப்பிடுங்கள்.",
+      "பந்தி ஒரே நிதானமான கையால் எழுதப்பட்டது போலத் தோன்றுகிறதா என்பதைப் பாருங்கள். கவனிக்க: **ஒரே எழுத்து இரண்டு அல்லது அதற்கு மேற்பட்ட முறைகளில் எழுதப்படுவது** (எ.கா. து சில இடங்களில் கீழ்ச் சுழியுடனும் சில இடங்களில் அது இல்லாமலும்); ஒரே வகை எழுத்துகளில் சிலவற்றில் மட்டும் சுழி இருப்பது; காரணமின்றி பாணி மாறும் கோட்டுத் தொடக்கங்களும் முடிவுகளும் (கொக்கி, மழுங்கல், சுண்டல்). ஒரு எழுத்தின் எந்த வடிவமும் ஏற்கப்படும்; வடிவங்களுக்கிடையே மாறுவதையே இந்த அளவுகோல் கவனிக்கிறது. **இந்தப் பந்தியினுள் உள்ள எழுத்துகளை மட்டும் ஒப்பிடுங்கள்.**",
     notJudgedTa:
       "தவறான எழுத்து “எழுத்து வடிவம்” அளவுகோலுக்கு உரியது; அளவு மாறும் எழுத்து “அளவும் விகிதமும்” அளவுகோலுக்கு; மாறும் சாய்வு “வரி ஒழுங்கும் சாய்வும்” அளவுகோலுக்கு.",
     options: [
@@ -374,10 +374,10 @@ export const GROUPS: {
     label: "எழுத்து வடிவம்",
     labelEn: "Letter form",
     question: "Is each letter well made?",
-    lookFor: "These four criteria look at single letters. They carry most of the Tamil letter-form knowledge.",
+    lookFor: "These four criteria look at **single letters**. They carry most of the Tamil letter-form knowledge.",
     questionTa: "எழுத்துகள் முறையாகவும் தெளிவாகவும் அமைந்துள்ளனவா?",
     lookForTa:
-      "இந்த நான்கு அளவுகோல்களும் தனித்தனி எழுத்துகளைப் பார்க்கின்றன. தமிழ் எழுத்து வடிவம் பற்றிய அறிவின் பெரும்பகுதி இவற்றில் உள்ளது.",
+      "இந்த நான்கு அளவுகோல்களும் **தனித்தனி எழுத்துகளைப்** பார்க்கின்றன. தமிழ் எழுத்து வடிவம் பற்றிய அறிவின் பெரும்பகுதி இவற்றில் உள்ளது.",
   },
   {
     key: "layout",
@@ -386,10 +386,10 @@ export const GROUPS: {
     labelEn: "Readability",
     question: "Is the writing arranged so that it reads smoothly?",
     lookFor:
-      "These four criteria look at the arrangement. The common thread is steady rhythm: even gaps, straight lines, even line spacing. For spacing within words and between words, count the places with a clearly visible problem and choose one level. For line spacing, set the number of lines and tap each affected line gap.",
+      "These four criteria look at the arrangement. The common thread is steady rhythm: even gaps, straight lines, even line spacing. For spacing within words and between words, **count the places with a clearly visible problem** and choose one level. For line spacing, **set the number of lines and tap each affected line gap**.",
     questionTa: "எழுத்து சரளமாக வாசிக்கும்படி ஒழுங்காக அமைந்துள்ளதா?",
     lookForTa:
-      "இந்த நான்கு அளவுகோல்களும் எழுத்தின் ஒழுங்கமைப்பைப் பார்க்கின்றன. பொதுவான அம்சம் சீரான தாளம்: சீரான இடைவெளிகள், நேரான வரிகள், சீரான வரி இடைவெளி. சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும், தெளிவாகத் தெரியும் குறையுள்ள இடங்களை எண்ணி ஒரு நிலையைத் தேர்ந்தெடுங்கள். வரி இடைவெளிக்கு, வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்.",
+      "இந்த நான்கு அளவுகோல்களும் எழுத்தின் ஒழுங்கமைப்பைப் பார்க்கின்றன. பொதுவான அம்சம் சீரான தாளம்: சீரான இடைவெளிகள், நேரான வரிகள், சீரான வரி இடைவெளி. சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும், **தெளிவாகத் தெரியும் குறையுள்ள இடங்களை எண்ணி** ஒரு நிலையைத் தேர்ந்தெடுங்கள். வரி இடைவெளிக்கு, **வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்**.",
   },
   {
     key: "design",
@@ -398,10 +398,10 @@ export const GROUPS: {
     labelEn: "Visual design",
     question: "Does the paragraph look even, and like the work of one steady hand?",
     lookFor:
-      "These two criteria look at the paragraph as a whole. Consistency creates visual harmony, and the texture of the writing is part of aesthetics. Ink colour is not rated.",
+      "These two criteria look at the paragraph as a whole. Consistency creates visual harmony, and the texture of the writing is part of aesthetics. **Ink colour is not rated.**",
     questionTa: "பந்தி சீராகவும், ஒரே கையால் நிதானமாக எழுதப்பட்டது போலவும் தோன்றுகிறதா?",
     lookForTa:
-      "இந்த இரண்டு அளவுகோல்களும் பந்தியை முழுமையாகப் பார்க்கின்றன. சீர்மை காட்சி இசைவை உருவாக்குகிறது; எழுத்தின் அடர்த்தியும் அழகின் ஒரு பகுதி. மையின் நிறம் மதிப்பிடப்படுவதில்லை.",
+      "இந்த இரண்டு அளவுகோல்களும் பந்தியை முழுமையாகப் பார்க்கின்றன. சீர்மை காட்சி இசைவை உருவாக்குகிறது; எழுத்தின் அடர்த்தியும் அழகின் ஒரு பகுதி. **மையின் நிறம் மதிப்பிடப்படுவதில்லை.**",
   },
 ];
 
@@ -608,122 +608,399 @@ export interface TaExample {
   tone: "good" | "weak";
   /** A small square drawing (shown side by side), rather than a line of writing. */
   small?: boolean;
-  /** Optional name of what the picture shows, after Stronger / Weaker. */
+  /** Short name of what the picture shows: on a drawing's tag, or as the caption's title under a crop. */
   label?: string;
   labelEn?: string;
+  /** Where to see it in this picture (it doesn't repeat the label, or the criterion's own guidance). */
+  caption?: string;
+  captionEn?: string;
 }
 
 /**
- * Example pictures for the criterion help, from the rubric document (v0.5.1.5, pilot scans of 20 Nov 2026 and team
- * drawings). Writer codes are left out: raters do not need them. H1 and L1 have no examples, so the first impression is
- * not anchored to a picture. D2 has no real weak example yet (the rubric shows a typed illustration).
+ * Example pictures for the criterion help, from "Akshara Tamil rating examples" v1.1 (7 Dec 2026: pilot scans of
+ * 20 Nov 2026 and team drawings). Writer codes are left out: raters do not need them. H1 and L1 have no examples, so
+ * the first impression is not anchored to a picture. D2 has no real weak example yet. The captions of the pictures added
+ * in v1.1, and their Tamil, are the team's draft: two native Tamil raters and one expert still need to confirm each pick.
+ * Rules that apply to every picture are already in the criterion's guidance, so they are not repeated here (`note`).
  */
 export const EXAMPLES: Record<
   string,
   { intro: string; introEn: string; items: TaExample[]; note: string; noteEn: string }
 > = {
   c1: {
-    intro: "ஒரே சொல் (கௌரவித்தனர்), இரண்டு எழுத்தாளர்கள்.",
-    introEn: "The same word (கௌரவித்தனர்) by two writers.",
+    intro: "ஒரே சொல் (கௌரவித்தனர்), இரண்டு எழுத்தாளர்கள்; பின்னர் மூன்றாவது எழுத்தாளரின் ஒரு சொல்.",
+    introEn: "The same word (கௌரவித்தனர்) by two writers, then one word by a third writer.",
     items: [
-      { src: "/rubric-examples/ta/c1-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c1-weak.webp", tone: "weak" },
+      {
+        src: "/rubric-examples/ta/c1-good.webp",
+        tone: "good",
+        label: "ஒவ்வொரு எழுத்தும் தன் வடிவத்துடன்",
+        labelEn: "Each letter keeps its own shape",
+        caption: "கௌ-வின் சுழிகளும் ர, வி, த் ஆகியவையும் **முழுமையாகவும் தெளிவாகவும்** அமைந்துள்ளன.",
+        captionEn: "The loops of கௌ, the ர, வி and the த் are all **complete and clearly formed**.",
+      },
+      {
+        src: "/rubric-examples/ta/c1-weak.webp",
+        tone: "weak",
+        label: "சுழிகள் கலந்து எழுத்துகள் வடிவம் இழக்கின்றன",
+        labelEn: "Loops run together, letters lose shape",
+        caption: "ர, வி, த் ஆகியவற்றில் **தடித்த சுழிகள்**; எழுத்துகளின் பகுதிகள் நெருக்கப்பட்டுச் **சொல்லை அடையாளம் காண்பது கடினமாகிறது**.",
+        captionEn: "**Heavy loops** in ர, வி and த், and parts of letters squeezed until **the word is hard to recognise**.",
+      },
+      {
+        src: "/rubric-examples/ta/c1-weak-looks-like.webp",
+        tone: "weak",
+        label: "ஒரு எழுத்து வேறு எழுத்துப் போலத் தெரிகிறது",
+        labelEn: "One letter looks like another",
+        caption: "நண்பர்கள் என்ற சொல்லில் ர் **கூடுதல் சுழியுடன்** எழுதப்பட்டு **ந்** போல உள்ளது; சொல் நண்பந்கள் என வாசிக்கப்படுகிறது.",
+        captionEn: "In நண்பர்கள், ர் has **an extra curl**, so it reads as **ந்** and the word as நண்பந்கள்.",
+      },
     ],
-    note: "சிறந்தது: ஒவ்வொரு எழுத்தும் முழுமையாக, தனக்குரிய வடிவத்துடன் உள்ளது. குறையுள்ளது: தடித்த சுழிகள் ஒன்றோடொன்று கலப்பதால் ர, வி, த் ஆகியவை தம் வடிவத்தை இழக்கின்றன.",
-    noteEn: "Stronger: every letter is complete and keeps its own shape. Weaker: heavy loops run into each other, so ர, வி and த் lose their shapes.",
+    note: "",
+    noteEn: "",
   },
   c2: {
-    intro: "ஒரே சொல் (நண்பர்கள்), இரண்டு எழுத்தாளர்கள்; பின்னர் க்-இன் புள்ளியைக் காட்டும் மூன்று வரைபடங்கள்.",
-    introEn: "The same word (நண்பர்கள்) by two writers, then three drawings of the புள்ளி on க்.",
+    intro: "உண்மையான கையெழுத்து; பின்னர் க்-இல் ஒவ்வொன்றும் ஒரு குறையை மட்டும் காட்டும் மூன்று வரைபடங்கள்.",
+    introEn: "Real handwriting, then three drawings on க், each showing one fault on its own.",
     items: [
-      { src: "/rubric-examples/ta/c2-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c2-weak.webp", tone: "weak" },
+      {
+        src: "/rubric-examples/ta/c2-good.webp",
+        tone: "good",
+        label: "புள்ளி மெய்யெழுத்தின் நடுவுக்கு மேலே",
+        labelEn: "புள்ளி above the middle of its consonant",
+        caption: "நண்பர்கள் என்ற சொல்லில் ண், ர், ள் ஒவ்வொன்றின் மேலும் **சிறிய திண்மையான புள்ளி**, அதன் மெய்யெழுத்துக்கு அருகில்.",
+        captionEn: "In நண்பர்கள், ண், ர் and ள் each have **a small solid dot**, close to its own consonant.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-good-irattai.webp",
+        tone: "good",
+        label: "இரட்டைக் கொம்பு தன் மெய்யெழுத்துக்கு அருகில்",
+        labelEn: "இரட்டைக் கொம்பு close to its consonant",
+        caption: "சேர்ந்து என்ற சொல்லில், சே-இன் கொம்புக்கும் ச-வுக்கும் இடையே **ஓர் எழுத்தினுள் உள்ள அளவு இடைவெளி மட்டுமே** உள்ளதால், அது **ச-வுக்குரியது எனத் தெளிவாகத் தெரிகிறது**.",
+        captionEn: "In சேர்ந்து, the gap between the கொம்பு of சே and ச is **no wider than a gap inside a letter**, so **it clearly belongs to ச**.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-good-otrai.webp",
+        tone: "good",
+        label: "ஒற்றைக் கொம்பு தன் மெய்யெழுத்துக்கு அருகில்",
+        labelEn: "ஒற்றைக் கொம்பு close to its consonant",
+        caption: "செய்து என்ற சொல்லில், செ-இன் கொம்பு ச-வுக்குச் சற்று முன்பே எழுதப்பட்டுள்ளதால், **இரு பகுதிகளும் ஒரே எழுத்தாக வாசிக்கப்படுகின்றன**.",
+        captionEn: "In செய்து, the கொம்பு of செ is written just before ச, so **the two parts read as one letter**.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-weak.webp",
+        tone: "weak",
+        label: "புள்ளி நீண்ட கோடாக உள்ளது",
+        labelEn: "புள்ளி drawn as a long stroke",
+        caption: "நண்பர்கள் என்ற சொல்லில், **ண்-இன் மேல்**. (ர்-இல் புள்ளியே இல்லை; அதை இங்கு கணக்கிட வேண்டாம்.)",
+        captionEn: "In நண்பர்கள், **on ண்**. (ர் has no புள்ளி at all; do not count that here.)",
+      },
+      {
+        src: "/rubric-examples/ta/c2-weak-irattai-gap.webp",
+        tone: "weak",
+        label: "இரட்டைக் கொம்புக்கும் மெய்யெழுத்துக்கும் இடையே இடைவெளி",
+        labelEn: "Gap between இரட்டைக் கொம்பு and its consonant",
+        caption: "சேர்ந்து என்ற சொல்லில், அந்த இடைவெளி **இரண்டு எழுத்துகளுக்கு இடையிலான அளவு** அகலமாக இருப்பதால், கொம்பு **தனி எழுத்துப் போலத் தெரிகிறது**.",
+        captionEn: "In சேர்ந்து, the gap is **as wide as the gap between two letters**, so the sign **looks like a letter of its own**.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-weak-kombu-apart.webp",
+        tone: "weak",
+        label: "இருபகுதிக் குறியின் பகுதிகள் விலகியுள்ளன",
+        labelEn: "Two-part sign drifts apart",
+        caption: "தொகுத்தனர் என்ற சொல்லில், தொ-வின் கொம்புக்கும் தா-வுக்கும் இடையிலான இடைவெளியால் **இரு பகுதிகளும் ஒரே எழுத்தாகத் தெரியவில்லை**. இதே எழுத்தாளர் **சென்று, செய்து** ஆகியவற்றிலும் இப்படியே எழுதுகிறார்.",
+        captionEn: "In தொகுத்தனர், the gap between the கொம்பு of தொ and தா means **the two parts don't look like one letter**. The same writer does this in **சென்று and செய்து** too.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-weak-kombu-prev.webp",
+        tone: "weak",
+        label: "குறி முந்தைய எழுத்துடன் இணைந்துள்ளது",
+        labelEn: "Sign joined to the previous letter",
+        caption: "ஏராளமானோர் என்ற சொல்லில், னோ-வின் இரட்டைக் கொம்பு மா-வைத் தொட்டு நிற்பதால், **அது மா-வுக்குரியது போலத் தெரிகிறது**.",
+        captionEn: "In ஏராளமானோர், the இரட்டைக் கொம்பு of னோ touches மா, so **it seems to belong to மா**.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-weak-hollow.webp",
+        tone: "weak",
+        label: "வெற்றுப் புள்ளி (வளையம்)",
+        labelEn: "Hollow புள்ளி (rings)",
+        caption: "**ர், க், ன்** ஆகியவற்றில், திண்மையான புள்ளிகளுக்குப் பதிலாக.",
+        captionEn: "On **ர், க் and ன்**, instead of solid dots.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-weak-side.webp",
+        tone: "weak",
+        label: "புள்ளி மெய்யெழுத்தின் நடுவுக்கு மேலே இல்லை",
+        labelEn: "புள்ளி off to the side, with a gap",
+        caption: "ர், ப் ஆகியவற்றின் புள்ளிகள் **வலப்புற மேல் பக்கமாக, இடைவெளியுடன்** இடப்பட்ட **சிறு கோடுகளாக** உள்ளன.",
+        captionEn: "On ர் and ப், they are **short ticks** at the **upper right**.",
+      },
       { src: "/rubric-examples/ta/c2-drawn-good.webp", small: true, tone: "good", label: "சரியான இடம்", labelEn: "Right place" },
       { src: "/rubric-examples/ta/c2-drawn-high.webp", small: true, tone: "weak", label: "மிக உயரத்தில்", labelEn: "Too high" },
       { src: "/rubric-examples/ta/c2-drawn-hollow.webp", small: true, tone: "weak", label: "வெற்றுப் புள்ளி", labelEn: "Hollow" },
     ],
-    note: "சிறந்தது: ண், ர், ள் ஆகியவற்றின் நடுவுக்கு மேலே சிறிய புள்ளி உள்ளது. குறையுள்ளது: ண்-இன் புள்ளி, புள்ளியாக இல்லாமல் நீண்ட கோடாக உள்ளது. (ர்-இல் புள்ளியே இல்லை; விடுபட்ட குறியை ஆய்வுக் குழு சரிபார்க்கும், அதை இங்கு கணக்கிட வேண்டாம்.) ஒவ்வொரு வரைபடமும் ஒரு குறையை மட்டும் காட்டுகிறது.",
-    noteEn: "Stronger: a small dot sits over the middle of ண், ர், ள். Weaker: the புள்ளி on ண் is a long stroke rather than a dot. (ர் has no புள்ளி at all; a missing mark is checked by the research team and is not counted here.) Each drawing shows one fault on its own.",
+    note: "",
+    noteEn: "",
   },
   c3: {
-    intro: "ஒரே சொற்கள், இரண்டு எழுத்தாளர்கள்; பின்னர் ஒரு வரைபடம்.",
-    introEn: "The same words by two writers, then one drawing.",
+    intro: "ஒரே சொற்கள், இரண்டு எழுத்தாளர்கள்; பின்னர் மூன்றாவது எழுத்தாளரின் ஒரு சொல்; கடைசியாக க்-இல் ஒரு குறையை மட்டும் காட்டும் வரைபடம்.",
+    introEn: "The same words by two writers, then a word by a third writer, and a drawing on க் that shows one fault on its own.",
     items: [
-      { src: "/rubric-examples/ta/c3-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c3-weak.webp", tone: "weak" },
+      {
+        src: "/rubric-examples/ta/c3-good.webp",
+        tone: "good",
+        label: "ஒவ்வொரு வகை எழுத்தும் ஒரே அளவு",
+        labelEn: "Letters of each kind keep one size",
+        caption: "வரி முழுவதும் உடற்பகுதிகளின் உயரம் மாறவில்லை; **கீழ் நீட்சிகள் குறுகியவை**.",
+        captionEn: "Bodies hold their height along the line, and **tails stay short**.",
+      },
+      {
+        src: "/rubric-examples/ta/c3-weak.webp",
+        tone: "weak",
+        label: "எழுத்தளவு திடீரென மாறுகிறது",
+        labelEn: "Letters jump in size",
+        caption: "ஔவையாரின் என்ற சொல்லில் **ஔ-வின் இரு பகுதிகளும் அருகிலுள்ள எழுத்துகளைவிட ஏறத்தாழ இரு மடங்கு உயரம்**; கீழ் நீட்சிகள் **வரிக்குக் கீழே நீண்டு இறங்குகின்றன**.",
+        captionEn: "In ஔவையாரின், **both parts of ஔ are about twice the height** of the letters around them, and **tails drop far below the line**.",
+      },
+      {
+        src: "/rubric-examples/ta/c3-weak-kombu-tall.webp",
+        tone: "weak",
+        label: "கொம்பு மெய்யெழுத்தைவிட மிக உயரம்",
+        labelEn: "கொம்பு too tall for its consonant",
+        caption: "சென்று என்ற சொல்லில், செ-வின் கொம்பு **ச-வைவிட ஏறத்தாழ இரு மடங்கு** உயரம்.",
+        captionEn: "In சென்று, the கொம்பு of செ is **almost twice the height of ச**.",
+      },
       { src: "/rubric-examples/ta/c3-drawn-large.webp", small: true, tone: "weak", label: "மிகப் பெரிய புள்ளி", labelEn: "புள்ளி too large for its consonant" },
     ],
-    note: "சிறந்தது: எழுத்துகள் ஒரே உயரத்தில் உள்ளன; கீழ் நீட்சிகள் குறுகியவை. குறையுள்ளது: ஔவையாரின் என்ற சொல்லில் ஔ-வின் இரு பகுதிகளும் அருகிலுள்ள எழுத்துகளைவிட ஏறத்தாழ இரு மடங்கு உயரமாக உள்ளன; கீழ் நீட்சிகள் வரிக்குக் கீழே நீண்டு இறங்குகின்றன.",
-    noteEn: "Stronger: letter bodies keep one height and tails stay short. Weaker: in ஔவையாரின், both parts of ஔ are about twice the height of the letters around them, and tails drop far below the line.",
+    note: "",
+    noteEn: "",
   },
   c8: {
-    intro: "ஒரே சொற்கள், இரண்டு எழுத்தாளர்கள்.",
-    introEn: "The same words by two writers.",
+    intro: "ஒரே சொற்கள், இரண்டு எழுத்தாளர்கள்; பின்னர் வேறு இரண்டு எழுத்தாளர்களின் சொற்கள்.",
+    introEn: "The same words by two writers, then words by two more writers.",
     items: [
-      { src: "/rubric-examples/ta/c8-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c8-weak.webp", tone: "weak", label: "மேல் எழுதுதல்", labelEn: "Overwriting" },
+      {
+        src: "/rubric-examples/ta/c8-good.webp",
+        tone: "good",
+        label: "சீரான, தூய்மையான கோடுகள்",
+        labelEn: "Steady, clean strokes",
+        caption: "**ஒவ்வொரு எழுத்தும் ஒருமுறை மட்டுமே** எழுதப்பட்டுள்ளது.",
+        captionEn: "**Each letter is written once.**",
+      },
+      {
+        src: "/rubric-examples/ta/c8-weak.webp",
+        tone: "weak",
+        label: "மேல் எழுதுதல்",
+        labelEn: "Overwriting",
+        caption: "**தொகுத்தனர், மோசமாக** ஆகிய சொற்களில்; ஒரு கீழ் நீட்சி **அடுத்த வரிக்குள் நீள்கிறது**.",
+        captionEn: "In **தொகுத்தனர் and மோசமாக**, and a tail **overshoots into the next line**.",
+      },
+      {
+        src: "/rubric-examples/ta/c8-weak-blot.webp",
+        tone: "weak",
+        label: "கறையாகும் வரை மேல் எழுதப்பட்டுள்ளது",
+        labelEn: "Word scribbled into a blot",
+        caption: "**ஒழுங்குபடுத்தினர்** என்ற சொல்லின் தொடக்கம்; அதன் பின் சொல் தொடர்கிறது.",
+        captionEn: "The start of **ஒழுங்குபடுத்தினர்**; the word then carries on after the blot.",
+      },
+      {
+        src: "/rubric-examples/ta/c8-weak-scribble.webp",
+        tone: "weak",
+        label: "கிறுக்கி மேலே மீண்டும் எழுதப்பட்டுள்ளது",
+        labelEn: "Scribbled over and rewritten above",
+        caption: "வரியின் முடிவில் **ஔவையாரின்**; மீண்டும் எழுதிய சொல் **வரிகளுக்கிடையே நெருக்கப்பட்டுள்ளது**.",
+        captionEn: "**ஔவையாரின்** at the end of the line; the rewritten word is **squeezed between the lines**.",
+      },
     ],
-    note: "சிறந்தது: கோடுகள் சீராகவும் தெளிவாகவும் உள்ளன. குறையுள்ளது: தொகுத்தனர், மோசமாக ஆகிய சொற்கள் மேல் எழுதப்பட்டுள்ளன; ஒரு கீழ் நீட்சி அடுத்த வரிக்குள் நீள்கிறது.",
-    noteEn: "Stronger: steady, clean strokes. Weaker: தொகுத்தனர் and மோசமாக are written over themselves, and a tail overshoots into the next line.",
+    note: "",
+    noteEn: "",
   },
   c4: {
     intro: "ஒரே சொற்கள் (தூசி படிந்த எஃகு அலமாரிகளை), இரண்டு எழுத்தாளர்கள்; பின்னர் மூன்றாவது எழுத்தாளரின் ஒரு சொல்.",
     introEn: "The same words (தூசி படிந்த எஃகு அலமாரிகளை) by two writers, then one word by a third writer.",
     items: [
-      { src: "/rubric-examples/ta/c4-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c4-weak-split.webp", tone: "weak", label: "சொல் பிரிகிறது", labelEn: "Word split in two" },
-      { src: "/rubric-examples/ta/c4-weak-crushed.webp", tone: "weak", label: "எழுத்துகள் ஒட்டியுள்ளன", labelEn: "Letters crushed together" },
+      {
+        src: "/rubric-examples/ta/c4-good.webp",
+        tone: "good",
+        label: "சொல்லினுள் சீரான இடைவெளி",
+        labelEn: "Even spacing inside words",
+        caption: "**ஒவ்வொரு சொல்லும் ஒன்றாகத் தெரிகிறது**.",
+        captionEn: "**Each word holds together.**",
+      },
+      {
+        src: "/rubric-examples/ta/c4-weak-split.webp",
+        tone: "weak",
+        label: "சொல் பிரிகிறது",
+        labelEn: "Word split in two",
+        caption: "**படிந்த** என்பதில் உள்ள இடைவெளி அதை **ப + டிந்த** என இரண்டு சொற்கள் போலக் காட்டுகிறது.",
+        captionEn: "A gap inside **படிந்த** makes it look like two words: **ப + டிந்த**.",
+      },
+      {
+        src: "/rubric-examples/ta/c4-weak-crushed.webp",
+        tone: "weak",
+        label: "எழுத்துகள் ஒட்டியுள்ளன",
+        labelEn: "Letters crushed together",
+        caption: "**புத்தகங்களை** என்ற சொல் முழுவதும்.",
+        captionEn: "Throughout **புத்தகங்களை**.",
+      },
     ],
-    note: "சிறந்தது: ஒவ்வொரு சொல்லிலும் எழுத்துகளுக்கிடையே சீரான இடைவெளி உள்ளது. குறையுள்ளது: படிந்த என்ற சொல்லின் நடுவில் உள்ள இடைவெளி அதை ப + டிந்த என இரண்டாகப் பிரிக்கிறது; புத்தகங்களை என்ற சொல்லில் எழுத்துகள் ஒன்றையொன்று தொடும் அளவுக்கு நெருக்கமாக உள்ளன.",
-    noteEn: "Stronger: the letters of each word are evenly spaced. Weaker: a gap inside படிந்த splits it into ப + டிந்த; in புத்தகங்களை the letters are pressed into one another so they touch.",
+    note: "",
+    noteEn: "",
   },
   c5: {
-    intro: "ஒரே ஐந்து சொற்கள், இரண்டு எழுத்தாளர்கள்.",
-    introEn: "The same five words by two writers.",
+    intro: "ஒரே ஐந்து சொற்கள், இரண்டு எழுத்தாளர்கள்; பின்னர் வேறு இரண்டு எழுத்தாளர்களின் வரிகள்.",
+    introEn: "The same five words by two writers, then lines by two more writers.",
     items: [
-      { src: "/rubric-examples/ta/c5-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c5-weak.webp", tone: "weak" },
+      {
+        src: "/rubric-examples/ta/c5-good.webp",
+        tone: "good",
+        label: "சீரான சொல் இடைவெளிகள்",
+        labelEn: "Steady word gaps",
+        caption: "நான்கு இடைவெளிகளும் **ஏறத்தாழ ஒரே அகலம்**.",
+        captionEn: "All four gaps are **about the same width**.",
+      },
+      {
+        src: "/rubric-examples/ta/c5-weak.webp",
+        tone: "weak",
+        label: "சொல் இடைவெளிகள் பெரிதும் மாறுகின்றன",
+        labelEn: "Word gaps vary a lot",
+        caption: "கடைசி இரண்டு இடைவெளிகள் முதலாவதைவிட **ஏறத்தாழ இரு மடங்கு அகலம்**; வரி **தனித்தனித் தீவுகளாகப் பிரிகிறது**.",
+        captionEn: "The last two gaps are **about twice as wide** as the first, so **the line falls apart into islands**.",
+      },
+      {
+        src: "/rubric-examples/ta/c5-weak-runon-1.webp",
+        tone: "weak",
+        label: "சொற்கள் இடைவெளியின்றி இணைந்துள்ளன",
+        labelEn: "Words run together",
+        caption: "**அவற்றைப் பாதுகாக்க** (வரி 1), **எடுத்துச் சென்று** (வரி 2). **இணைந்த ஒவ்வொரு சொல் இணையும் ஒரு குறையிடம்.**",
+        captionEn: "**அவற்றைப் பாதுகாக்க** (line 1) and **எடுத்துச் சென்று** (line 2). **Each joined pair is one problem place.**",
+      },
+      {
+        src: "/rubric-examples/ta/c5-weak-runon-2.webp",
+        tone: "weak",
+        caption: "**பாதுகாக்கமுயன்றனர்** என ஒரே சொல்லாக; அதே வரியின் **மற்ற இடைவெளிகள் அகலமாக** உள்ளதால் இரு வகையிலும் ஒழுங்கு குலைகிறது.",
+        captionEn: "Written as **பாதுகாக்கமுயன்றனர்**, while **the other gaps in the line are wide**, so the rhythm breaks both ways.",
+      },
     ],
-    note: "சிறந்தது: சொற்களுக்கிடையிலான இடைவெளிகள் ஏறத்தாழ ஒரே அளவில் உள்ளன. குறையுள்ளது: கடைசி இரண்டு இடைவெளிகள் முதல் இடைவெளியைவிட ஏறத்தாழ இரு மடங்கு அகலமாக இருப்பதால், வரி தனித்தனித் தீவுகளாகப் பிரிந்து தெரிகிறது.",
-    noteEn: "Stronger: the word gaps are about the same width. Weaker: the last two gaps are about twice as wide as the first, so the line falls apart into islands.",
+    note: "",
+    noteEn: "",
   },
   c6: {
-    intro: "இரண்டு எழுத்தாளர்கள் எழுதிய அதே வரிகள். சிவப்புக் கோடு, முதல் வரியின் தொடக்கத்தில் வரையப்பட்ட நேர்க்கோடு.",
-    introEn: "The same lines by two writers. The red dashed line is a level guide drawn under the start of the first line.",
+    intro: "இரண்டு எழுத்தாளர்கள் எழுதிய அதே வரிகள்; பின்னர் மூன்றாவது எழுத்தாளரின் வரிகள். முதல் இரண்டு படங்களிலுள்ள சிவப்புக் கோடு, முதல் வரியின் தொடக்கத்தில் ஆய்வுக் குழு வரைந்த நேர்க்கோடு; **அது கையெழுத்தின் பகுதி அல்ல.**",
+    introEn: "The same lines by two writers, then lines by a third writer. The red dashed line in the first two is a level guide the team drew under the start of the first line; **it is not part of the handwriting.**",
     items: [
-      { src: "/rubric-examples/ta/c6-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c6-weak.webp", tone: "weak" },
+      {
+        src: "/rubric-examples/ta/c6-good.webp",
+        tone: "good",
+        label: "நேரான வரிகள்",
+        labelEn: "Level lines",
+        caption: "ஒவ்வொரு வரியும் **சிவப்புக் கோட்டை ஒட்டிச்** செல்கிறது.",
+        captionEn: "Each line runs **along the red guide**.",
+      },
+      {
+        src: "/rubric-examples/ta/c6-weak.webp",
+        tone: "weak",
+        label: "வரிகள் மேலே ஏறுகின்றன",
+        labelEn: "Lines climb",
+        caption: "எழுத்துகள் நேர்த்தியாக இருந்தாலும், ஒவ்வொரு வரியும் சிவப்புக் கோட்டிலிருந்து **வலப்பக்கம் சுமார் 4°** விலகுகிறது.",
+        captionEn: "The letters are neat, but **every line** ends about **4° above the guide**.",
+      },
+      {
+        src: "/rubric-examples/ta/c6-weak-bounce.webp",
+        tone: "weak",
+        label: "சொற்கள் மேலும் கீழும் நகர்கின்றன",
+        labelEn: "Words rise and fall",
+        caption: "வரி 1-இன் முடிவில் **நூலகத்திற்குள்** மேலே எழுகிறது; வரி 2-இன் தொடக்கத்தில் **மழைநீர்** அடுத்த சொற்களைவிட உயரத்தில் உள்ளது.",
+        captionEn: "At the end of line 1, **நூலகத்திற்குள்** rises; at the start of line 2, **மழைநீர்** sits higher than the words after it.",
+      },
     ],
-    note: "சிறந்தது: ஒவ்வொரு வரியும் நேர்க்கோட்டை ஒட்டிச் செல்கிறது. குறையுள்ளது: எழுத்துகள் நேர்த்தியாக இருந்தாலும், ஒவ்வொரு வரியும் வலப்பக்கம் மேலே ஏறுகிறது.",
-    noteEn: "Stronger: each line runs level along the guide. Weaker: the letters are neat, but every line climbs to the right.",
+    note: "",
+    noteEn: "",
   },
   c7: {
-    intro: "இரண்டு எழுத்தாளர்களின் வரிகள்.",
-    introEn: "Lines by two writers.",
+    intro: "இரண்டு எழுத்தாளர்களின் வரிகள்; பின்னர் வேறு இரண்டு எழுத்தாளர்களின் வரி முடிவுகள்.",
+    introEn: "Lines by two writers, then line ends by two more writers.",
     items: [
-      { src: "/rubric-examples/ta/c7-good.webp", tone: "good" },
-      { src: "/rubric-examples/ta/c7-weak.webp", tone: "weak" },
+      {
+        src: "/rubric-examples/ta/c7-good.webp",
+        tone: "good",
+        label: "சீரான வரி இடைவெளிகள்",
+        labelEn: "Even line gaps",
+        caption: "**எதுவும் அடுத்த வரியைத் தொடவில்லை**; வரி நிறைந்ததும் **சொல் அடுத்த வரிக்குச் செல்கிறது**.",
+        captionEn: "**Nothing touches the next line**, and **words move to the next line** when a line is full.",
+      },
+      {
+        src: "/rubric-examples/ta/c7-weak.webp",
+        tone: "weak",
+        label: "நெருக்கப்பட்ட வரிகள்; வால்கள் அடுத்த வரியைத் தொடுகின்றன",
+        labelEn: "Squeezed lines, tails touch the next line",
+        caption: "சொற்கள் **வலது ஓரத்தில் நெருக்கப்பட்டுள்ளன**; இடம் போதாத எழுத்துகள் **வரிக்கு மேலே** சேர்க்கப்பட்டுள்ளன.",
+        captionEn: "Words are **squeezed against the right edge**, and letters that did not fit are **added above the line**.",
+      },
+      {
+        src: "/rubric-examples/ta/c7-weak-edge-1.webp",
+        tone: "weak",
+        label: "சொல் ஓரத்தில் நெருக்கப்பட்டுள்ளது",
+        labelEn: "Word crushed against the edge",
+        caption: "வரி 5-இன் கடைசிச் சொல் **தொகுத்தனர்**, அடுத்த வரிக்குச் செல்லவில்லை. **இதை இந்த வரிக்கு மேலுள்ள இடைவெளியில் எண்ணுங்கள்.**",
+        captionEn: "**தொகுத்தனர்**, the last word of line 5, did not move to the next line. **Count it on the gap above this line.**",
+      },
+      {
+        src: "/rubric-examples/ta/c7-weak-edge-2.webp",
+        tone: "weak",
+        caption: "வரி 4-இன் முடிவில் **ஏராளமானோர்**; அதன் எழுத்துகள் **குறுகி மேலே ஏறுகின்றன**.",
+        captionEn: "**ஏராளமானோர்** at the end of line 4; its letters are **narrowed and rising**.",
+      },
     ],
-    note: "சிறந்தது: வரிகளுக்கிடையே சீரான இடைவெளி உள்ளது; வரி நிறைந்ததும் சொல் அடுத்த வரிக்குச் செல்கிறது. குறையுள்ளது: சொற்கள் வலது ஓரத்தில் நெருக்கி எழுதப்பட்டுள்ளன; இடம் போதாத எழுத்துகள் வரிக்கு மேலே சேர்க்கப்பட்டுள்ளன; வரி இடைவெளிகள் குறைவதால் கீழ் நீட்சிகள் அடுத்த வரியைத் தொடுகின்றன.",
-    noteEn: "Stronger: even gaps between lines, and words carried to the next line when a line is full. Weaker: words are squeezed against the right edge, letters are added above the line where they did not fit, and the gaps shrink so tails reach the next line.",
+    note: "",
+    noteEn: "",
   },
   d1: {
-    intro: "மூன்று எழுத்தாளர்களின் முழுப் பந்திகள், சிறிதாக: முதலில் பந்தியை இப்படிப் பார்க்க வேண்டும்.",
-    introEn: "Whole paragraphs by three writers, shown small, as you should first see the paragraph.",
+    intro: "முழுப் பந்திகள், சிறிதாக: முதலில் பந்தியை இப்படிப் பார்க்க வேண்டும்.",
+    introEn: "Whole paragraphs, shown small, as you should first see the paragraph.",
     items: [
-      { src: "/rubric-examples/ta/d1-good.webp", tone: "good", label: "சீரானது", labelEn: "Even" },
-      { src: "/rubric-examples/ta/d1-dark-even.webp", tone: "good", label: "கருமையானது, ஆனால் சீரானது", labelEn: "Dark but even" },
-      { src: "/rubric-examples/ta/d1-weak.webp", tone: "weak", label: "திட்டுத்திட்டானது", labelEn: "Patchy" },
+      {
+        src: "/rubric-examples/ta/d1-good.webp",
+        tone: "good",
+        label: "சீரானது",
+        labelEn: "Even",
+        caption: "**மெல்லிய** எழுத்து; கருமையான அல்லது வெளிறிய திட்டுகள் இல்லை.",
+        captionEn: "**Light** writing, with no darker or fainter patches.",
+      },
+      {
+        src: "/rubric-examples/ta/d1-dark-even.webp",
+        tone: "good",
+        label: "கருமையானது, ஆனால் சீரானது",
+        labelEn: "Dark but even",
+        caption: "**இங்கு மதிப்பெண் குறைக்கப்படுவதில்லை**: பந்தி முழுவதும் ஒரே அளவு கருமை.",
+        captionEn: "**Not marked down here**: it is equally dark throughout.",
+      },
+      {
+        src: "/rubric-examples/ta/d1-weak.webp",
+        tone: "weak",
+        label: "திட்டுத்திட்டானது",
+        labelEn: "Patchy",
+        caption: "மெல்லிய கோடுகளுடன் **மேல் எழுதிய கருமையான முடிச்சுகள்** கலந்துள்ளன. (தெளிவாக அடிக்கப்பட்ட வரி கணக்கில் இல்லை.)",
+        captionEn: "Thin strokes mixed with **dark overwritten knots**. (The cleanly crossed-out line is not counted.)",
+      },
+      {
+        src: "/rubric-examples/ta/d1-weak-blot.webp",
+        tone: "weak",
+        label: "ஒரு கருமையான திட்டு",
+        labelEn: "One dark patch",
+        caption: "மெல்லிய, சீரான எழுத்தில் வரி 5-இல் (**ஒழுங்குபடுத்தினர்**) ஒரு கறை மட்டும் தனித்துத் தெரிகிறது. முந்தைய பந்தியைவிட மிதமானது: **ஒன்றிரண்டு இடங்கள் மட்டும்**, பந்தி முழுவதும் அல்ல.",
+        captionEn: "Light, even writing with one blot in line 5 (**ஒழுங்குபடுத்தினர்**) that stands out. Milder than the patchy paragraph: **one or two spots, not patchy throughout**.",
+      },
     ],
-    note: "முதல் பந்தி மெல்லியதாகவும் சீராகவும் உள்ளது. இரண்டாவது மிகக் கருமையானது, ஆனால் பந்தி முழுவதும் ஒரே அளவில் கருமையாக இருப்பதால் இங்கு மதிப்பெண் குறைக்கப்படுவதில்லை. மூன்றாவதில் மெல்லிய கோடுகளுடன் மேல் எழுதிய கருமையான முடிச்சுகள் கலந்திருப்பதால் பந்தி திட்டுத்திட்டாகத் தெரிகிறது (தெளிவாகக் கோடிட்டு அடிக்கப்பட்ட வரி கணக்கில் கொள்ளப்படுவதில்லை).",
-    noteEn: "The first is light and even. The second is very dark, but evenly dark, so it is not marked down here. The third mixes thin strokes with dark overwritten knots, so the paragraph looks blotchy (its cleanly crossed-out line is not counted).",
+    note: "",
+    noteEn: "",
   },
   d2: {
     intro: "ஒரே பந்தியில் உள்ள நண்பர்கள் (வரி 1), நண்பர்களின் (வரி 7).",
     introEn: "நண்பர்கள் (line 1) and நண்பர்களின் (line 7) from one paragraph.",
-    items: [{ src: "/rubric-examples/ta/d2-good.webp", tone: "good", label: "வரி 1, வரி 7", labelEn: "Line 1 and line 7" }],
-    note: "இரண்டு இடங்களிலும் அந்தச் சொல்லின் எழுத்துகள் ஒரே முறையில் எழுதப்பட்டுள்ளன.",
-    noteEn: "The letters of the word are written the same way both times.",
+    items: [{ src: "/rubric-examples/ta/d2-good.webp", tone: "good", label: "இரண்டு இடங்களிலும் ஒரே முறை", labelEn: "Same way both times" }],
+    note: "",
+    noteEn: "",
   },
 };
 
@@ -765,7 +1042,7 @@ export const TIE_BREAKS_TA: string[] = [
   "தன் மெய்யெழுத்திலிருந்து விலகிய குறி → புள்ளி, உயிர்க்குறி அமைவு; அதே குறி அடுத்த வரியுடன் மோதினால் → வரி இடைவெளி.",
   "வேறு எழுத்துப் போல வாசிக்கப்படும் சிதைந்த எழுத்து → எழுத்து வடிவம்; சரியாக எழுதப்பட்ட வேறு எழுத்து → மதிப்பிடப்படாது (குழு நகல் சரிபார்ப்பு).",
   "மெய்யெழுத்துடன் ஒப்பிடுகையில் கொம்பு அல்லது புள்ளியின் அளவு → அளவும் விகிதமும்; அதன் இடமும் அது எந்த மெய்யெழுத்துக்குரியது என்பதும் → புள்ளி, உயிர்க்குறி அமைவு.",
-  "மேல் எழுதிய ஒரு எழுத்து → கீற்றுகளின் நேர்த்தி; கருமையாகத் தெரியும் ஒரு முழுப் பகுதி → அடர்த்திச் சீர்மை.",
+  "மேல் எழுதிய ஒரு எழுத்து → கோடுகளின் நேர்த்தி; கருமையாகத் தெரியும் ஒரு முழுப் பகுதி → அடர்த்திச் சீர்மை.",
   "ஒருமுறை தவறாக எழுதிய எழுத்து → எழுத்து வடிவம்; சரியாக இருந்தும் ஒவ்வொரு முறையும் வேறு விதமாக எழுதிய எழுத்து → நடை ஒருமைப்பாடு.",
   "நிலையான சாய்வு → குறையல்ல; மாறும் சாய்வு அல்லது சரியும் வரி → வரி ஒழுங்கும் சாய்வும்.",
   "எழுத்தை வாசிக்க முடிகிறதா → வாசிப்புத் தெளிவு.",

@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { formRubric, formRubricEnglish, type ChoiceExamples, type ChoiceRubric, type FormRubric, type HelpGroup, type Hint, type RubricOverview } from "@/lib/rubric/form";
+import { RichText } from "@/lib/rubric/rich";
 import { BAND_RANGES, bandIndex, type Bands, type Option } from "@/lib/rubric/si";
 import type { Region, Scale, Script } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -1025,7 +1026,7 @@ function ScoreQuestion(props: {
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
       {open && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          {props.help && <p>{props.help}</p>}
+          {props.help && <p><RichText text={props.help} /></p>}
           {props.bands && tenPoint && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
               {props.bands.map((b, i) => (
@@ -1216,9 +1217,11 @@ function LevelQuestion(props: {
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
       {open && !guide && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          <p className="whitespace-pre-line">{props.lookFor}</p>
-          {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          <p className="whitespace-pre-line"><RichText text={props.lookFor} /></p>
+          {props.notJudged && <p className="text-muted-foreground"><RichText text={props.notJudged} /></p>}
           {props.examples && <ExampleStrip examples={props.examples} />}
+          {/* The level cards below already give each level's meaning; the compact row of names doesn't. */}
+          {!cards && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {props.options.map((o) => (
               <div key={o.value} className="contents">
@@ -1227,6 +1230,7 @@ function LevelQuestion(props: {
               </div>
             ))}
           </dl>
+          )}
         </div>
       )}
       {guide && (
@@ -1432,8 +1436,8 @@ function LineGapsQuestion(props: {
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
       {open && !guide && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          <p className="whitespace-pre-line">{props.lookFor}</p>
-          {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          <p className="whitespace-pre-line"><RichText text={props.lookFor} /></p>
+          {props.notJudged && <p className="text-muted-foreground"><RichText text={props.notJudged} /></p>}
           {props.examples && <ExampleStrip examples={props.examples} />}
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {props.options.map((o) => (
@@ -1536,7 +1540,7 @@ function GroupHeading(props: { guideKey: string; code: string; label: string; qu
         <LookForButton open={open} panel={!!guide} onClick={() => setOpen((v) => !v)} label={ui.lookFor} />
       </div>
       <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>
-      {open && !guide && <p className="mt-1.5 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">{props.help}</p>}
+      {open && !guide && <p className="mt-1.5 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed"><RichText text={props.help} /></p>}
       {guide && (
         <CriterionGuidePanel
           open={open}
@@ -1597,51 +1601,85 @@ function Check2(props: { id?: string; checked: boolean; onChange: (v: boolean) =
 }
 
 /** Folded reference above the questions (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
+/** Above this many crops, a criterion first shows only its first stronger and first weaker crop. */
+const EXAMPLES_AT_ONCE = 4;
+
 /**
- * A criterion's example pictures (Tamil rubric): the same words from a stronger and a weaker writer, or a drawn single
- * fault, each with a green or red tag. Pictures load only when the help is opened; tapping one shows it full size.
+ * A criterion's example pictures (Tamil rubric): crops of real writing, each with a green or red tag and what to notice
+ * underneath, then any drawn single faults side by side. Pictures load only when the help is opened; tapping one shows
+ * it full size.
  */
 function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
   const [big, setBig] = useState<ChoiceExamples["items"][number] | null>(null);
+  const [all, setAll] = useState(false);
+  const crops = examples.items.filter((x) => !x.small);
+  const drawings = examples.items.filter((x) => x.small);
+  const firsts = [crops.find((x) => x.tone === "good"), crops.find((x) => x.tone === "weak")].filter((x) => x !== undefined);
+  const shown = all || crops.length <= EXAMPLES_AT_ONCE ? crops : firsts;
   const tag = (tone: "good" | "weak") =>
     cn(
       "m-1 inline-block rounded px-1.5 py-0.5 text-left text-[10px] leading-tight font-semibold text-white",
       tone === "good" ? "bg-emerald-700" : "bg-red-700",
     );
+  const caption = (x: ChoiceExamples["items"][number]) =>
+    (x.title || x.caption) && (
+      <>
+        {x.title && <span className="font-semibold">{x.title}</span>}
+        {x.title && x.caption && <span className="text-muted-foreground">: </span>}
+        {x.caption && <span className="text-muted-foreground"><RichText text={x.caption} /></span>}
+      </>
+    );
+  const picture = (x: ChoiceExamples["items"][number]) => (
+    <button
+      type="button"
+      onClick={() => setBig(x)}
+      aria-label={`${x.tag}${x.title ? ` · ${x.title}` : ""}. ${examples.enlarge}`}
+      className={cn(
+        "overflow-hidden rounded-md border bg-white text-left transition hover:ring-2 hover:ring-primary/40",
+        x.small ? "w-28" : "max-w-full",
+      )}
+    >
+      <span className={tag(x.tone)}>{x.tag}</span>
+      {/* Never wider than the crop itself: upscaling blurs the handwriting. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static crops; next/image adds nothing here */}
+      <img src={x.src} alt={x.title ?? x.tag} loading="lazy" className={cn("block h-auto", x.small ? "w-full" : "max-w-full")} />
+    </button>
+  );
   return (
     <div className="space-y-1.5 border-t pt-2">
       <p className="font-medium">{examples.title}</p>
-      <p className="text-muted-foreground">{examples.intro}</p>
-      <div className="flex flex-wrap gap-1.5">
-        {examples.items.map((x) => (
-          <button
-            key={x.src}
-            type="button"
-            onClick={() => setBig(x)}
-            aria-label={`${x.tag}. ${examples.enlarge}`}
-            className={cn(
-              "overflow-hidden rounded-md border bg-white text-left transition hover:ring-2 hover:ring-primary/40",
-              x.small ? "w-28" : "max-w-full",
-            )}
-          >
-            <span className={tag(x.tone)}>{x.tag}</span>
-            {/* Never wider than the crop itself: upscaling blurs the handwriting. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- small static crops; next/image adds nothing here */}
-            <img src={x.src} alt={x.tag} loading="lazy" className={cn("block h-auto", x.small ? "w-full" : "max-w-full")} />
-          </button>
+      <p className="text-muted-foreground"><RichText text={examples.intro} /></p>
+      <div className="space-y-3">
+        {shown.map((x) => (
+          <figure key={x.src} className="space-y-1">
+            {picture(x)}
+            {(x.title || x.caption) && <figcaption className="text-xs leading-relaxed">{caption(x)}</figcaption>}
+          </figure>
         ))}
       </div>
-      <p>{examples.note}</p>
+      {shown.length < crops.length && (
+        <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => setAll(true)}>
+          <ChevronDown /> {examples.more(crops.length - shown.length)}
+        </Button>
+      )}
+      {drawings.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {drawings.map((x) => (
+            <div key={x.src}>{picture(x)}</div>
+          ))}
+        </div>
+      )}
+      {examples.note && <p><RichText text={examples.note} /></p>}
       <p className="text-muted-foreground">{examples.enlarge}</p>
       <Dialog open={!!big} onOpenChange={(o) => !o && setBig(null)}>
         <DialogContent className="max-w-[min(96vw,64rem)] p-3 sm:max-w-[min(96vw,64rem)]">
           <DialogHeader>
-            <DialogTitle className="text-sm">{big?.tag}</DialogTitle>
-            <DialogDescription className="sr-only">{examples.intro}</DialogDescription>
+            <DialogTitle className="text-sm">{big && (big.title ? `${big.tag} · ${big.title}` : big.tag)}</DialogTitle>
+            <DialogDescription className={cn(!big?.caption && "sr-only")}><RichText text={big?.caption ?? examples.intro} /></DialogDescription>
           </DialogHeader>
           {big && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={big.src} alt={big.tag} className={cn("mx-auto h-auto max-h-[75dvh] w-auto max-w-full", big.small && "w-48")} />
+            <img src={big.src} alt={big.title ?? big.tag} className={cn("mx-auto h-auto max-h-[75dvh] w-auto max-w-full", big.small && "w-48")} />
           )}
         </DialogContent>
       </Dialog>

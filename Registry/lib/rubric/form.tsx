@@ -70,8 +70,15 @@ export interface ChoiceExamples {
   /** Label for the full-size view of a picture. */
   enlarge: string;
   intro: string;
-  items: { src: string; tone: "good" | "weak"; tag: string; small: boolean }[];
+  /**
+   * `tag` is the green or red badge on the picture. Crops of writing carry their name (`title`) and what to notice
+   * (`caption`) underneath; small drawings carry their name on the tag.
+   */
+  items: { src: string; tone: "good" | "weak"; tag: string; small: boolean; title: string | null; caption: string | null }[];
+  /** A rule that applies to all the pictures (empty when there is none). */
   note: string;
+  /** Button that shows the rest of the pictures when only the first stronger and weaker ones are shown. */
+  more: (n: number) => string;
 }
 
 /** Everything the main-study form shows that depends on the script: rubric text, box tags and the form's own wording. */
@@ -427,10 +434,14 @@ function taChoices(english: boolean): ChoiceRubric {
         enlarge: english ? "Tap a picture to see it larger." : "பெரிதாகப் பார்க்கப் படத்தைத் தட்டுங்கள்.",
         intro: english ? e.introEn : e.intro,
         items: e.items.map((x) => {
-          const label = english ? x.labelEn : x.label;
-          return { src: x.src, tone: x.tone, tag: label ? `${tone[x.tone]} · ${label}` : tone[x.tone], small: !!x.small };
+          const label = (english ? x.labelEn : x.label) ?? null;
+          const caption = (english ? x.captionEn : x.caption) ?? null;
+          return x.small
+            ? { src: x.src, tone: x.tone, tag: label ? `${tone[x.tone]} · ${label}` : tone[x.tone], small: true, title: null, caption }
+            : { src: x.src, tone: x.tone, tag: tone[x.tone], small: false, title: label, caption };
         }),
         note: english ? e.noteEn : e.note,
+        more: (n) => (english ? `Show ${n} more examples` : `இன்னும் ${n} உதாரணங்களைக் காட்டு`),
       };
     },
   };
