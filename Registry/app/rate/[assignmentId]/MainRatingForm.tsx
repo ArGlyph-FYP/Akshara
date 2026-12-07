@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { formRubric, formRubricEnglish, type ChoiceExamples, type ChoiceRubric, type FormRubric, type HelpGroup, type Hint, type RubricOverview } from "@/lib/rubric/form";
+import { RichText } from "@/lib/rubric/rich";
 import { BAND_RANGES, bandIndex, type Bands, type Option } from "@/lib/rubric/si";
 import type { Region, Scale, Script } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -1025,7 +1026,7 @@ function ScoreQuestion(props: {
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
       {open && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          {props.help && <p>{props.help}</p>}
+          {props.help && <p><RichText text={props.help} /></p>}
           {props.bands && tenPoint && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
               {props.bands.map((b, i) => (
@@ -1216,8 +1217,8 @@ function LevelQuestion(props: {
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
       {open && !guide && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          <p className="whitespace-pre-line">{props.lookFor}</p>
-          {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          <p className="whitespace-pre-line"><RichText text={props.lookFor} /></p>
+          {props.notJudged && <p className="text-muted-foreground"><RichText text={props.notJudged} /></p>}
           {props.examples && <ExampleStrip examples={props.examples} />}
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {props.options.map((o) => (
@@ -1432,8 +1433,8 @@ function LineGapsQuestion(props: {
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
       {open && !guide && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          <p className="whitespace-pre-line">{props.lookFor}</p>
-          {props.notJudged && <p className="text-muted-foreground">{props.notJudged}</p>}
+          <p className="whitespace-pre-line"><RichText text={props.lookFor} /></p>
+          {props.notJudged && <p className="text-muted-foreground"><RichText text={props.notJudged} /></p>}
           {props.examples && <ExampleStrip examples={props.examples} />}
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {props.options.map((o) => (
@@ -1536,7 +1537,7 @@ function GroupHeading(props: { guideKey: string; code: string; label: string; qu
         <LookForButton open={open} panel={!!guide} onClick={() => setOpen((v) => !v)} label={ui.lookFor} />
       </div>
       <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>
-      {open && !guide && <p className="mt-1.5 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">{props.help}</p>}
+      {open && !guide && <p className="mt-1.5 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed"><RichText text={props.help} /></p>}
       {guide && (
         <CriterionGuidePanel
           open={open}
@@ -1620,9 +1621,9 @@ function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
   const caption = (x: ChoiceExamples["items"][number]) =>
     (x.title || x.caption) && (
       <>
-        {x.title && <span className="font-medium">{x.title}</span>}
+        {x.title && <span className="font-semibold">{x.title}</span>}
         {x.title && x.caption && <span className="text-muted-foreground">: </span>}
-        {x.caption && <span className="text-muted-foreground">{x.caption}</span>}
+        {x.caption && <span className="text-muted-foreground"><RichText text={x.caption} /></span>}
       </>
     );
   const picture = (x: ChoiceExamples["items"][number]) => (
@@ -1644,7 +1645,7 @@ function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
   return (
     <div className="space-y-1.5 border-t pt-2">
       <p className="font-medium">{examples.title}</p>
-      <p className="text-muted-foreground">{examples.intro}</p>
+      <p className="text-muted-foreground"><RichText text={examples.intro} /></p>
       <div className="space-y-3">
         {shown.map((x) => (
           <figure key={x.src} className="space-y-1">
@@ -1665,13 +1666,13 @@ function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
           ))}
         </div>
       )}
-      {examples.note && <p>{examples.note}</p>}
+      {examples.note && <p><RichText text={examples.note} /></p>}
       <p className="text-muted-foreground">{examples.enlarge}</p>
       <Dialog open={!!big} onOpenChange={(o) => !o && setBig(null)}>
         <DialogContent className="max-w-[min(96vw,64rem)] p-3 sm:max-w-[min(96vw,64rem)]">
           <DialogHeader>
             <DialogTitle className="text-sm">{big && (big.title ? `${big.tag} · ${big.title}` : big.tag)}</DialogTitle>
-            <DialogDescription className={cn(!big?.caption && "sr-only")}>{big?.caption ?? examples.intro}</DialogDescription>
+            <DialogDescription className={cn(!big?.caption && "sr-only")}><RichText text={big?.caption ?? examples.intro} /></DialogDescription>
           </DialogHeader>
           {big && (
             // eslint-disable-next-line @next/next/no-img-element
