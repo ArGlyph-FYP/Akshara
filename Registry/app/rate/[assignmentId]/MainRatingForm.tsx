@@ -1597,51 +1597,85 @@ function Check2(props: { id?: string; checked: boolean; onChange: (v: boolean) =
 }
 
 /** Folded reference above the questions (Sinhala v12): which criterion a problem belongs to, and the quick tie-breaks. */
+/** Above this many crops, a criterion first shows only its first stronger and first weaker crop. */
+const EXAMPLES_AT_ONCE = 4;
+
 /**
- * A criterion's example pictures (Tamil rubric): the same words from a stronger and a weaker writer, or a drawn single
- * fault, each with a green or red tag. Pictures load only when the help is opened; tapping one shows it full size.
+ * A criterion's example pictures (Tamil rubric): crops of real writing, each with a green or red tag and what to notice
+ * underneath, then any drawn single faults side by side. Pictures load only when the help is opened; tapping one shows
+ * it full size.
  */
 function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
   const [big, setBig] = useState<ChoiceExamples["items"][number] | null>(null);
+  const [all, setAll] = useState(false);
+  const crops = examples.items.filter((x) => !x.small);
+  const drawings = examples.items.filter((x) => x.small);
+  const firsts = [crops.find((x) => x.tone === "good"), crops.find((x) => x.tone === "weak")].filter((x) => x !== undefined);
+  const shown = all || crops.length <= EXAMPLES_AT_ONCE ? crops : firsts;
   const tag = (tone: "good" | "weak") =>
     cn(
       "m-1 inline-block rounded px-1.5 py-0.5 text-left text-[10px] leading-tight font-semibold text-white",
       tone === "good" ? "bg-emerald-700" : "bg-red-700",
     );
+  const caption = (x: ChoiceExamples["items"][number]) =>
+    (x.title || x.caption) && (
+      <>
+        {x.title && <span className="font-medium">{x.title}</span>}
+        {x.title && x.caption && <span className="text-muted-foreground">: </span>}
+        {x.caption && <span className="text-muted-foreground">{x.caption}</span>}
+      </>
+    );
+  const picture = (x: ChoiceExamples["items"][number]) => (
+    <button
+      type="button"
+      onClick={() => setBig(x)}
+      aria-label={`${x.tag}${x.title ? ` · ${x.title}` : ""}. ${examples.enlarge}`}
+      className={cn(
+        "overflow-hidden rounded-md border bg-white text-left transition hover:ring-2 hover:ring-primary/40",
+        x.small ? "w-28" : "max-w-full",
+      )}
+    >
+      <span className={tag(x.tone)}>{x.tag}</span>
+      {/* Never wider than the crop itself: upscaling blurs the handwriting. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static crops; next/image adds nothing here */}
+      <img src={x.src} alt={x.title ?? x.tag} loading="lazy" className={cn("block h-auto", x.small ? "w-full" : "max-w-full")} />
+    </button>
+  );
   return (
     <div className="space-y-1.5 border-t pt-2">
       <p className="font-medium">{examples.title}</p>
       <p className="text-muted-foreground">{examples.intro}</p>
-      <div className="flex flex-wrap gap-1.5">
-        {examples.items.map((x) => (
-          <button
-            key={x.src}
-            type="button"
-            onClick={() => setBig(x)}
-            aria-label={`${x.tag}. ${examples.enlarge}`}
-            className={cn(
-              "overflow-hidden rounded-md border bg-white text-left transition hover:ring-2 hover:ring-primary/40",
-              x.small ? "w-28" : "max-w-full",
-            )}
-          >
-            <span className={tag(x.tone)}>{x.tag}</span>
-            {/* Never wider than the crop itself: upscaling blurs the handwriting. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- small static crops; next/image adds nothing here */}
-            <img src={x.src} alt={x.tag} loading="lazy" className={cn("block h-auto", x.small ? "w-full" : "max-w-full")} />
-          </button>
+      <div className="space-y-3">
+        {shown.map((x) => (
+          <figure key={x.src} className="space-y-1">
+            {picture(x)}
+            {(x.title || x.caption) && <figcaption className="text-xs leading-relaxed">{caption(x)}</figcaption>}
+          </figure>
         ))}
       </div>
-      <p>{examples.note}</p>
+      {shown.length < crops.length && (
+        <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => setAll(true)}>
+          <ChevronDown /> {examples.more(crops.length - shown.length)}
+        </Button>
+      )}
+      {drawings.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {drawings.map((x) => (
+            <div key={x.src}>{picture(x)}</div>
+          ))}
+        </div>
+      )}
+      {examples.note && <p>{examples.note}</p>}
       <p className="text-muted-foreground">{examples.enlarge}</p>
       <Dialog open={!!big} onOpenChange={(o) => !o && setBig(null)}>
         <DialogContent className="max-w-[min(96vw,64rem)] p-3 sm:max-w-[min(96vw,64rem)]">
           <DialogHeader>
-            <DialogTitle className="text-sm">{big?.tag}</DialogTitle>
-            <DialogDescription className="sr-only">{examples.intro}</DialogDescription>
+            <DialogTitle className="text-sm">{big && (big.title ? `${big.tag} · ${big.title}` : big.tag)}</DialogTitle>
+            <DialogDescription className={cn(!big?.caption && "sr-only")}>{big?.caption ?? examples.intro}</DialogDescription>
           </DialogHeader>
           {big && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={big.src} alt={big.tag} className={cn("mx-auto h-auto max-h-[75dvh] w-auto max-w-full", big.small && "w-48")} />
+            <img src={big.src} alt={big.title ?? big.tag} className={cn("mx-auto h-auto max-h-[75dvh] w-auto max-w-full", big.small && "w-48")} />
           )}
         </DialogContent>
       </Dialog>
