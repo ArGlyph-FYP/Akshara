@@ -65,7 +65,7 @@ export const GUIDE_UI: GuideUi = {
   weaker: "දුර්වල",
   options: "විකල්ප",
   zoom: "විශාල කර බැලීමට රූපය tap කරන්න",
-  close: "වසන්න",
+  close: "Close",
 };
 
 const img = (name: string, w: number, h: number): GuideShot => ({ src: `/rubric/si/${name}.webp`, w, h });
@@ -346,5 +346,6 @@ const HOW_TO: Record<string, string[]> = {
 
 export const siGuide = (key: string): CriterionGuide | null => {
   const g = SI_GUIDE[key];
-  return g ? { ...g, howTo: HOW_TO[key] } : null;
+  if (g) return { ...g, howTo: HOW_TO[key] };
+  return HOW_TO[key] ? { terms: [], examples: [], howTo: HOW_TO[key] } : null;
 };

@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { surveyText } from "@/app/_survey/i18n";
 import { requireRater } from "@/lib/auth";
-import { getStudy, raterQueue } from "@/lib/data";
+import { getStudy } from "@/lib/data";
 import { formSize } from "@/lib/public";
+import { firstPending, ratedCount } from "@/lib/queue";
 import { isAccountsStudy } from "@/lib/types";
 import { MoreButton } from "./MoreButton";
 
@@ -12,10 +13,9 @@ export default async function FormDone({ searchParams }: { searchParams: Promise
   const id = (await searchParams).study;
   const study = id ? await getStudy(id) : null;
   if (!study || study.type !== "rubric") redirect("/rate");
-  const { next, items } = await raterQueue(s.uid, study.id);
+  const [next, rated] = await Promise.all([firstPending(s.uid, study.id), ratedCount(s.uid, study.id)]);
   if (next) redirect(`/rate/${next.id}`);
   const t = surveyText(study.script);
-  const rated = items.filter((a) => a.status === "done" && a.kind !== "repeat").length;
   // Accounts studies hand each rater every sample at once, so there is no "rate more" here.
   if (isAccountsStudy(study)) {
     return (

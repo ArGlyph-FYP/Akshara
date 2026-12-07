@@ -121,6 +121,31 @@ export function CriterionGuidePanel(props: {
   );
 }
 
+/** The example crops of one criterion with their own tap-to-enlarge view (used by the full-rubric dialog). */
+export function GuideExamples({ examples, ui }: { examples: GuideExample[]; ui: GuideUi }) {
+  const [zoom, setZoom] = useState<GuideShot | null>(null);
+  return (
+    <>
+      <div className="space-y-3">
+        {examples.map((ex) => (
+          <Example key={ex.title} ex={ex} ui={ui} onZoom={setZoom} />
+        ))}
+      </div>
+      {zoom && (
+        <button
+          type="button"
+          aria-label={ui.close}
+          onClick={() => setZoom(null)}
+          className="fixed inset-0 z-[60] flex cursor-zoom-in items-center justify-center bg-black/80 p-3"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={zoom.src} alt="" className="max-h-[90vh] max-w-[96vw] rounded bg-white object-contain p-2" />
+        </button>
+      )}
+    </>
+  );
+}
+
 function Example({ ex, ui, onZoom }: { ex: GuideExample; ui: GuideUi; onZoom: (s: GuideShot) => void }) {
   return (
     <figure className="space-y-2 rounded-lg border p-2.5">
