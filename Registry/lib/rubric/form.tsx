@@ -101,7 +101,25 @@ export interface FormRubric {
   severity: Record<2 | 3, string>;
   /** When set, the scan hints show as icon chips (move mode / draw mode) instead of the hint sentence. */
   hints: { move: Hint[]; draw: Hint[] } | null;
+  /**
+   * Show the weak-region box tool (Move / draw toggle) on the scan. Default true. Off for Sinhala after the Dec 2026
+   * pilot: readers found it confusing, it is optional, and boxes come from 2 annotators on a subset instead.
+   */
+  boxTool?: boolean;
+  /** The whole rubric on one screen in plain words, opened from a button above the scan; null or missing = no button. */
+  overview?: RubricOverview | null;
   ui: FormUi;
+}
+
+/** A plain-words summary of every question and the answer scales (Sinhala, from the Dec 2026 pilot). */
+export interface RubricOverview {
+  button: string;
+  title: string;
+  intro: string;
+  rows: { code: string; label: string; line: string }[];
+  scales: { title: string; items: { name: string; line: string }[] }[];
+  note: string;
+  close: string;
 }
 
 export interface FormUi {
@@ -222,6 +240,8 @@ const SI: FormRubric = {
   parts: si.PARTS,
   flags: si.FLAGS,
   severity: si.SEVERITY,
+  boxTool: false,
+  overview: si.OVERVIEW,
   ui: {
     block: (n) => `පාඨය ${n}`,
     paragraph: (at, of) => `ඡේදය ${at} / ${of}`,
@@ -238,7 +258,7 @@ const SI: FormRubric = {
     opacity: "කොටුවල පැහැදිලිකම",
     drawPrompt: "කුමක් ගැනද? තෝරා, රූපයේ දුර්වල තැන වටා කොටුවක් අඳින්න.",
     hintDraw: "Move තෝරා රූපය ඇදගෙන යන්න. Zoom කිරීමට + / − බොත්තම් හෝ ඇඟිලි දෙක භාවිත කරන්න.",
-    hintMove: "අනිවාර්ය නොවේ. Zoom කිරීමට + / − බොත්තම් හෝ ඇඟිලි දෙක භාවිත කරන්න; රූපය ඇදගෙන යා හැක.",
+    hintMove: "Zoom කිරීමට + / − බොත්තම් හෝ ඇඟිලි දෙක භාවිත කරන්න; රූපය ඇදගෙන යා හැක.",
     removedAll: "කොටු සියල්ල ඉවත් කළා",
     removedOne: "කොටුව ඉවත් කළා",
     missing: "තවම පිළිතුරු නොදුන්: ",
