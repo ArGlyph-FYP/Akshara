@@ -39,7 +39,7 @@ type Mark = Region & { uid: number };
 const toRegion = ({ uid, ...r }: Mark): Region => (void uid, r);
 
 /** A break prompt after every this many finished paragraphs (tired eyes drift; see the usability review). */
-const BREAK_EVERY = 20;
+export const BREAK_EVERY = 20;
 
 /**
  * Answers on a paragraph that isn't submitted yet, kept in this browser so a refresh, a closed tab or "Save & continue

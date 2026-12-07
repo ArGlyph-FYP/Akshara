@@ -9,7 +9,7 @@ import { formRubric, formRubricEnglish } from "@/lib/rubric/form";
 import { BAND_RANGES, bandIndex } from "@/lib/rubric/si";
 import { COUNT_NAMES, COUNT_NAMES_EN, GROUPS, LEVEL_NAMES, LEVEL_NAMES_EN } from "@/lib/rubric/ta";
 import { cn } from "@/lib/utils";
-import { HelpGroups } from "../[assignmentId]/MainRatingForm";
+import { BREAK_EVERY, HelpGroups } from "../[assignmentId]/MainRatingForm";
 import { recordTraining } from "../actions";
 import { TA_INTRO, TA_INTRO_EN } from "./ta-intro";
 
@@ -17,7 +17,17 @@ import { TA_INTRO, TA_INTRO_EN } from "./ta-intro";
  * A short Tamil intro to the main-study form (4 cards), which raters can skip. Most of the text is the rubric's own
  * (instructions, bands, groups, levels), so the intro and the form say the same thing in the same words.
  */
-export function TamilTour({ studyId, allAtOnce = false }: { studyId: string; /** Accounts study: the rater has every sample. */ allAtOnce?: boolean }) {
+export function TamilTour({
+  studyId,
+  formCount,
+  allAtOnce = false,
+}: {
+  studyId: string;
+  /** Paragraphs in the rater's first form, as the form will count them ("பந்தி 1 / n"). */
+  formCount: number;
+  /** Accounts study: the rater has every sample. */
+  allAtOnce?: boolean;
+}) {
   const router = useRouter();
   const [step, setStep] = useState<number | null>(null); // null = the choice screen
   const [busy, setBusy] = useState(false);
@@ -72,24 +82,16 @@ export function TamilTour({ studyId, allAtOnce = false }: { studyId: string; /**
   const groupQuestion = (g: (typeof GROUPS)[number]) => (english ? g.question : g.questionTa);
   const cards = [
     {
-      title: t.pageTitle,
+      // No heading: the card is a few short points about the page.
+      title: null,
       body: (
         <div className="space-y-3">
-          <ol className="list-decimal space-y-1.5 pl-5">
-            <li>
-              <b>{R.overall.label}</b>, <b>{R.legibility.label}</b> (1–10)
-            </li>
-            {GROUPS.map((g) => (
-              <li key={g.key}>
-                <b>{groupLabel(g)}</b>
-              </li>
-            ))}
-          </ol>
+          {/* The scores and the three groups have their own cards (3 and 4), so this card doesn't list them. */}
           {t.page.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <p>{allAtOnce ? t.allAtOnce : t.forms}</p>
-          <p className="rounded-lg bg-brand-soft p-3">{t.breaks}</p>
+          <p>{allAtOnce ? t.allAtOnce : t.forms(formCount)}</p>
+          <p className="rounded-lg bg-brand-soft p-3">{t.breaks(BREAK_EVERY)}</p>
         </div>
       ),
     },
@@ -166,7 +168,7 @@ export function TamilTour({ studyId, allAtOnce = false }: { studyId: string; /**
         </p>
         {langButton}
       </div>
-      <h1 className="mt-1 text-xl font-semibold tracking-tight">{cards[step].title}</h1>
+      {cards[step].title && <h1 className="mt-1 text-xl font-semibold tracking-tight">{cards[step].title}</h1>}
       <div className="mt-4 flex-1 text-sm leading-relaxed">{cards[step].body}</div>
       <div className="mt-6 flex gap-2">
         <Button variant="outline" className="h-11" onClick={() => setStep(step === 0 ? null : step - 1)} disabled={busy}>
