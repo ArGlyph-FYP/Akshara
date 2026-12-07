@@ -1220,6 +1220,8 @@ function LevelQuestion(props: {
           <p className="whitespace-pre-line"><RichText text={props.lookFor} /></p>
           {props.notJudged && <p className="text-muted-foreground"><RichText text={props.notJudged} /></p>}
           {props.examples && <ExampleStrip examples={props.examples} />}
+          {/* The level cards below already give each level's meaning; the compact row of names doesn't. */}
+          {!cards && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {props.options.map((o) => (
               <div key={o.value} className="contents">
@@ -1228,6 +1230,7 @@ function LevelQuestion(props: {
               </div>
             ))}
           </dl>
+          )}
         </div>
       )}
       {guide && (
