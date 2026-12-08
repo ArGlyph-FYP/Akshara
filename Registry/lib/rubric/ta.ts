@@ -1,24 +1,29 @@
 /**
- * Rubric for Tamil Script v0.5.1.5 (27 Nov 2026, revised after the expert review with Prof. D. Udaya Kumar), rater-facing text.
- * Each paragraph gets 12 answers: H1 and L1 on 1–10; C1, C2, C3, C8, C6, D1, D2 one of five levels; C4 and C5 one of four;
+ * Rubric for Tamil Script v0.5.2.1 (8 Dec 2026; v0.5.1.5 of 27 Nov, revised after the expert review with Prof. D. Udaya Kumar, with
+ * O and L as in the Sinhala rubric), rater-facing text.
+ * Each paragraph gets 12 answers: O and L on 1–10; C1, C2, C3, C8, C6, D1, D2 one of five levels; C4 and C5 one of four;
  * C7 the number of lines and of affected line gaps, which the form turns into one of four levels.
  * Tamil text is taken from the rubric document. Where the document gives a passage only in English (most "what to judge"
  * text, several questions, the problem table), the English is kept for the English view and the Tamil view shows a draft
  * translation (lookForTa, notJudgedTa, questionTa, PROBLEM_MAP_TA, TIE_BREAKS_TA…); a native Tamil reviewer must check it.
- * Codes (H1, L1, C1–C8, D1, D2) and stored values stay in English so exports line up with the rubric document. Raters
+ * Codes (O and L, as in the Sinhala rubric, were H1 and L1 until v0.5.2.1; C1–C8, D1, D2) and stored values stay in English so exports line up with the rubric document. Raters
  * never see the codes: the form shows criterion names, and the text below refers to criteria by name.
  * INSTRUCTIONS keeps the rubric's own wording with codes; the form shows the help groups instead.
  */
 import type { Bands, ScoreQuestion, SiCriterion } from "./si";
 
-export const RUBRIC_DOC_VERSION = "0.5.1.5";
+export const RUBRIC_DOC_VERSION = "0.5.2.1";
 /**
  * Stored on studies, criteria and ratings. Earlier Tamil ratings (v0.3: C1–C8 each 1–10) carry 1. v0.5.1.5 changes the
  * answers (levels and counts instead of 1–10, plus D1 and D2), so it is stored as 5.
+ * v0.5.2.1 (8 Dec 2026) only renames H1 and L1 to O and L (see CODE_MAP); answers and keys are unchanged, so it stays 5.
  */
 export const RUBRIC_VERSION = 5;
 
-/** Five bands, best first: 9–10, 7–8, 5–6, 3–4, 1–2 (H1 and L1). */
+/** Old code → new code (v0.5.2.1, as in the Sinhala rubric). Criterion codes C1–C8, D1, D2 and all keys are unchanged. */
+export const CODE_MAP: Record<string, string> = { H1: "O", L1: "L" };
+
+/** Five bands, best first: 9–10, 7–8, 5–6, 3–4, 1–2 (O and L). */
 export const BAND_NAMES: Bands = ["மிகச் சிறப்பு", "சிறப்பு", "நடுத்தரம்", "மேம்பாடு தேவை", "அதிக மேம்பாடு தேவை"];
 export const BAND_NAMES_EN: Bands = ["Excellent", "Good", "Average", "Weak", "Very weak"];
 
@@ -373,33 +378,33 @@ export const GROUPS: {
     first: "c1",
     label: "எழுத்து வடிவம்",
     labelEn: "Letter form",
-    question: "Is each letter well made?",
+    question: "Are the letters clearly and consistently formed?",
     lookFor: "These four criteria look at **single letters**. They carry most of the Tamil letter-form knowledge.",
-    questionTa: "எழுத்துகள் முறையாகவும் தெளிவாகவும் அமைந்துள்ளனவா?",
+    questionTa: "எழுத்துகளின் வடிவங்களும் உறுப்புகளும் தெளிவாகவும் சீராகவும் அமைந்துள்ளனவா?",
     lookForTa:
       "இந்த நான்கு அளவுகோல்களும் **தனித்தனி எழுத்துகளைப்** பார்க்கின்றன. தமிழ் எழுத்து வடிவம் பற்றிய அறிவின் பெரும்பகுதி இவற்றில் உள்ளது.",
   },
   {
     key: "layout",
     first: "c4",
-    label: "சொல், வரி அமைப்பு நிலை",
-    labelEn: "Readability",
-    question: "Is the writing arranged so that it reads smoothly?",
+    label: "சொல் இடைவெளியும் வரி அமைப்பும்",
+    labelEn: "Spacing and lines",
+    question: "Are the spaces within and between words, and the lines, arranged consistently?",
     lookFor:
       "These four criteria look at the arrangement. The common thread is steady rhythm: even gaps, straight lines, even line spacing. For spacing within words and between words, **count the places with a clearly visible problem** and choose one level. For line spacing, **set the number of lines and tap each affected line gap**.",
-    questionTa: "எழுத்து சரளமாக வாசிக்கும்படி ஒழுங்காக அமைந்துள்ளதா?",
+    questionTa: "சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் உள்ள இடைவெளிகளும், வரிகளின் அமைப்பும் சீராக உள்ளனவா?",
     lookForTa:
       "இந்த நான்கு அளவுகோல்களும் எழுத்தின் ஒழுங்கமைப்பைப் பார்க்கின்றன. பொதுவான அம்சம் சீரான தாளம்: சீரான இடைவெளிகள், நேரான வரிகள், சீரான வரி இடைவெளி. சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும், **தெளிவாகத் தெரியும் குறையுள்ள இடங்களை எண்ணி** ஒரு நிலையைத் தேர்ந்தெடுங்கள். வரி இடைவெளிக்கு, **வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்**.",
   },
   {
     key: "design",
     first: "d1",
-    label: "பந்தி நிலை",
-    labelEn: "Visual design",
-    question: "Does the paragraph look even, and like the work of one steady hand?",
+    label: "பந்தியின் தோற்றம்",
+    labelEn: "Look of the paragraph",
+    question: "Are the paragraph's overall appearance and handwriting style consistent?",
     lookFor:
       "These two criteria look at the paragraph as a whole. Consistency creates visual harmony, and the texture of the writing is part of aesthetics. **Ink colour is not rated.**",
-    questionTa: "பந்தி சீராகவும், ஒரே கையால் நிதானமாக எழுதப்பட்டது போலவும் தோன்றுகிறதா?",
+    questionTa: "பந்தியின் ஒட்டுமொத்தத் தோற்றமும் கையெழுத்துப் பாணியும் சீராக உள்ளனவா?",
     lookForTa:
       "இந்த இரண்டு அளவுகோல்களும் பந்தியை முழுமையாகப் பார்க்கின்றன. சீர்மை காட்சி இசைவை உருவாக்குகிறது; எழுத்தின் அடர்த்தியும் அழகின் ஒரு பகுதி. **மையின் நிறம் மதிப்பிடப்படுவதில்லை.**",
   },
@@ -450,14 +455,14 @@ export function optionsFor(c: TaCriterion, english: boolean) {
 
 /** "How to rate" from the rubric (English); the form shows the shortened help groups instead. */
 export const INSTRUCTIONS: string[] = [
-  "Record H1 (overall aesthetics) from the first impression, ideally after about 10 seconds, on 1–10. Do not revise it after the detailed rating.",
-  "Record L1 (legibility) on 1–10, separately from beauty, with the reference passage hidden.",
-  "Rate the three groups in order: Letter form C1, C2, C3, C8 · Readability C4, C5, C6, C7 · Visual design D1, D2.",
+  "Record O (overall aesthetics) from the first impression, ideally after about 10 seconds, on 1–10. Do not revise it after the detailed rating.",
+  "Record L (legibility) on 1–10, separately from beauty, with the reference passage hidden.",
+  "Rate the three groups in order: Letter form C1, C2, C3, C8 · Spacing and lines C4, C5, C6, C7 · Look of the paragraph D1, D2.",
   "For C1, C2, C3, C6, C8, D1 and D2, choose the one option whose description fits the paragraph best.",
-  "For C4 and C5, count the places with a clearly visible problem and tick one level (None, Rare, Some or Many). For C7, write the number of lines and of affected line gaps.",
+  "For C4 and C5, count the places with a clearly visible problem and tick one level (None, Rare, Some or Many). For C7, set the number of lines and tap each affected line gap.",
   "Assess the typical quality across the paragraph. Do not let one isolated flaw dominate, but take repeated or severe problems into account.",
   "A mistake crossed out cleanly and written again is allowed: ignore the crossed-out word. A word scribbled over until it becomes a blot is a C8 fault.",
-  "Judge only how the letters are written. A letter, புள்ளி or vowel sign that is missing or added, or a different letter written correctly, is a copying error: do not lower any score for it, including H1 and L1. The team checks copying separately.",
+  "Judge only how the letters are written. A letter, புள்ளி or vowel sign that is missing or added, or a different letter written correctly, is a copying error: do not lower any score for it, including O and L. The team checks copying separately.",
   "Accept handwritten variants: Grantha letters and natural adult forms that differ from print. Do not judge spelling, meaning, pen colour, paper or decoration.",
   "Count each problem once, under the criterion that owns it.",
 ];
@@ -472,7 +477,7 @@ export const WITHIN_BAND_HOWTO_EN =
   "Within a band, choose the lower number when problems are more frequent or severe, the upper number when the paragraph is close to the next better band.";
 
 export const OVERALL: ScoreQuestion = {
-  code: "H1",
+  code: "O",
   label: "ஒட்டுமொத்த அழகு",
   question: "இந்தப் பந்தி ஒட்டுமொத்தமாக எவ்வளவு அழகாகத் தோன்றுகிறது?",
   help: "முழுப் பந்தியின் முதல் பார்வை, சுமார் 10 வினாடிகளுக்குப் பிறகு. மற்ற மதிப்பீடுகளுக்கு முன் இதைப் பதிவு செய்யுங்கள்; பின்னர் மாற்ற வேண்டாம். அழகு என்பது, வாசிப்பின் எளிமையிலிருந்து தனியாக, கையெழுத்து முழுமையாகப் பார்வைக்கு எவ்வளவு இனிமையாக உள்ளது என்பதாகும்.",
@@ -505,7 +510,7 @@ export const OVERALL_EN: ScoreQuestion = {
 };
 
 export const LEGIBILITY: ScoreQuestion = {
-  code: "L1",
+  code: "L",
   label: "வாசிப்புத் தெளிவு",
   question: "மூலப் பந்தியைப் பார்க்காமல் இந்தக் கையெழுத்தை எவ்வளவு எளிதாக வாசிக்க முடிகிறது?",
   help: "அழகிலிருந்து தனியாக, எழுத்துகளையும் சொற்களையும் எவ்வளவு எளிதாக வாசிக்க முடிகிறது. எழுதியுள்ளபடி உரை எவ்வளவு எளிதாக வாசிக்கப்படுகிறது என்பதை மதிப்பிடுங்கள்: உரை தெரிந்ததால் மட்டுமே வாசிக்க முடியும் எழுத்து வாசிப்புத் தெளிவைக் குறைக்கும்.",
@@ -537,8 +542,8 @@ export const LEGIBILITY_EN: ScoreQuestion = {
   ],
 };
 
-export const CRITERIA_INTRO = "மூன்று பிரிவுகளையும் வரிசையாக மதிப்பிடுங்கள். ஒவ்வொரு அளவுகோலுக்கும் பொருத்தமான ஒரு பதிலைத் தேர்ந்தெடுங்கள். மதிப்பிட வேண்டிய அம்சங்களை அறிய “கவனிக்க” என்பதைத் தட்டுங்கள்.";
-export const CRITERIA_INTRO_EN = "Rate the three groups in order. Select one answer for each criterion. Tap “Look for” to see what you should assess.";
+export const CRITERIA_INTRO = "மூன்று பிரிவுகளிலுள்ள அளவுகோல்களை வரிசையாக மதிப்பிடுங்கள். ஒவ்வொரு அளவுகோலுக்கும் பொருத்தமான மதிப்பீட்டு நிலையைத் தேர்ந்தெடுங்கள். மதிப்பிட வேண்டிய அம்சங்களை அறிய “கவனிக்க” என்பதைத் தட்டுங்கள்.";
+export const CRITERIA_INTRO_EN = "Rate the criteria in the three groups in order. Select one rating for each criterion. Tap “Look for” to see what to assess.";
 
 /** C7 inputs: the number of lines, and of line gaps with a problem. */
 /**
@@ -618,7 +623,7 @@ export interface TaExample {
 
 /**
  * Example pictures for the criterion help, from "Akshara Tamil rating examples" v1.1 (7 Dec 2026: pilot scans of
- * 20 Nov 2026 and team drawings). Writer codes are left out: raters do not need them. H1 and L1 have no examples, so
+ * 20 Nov 2026 and team drawings). Writer codes are left out: raters do not need them. O and L have no examples, so
  * the first impression is not anchored to a picture. D2 has no real weak example yet. The captions of the pictures added
  * in v1.1, and their Tamil, are the team's draft: two native Tamil raters and one expert still need to confirm each pick.
  * Rules that apply to every picture are already in the criterion's guidance, so they are not repeated here (`note`).
