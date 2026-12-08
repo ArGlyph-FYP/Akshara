@@ -7,7 +7,7 @@ import { CRITERIA as TA_CRITERIA, RUBRIC_VERSION as TA_RUBRIC_VERSION } from "./
  * The main-study criteria are fixed in code, not in the database, so every survey and export uses the same set.
  * Sinhala: rubric Sinhala version v2 with the app changes of 5 Dec 2026 and the 7 Dec pilot changes (stored as version 15):
  * A1–A5, A7, A8a, A8b on five levels (1 = Very weak … 5 = Excellent) and A6a–A6c on four place counts (0 None … 3 Many).
- * Tamil: rubric v0.5.1.5 (27 Nov 2026; stored as version 5): C1, C2, C3, C8, C6,
+ * Tamil: rubric v0.5.2.1 (8 Dec 2026; same answers as v0.5.1.5, stored as version 5): C1, C2, C3, C8, C6,
  * D1, D2 on five levels and C4, C5, C7 on four (C7 from the lines and affected line gaps the rater writes).
  * IDs are the keys (a1…a7, a6a…a6c, a8a, a8b, c1…c8, d1, d2), which is also how ratings store criterion scores.
  */
