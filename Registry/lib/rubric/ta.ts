@@ -107,17 +107,17 @@ export const CRITERIA: TaCriterion[] = [
     group: "letter",
     kind: "level",
     question:
-      "புள்ளியும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்து, எந்த மெய்யெழுத்துக்குரியவை என்பது தெளிவாகத் தெரிகிறதா? கொ, கோ போன்ற உயிர்க்குறிகளின் இரு பகுதிகளும் ஒரே மெய்யெழுத்துக்குரியவையாகத் தோன்றுகின்றனவா?",
+      "புள்ளிகளும் உயிர்க்குறிகளும் சரியான இடங்களில் அமைந்துள்ளனவா? உயிர்க்குறிகளின் அனைத்துப் பகுதிகளும் அவற்றுக்குரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிகிறதா?",
     questionEn:
-      "Are the pulli and vowel signs correctly positioned and clearly associated with their consonants? For two-part signs, do both parts clearly belong to the same consonant?",
+      "Are the pulli and vowel signs correctly placed? Are all components of each vowel sign clearly associated with the letter they belong to?",
     lookFor:
-      "The placement and visual grouping of each புள்ளி or vowel sign with its own consonant, including both parts of two-part signs. **A sign need not touch its consonant.** Look for: the புள்ளி as **a solid dot just above the middle of its consonant**, not hollow, touching or drifting; **both parts of கொ, கோ and கௌ close to their consonant**; the கொம்பு of கெ not nearer the previous letter; the signs of கி, கீ, கு, கூ, சு, சூ written in that consonant's own form.",
+      "Check whether each pulli or vowel sign, including all its components, is positioned so that it **clearly belongs to its intended letter**. **A sign does not have to touch the letter it belongs to.**\nLook for **a small, solid pulli above the middle region of its letter**, rather than a hollow circle, a mark touching the letter or a displaced mark. Check that **all vowel-sign components in கொ, கோ and கௌ clearly belong to the intended letter**; that **the கொம்பு of கெ is closer to க than to the preceding letter**; and that the vowel signs in கி, கீ, கு, கூ, சு and சூ are placed appropriately for their respective letterforms.",
     notJudged:
-      "**A missing or extra mark is not rated here**; the team checks copying separately. A sign touching the next line belongs to Line spacing. How long or large a sign is relative to its consonant belongs to Letter size and proportion.",
+      "**Do not deduct points here for missing or extra marks** caused by copying errors; the research team checks these separately. A sign touching writing on another line belongs to Line spacing. The length or size of a sign relative to its letter belongs to Letter size and proportion.",
     lookForTa:
-      "ஒவ்வொரு புள்ளியும் உயிர்க்குறியும் தன் மெய்யெழுத்துடன் உரிய இடத்தில் அமைந்து, அதனுடன் சேர்ந்தது போலத் தோன்றுகிறதா என்பதைப் பாருங்கள்; இருபகுதிக் குறிகளின் இரு பகுதிகளும் இதில் அடங்கும். **குறி மெய்யெழுத்தைத் தொட வேண்டியதில்லை.** கவனிக்க: புள்ளி **மெய்யெழுத்தின் நடுவுக்குச் சற்று மேலே திடமான புள்ளியாக** இருக்க வேண்டும், வெற்றாகவோ தொட்டோ விலகியோ அல்ல; **கொ, கோ, கௌ ஆகியவற்றின் இரு பகுதிகளும் மெய்யெழுத்துக்கு அருகில்**; கெ-வின் கொம்பு முந்தைய எழுத்துக்கு அருகில் இல்லாமல்; கி, கீ, கு, கூ, சு, சூ ஆகியவற்றின் குறிகள் அந்த மெய்யெழுத்துக்குரிய வடிவில்.",
+      "ஒவ்வொரு புள்ளியும் உயிர்க்குறியும் **அதற்குரிய எழுத்தைச் சேர்ந்தது என்பது தெளிவாகத் தெரியும்படி** அமைந்துள்ளதா என்பதைக் கவனியுங்கள். உயிர்க்குறியின் அனைத்துப் பகுதிகளையும் கவனியுங்கள். **குறி அதற்குரிய எழுத்தைத் தொட வேண்டிய அவசியமில்லை.**\nபுள்ளி **எழுத்தின் நடுப்பகுதிக்குச் சற்று மேலே, உள்ளே வெற்றிடமில்லாத சிறிய புள்ளியாக** அமைந்துள்ளதா என்பதைக் கவனியுங்கள். அது எழுத்தைத் தொடாமலும் உரிய இடத்திலிருந்து விலகாமலும் இருக்க வேண்டும். **கொ, கோ, கௌ ஆகியவற்றின் உயிர்க்குறிப் பகுதிகள் அனைத்தும்** அவற்றுக்குரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிய வேண்டும். **கெ என்பதிலுள்ள கொம்பு, அதற்கு முந்தைய எழுத்தைவிட க என்ற எழுத்துக்கு அருகில்** இருக்க வேண்டும். கி, கீ, கு, கூ, சு, சூ ஆகியவற்றின் உயிர்க்குறிகள் அந்தந்த எழுத்தின் வடிவத்திற்கேற்ப உரிய இடத்தில் அமைந்திருக்க வேண்டும்.",
     notJudgedTa:
-      "**விடுபட்ட அல்லது கூடுதல் குறி இங்கு மதிப்பிடப்படுவதில்லை**; குழு நகலைத் தனியாகச் சரிபார்க்கும். அடுத்த வரியைத் தொடும் குறி “வரி இடைவெளி” அளவுகோலுக்கு உரியது. மெய்யெழுத்துடன் ஒப்பிடுகையில் குறியின் நீளம் அல்லது அளவு “அளவும் விகிதமும்” அளவுகோலுக்கு உரியது.",
+      "**இந்த அளவுகோலில் மதிப்பிட வேண்டாதவை:** நகலெடுக்கும் போது குறிகள் விடுபட்டிருந்தாலோ கூடுதலாக எழுதப்பட்டிருந்தாலோ அதற்காக **இங்கு மதிப்பெண்ணைக் குறைக்க வேண்டாம்**. இவற்றை ஆய்வுக் குழு தனியாகச் சரிபார்க்கும். ஒரு குறி வேறொரு வரியில் உள்ள எழுத்தைத் தொட்டிருந்தால், அதை “வரி இடைவெளி” என்ற அளவுகோலில் மதிப்பிடுங்கள். எழுத்துடன் ஒப்பிடும்போது குறியின் நீளம் அல்லது அளவு எவ்வாறு உள்ளது என்பதை “எழுத்துகளின் அளவும் விகிதமும்” என்ற அளவுகோலில் மதிப்பிடுங்கள்.",
     options: [
       "பந்தி முழுவதும் புள்ளிகளும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்துள்ளன; அவை எந்த மெய்யெழுத்துக்குரியவை என்பதும் தெளிவாகத் தெரிகிறது.",
       "பெரும்பாலான குறிகள் உரிய இடங்களில் அமைந்துள்ளன; சில இடங்களில் மட்டும் சிறிய அமைவுக் குறைபாடுகள் காணப்படுகின்றன.",
@@ -200,18 +200,18 @@ export const CRITERIA: TaCriterion[] = [
     key: "c4",
     code: "C4",
     labelEn: "Spacing within words",
-    label: "சொல்லினுள் எழுத்துகளுக்கிடையிலான இடைவெளி",
+    label: "சொல்லுக்குள் எழுத்துகளுக்கிடையிலான இடைவெளி",
     group: "layout",
     kind: "count",
-    question: "சொல்லினுள் எழுத்துகள் ஒன்றையொன்று தொடாமலும் தேவையற்ற பிளவு இல்லாமலும் சீரான இடைவெளியில் உள்ளனவா?",
-    questionEn: "Inside words, are letters evenly spaced, without touching or false splits?",
+    question: "சொல்லுக்குள் எழுத்துகள் ஒன்றையொன்று தொடாமலும், சொல் தேவையின்றிப் பிரியாமலும், சீரான இடைவெளியில் அமைந்துள்ளனவா?",
+    questionEn: "Are the letters within each word consistently spaced, without touching or creating unintended gaps that split the word?",
     lookFor:
-      "Judge the spacing between letters based on **the writer's usual spacing pattern**, rather than expecting every gap to be identical. **Count only clear spacing problems visible at normal viewing size** across the paragraph.\n**Count a problem when:**\n• Two neighbouring letters **touch or appear joined**.\n• Letters are so close together that they **appear as one**.\n• A gap within a word is so wide that **the word appears split into two**.",
-    notJudged: "**Which criterion applies?** **Treat a letter and its pulli or vowel signs as one unit** when assessing spacing within words. Problems with the position or visual association of signs belong to Pulli and vowel-sign placement, not here.",
+      "Assess the spacing between letters based on **the writer's natural spacing pattern**, without requiring every gap to be exactly the same. **Count only spacing problems that are clearly visible when viewing the paragraph at its normal size.**\n**Count each affected gap when:**\n• Two neighbouring letters **touch or appear joined**.\n• Adjacent letters are so close together that they **appear to merge**.\n• An excessive gap within a word makes it **appear as two separate words**.\n**Count each affected gap only once, even if more than one description applies.**",
+    notJudged: "**Assessment boundary:** **Treat each letter, including its pulli or vowel-sign components, as a single unit.** Problems involving the placement or association of these signs belong to Pulli and vowel-sign placement. Do not count them here.",
     lookForTa:
-      "எழுத்துகளுக்கிடையிலான இடைவெளியை மதிப்பிடும்போது, **எழுதுபவரின் வழக்கமான எழுத்திடைவெளியை** அடிப்படையாகக் கொள்ளுங்கள். எல்லா இடைவெளிகளும் ஒரே அளவில் இருக்க வேண்டும் என்று எதிர்பார்க்க வேண்டாம். **சாதாரணப் பார்வை அளவில் தெளிவாகத் தெரியும் இடைவெளிக் குறைகளை மட்டும்** பந்தி முழுவதும் எண்ணுங்கள்.\n**பின்வருவனவற்றைக் குறைகளாகக் கணக்கிடுங்கள்:**\n• அடுத்தடுத்த எழுத்துகள் **ஒன்றையொன்று தொடுதல் அல்லது இணைந்து காணப்படுதல்**.\n• எழுத்துகள் மிக நெருக்கமாக அமைந்து, **தனித்தனியாகத் தெரியாமல் இருத்தல்**.\n• ஒரு சொல்லுக்குள் அதிக இடைவெளி இருப்பதால், அந்தச் சொல் **இரண்டாகப் பிரிந்தது போலத் தோன்றுதல்**.",
+      "எழுத்துகளுக்கிடையிலான இடைவெளியை மதிப்பிடும்போது, **எழுதுபவரின் இயல்பான எழுத்து இடைவெளியைக்** கருத்தில் கொள்ளுங்கள். எல்லா இடைவெளிகளும் ஒரே அளவில் இருக்க வேண்டிய அவசியமில்லை. **படத்தைப் பெரிதாக்காமல் பார்க்கும்போது தெளிவாகத் தெரியும் இடைவெளிக் குறைகளை மட்டும்** பந்தி முழுவதும் கணக்கிடுங்கள்.\n**பின்வரும் இடைவெளிக் குறைகளைக் கணக்கிடுங்கள்:**\n• அடுத்தடுத்த எழுத்துகள் **ஒன்றையொன்று தொடுதல் அல்லது இணைந்திருப்பது போலத் தோன்றுதல்**.\n• எழுத்துகள் மிக நெருக்கமாக அமைந்து, **ஒரே எழுத்தைப் போலத் தோன்றுதல்**.\n• ஒரு சொல்லுக்குள் அதிக இடைவெளி இருப்பதால், அந்தச் சொல் **இரண்டு தனிச் சொற்களாகத் தோன்றுதல்**.\n**ஒரே இடத்தில் ஒன்றுக்கு மேற்பட்ட குறைகள் காணப்பட்டாலும், அந்த இடைவெளியை ஒருமுறை மட்டுமே கணக்கிடுங்கள்.**",
     notJudgedTa:
-      "**எந்த அளவுகோலில் மதிப்பிட வேண்டும்?** **ஓர் எழுத்தையும் அதற்குரிய புள்ளி அல்லது உயிர்க்குறிகளையும் ஒரே எழுத்தாகக் கருதுங்கள்.** எழுத்துக்கும் அதன் குறிகளுக்கும் இடையிலான அமைவு அல்லது தொடர்புக் குறைகளை “புள்ளி, உயிர்க்குறி அமைவு” அளவுகோலில் மதிப்பிடுங்கள்; இங்கு கணக்கிட வேண்டாம்.",
+      "**இந்த அளவுகோலில் மதிப்பிட வேண்டாதவை:** **ஓர் எழுத்தையும் அதற்குரிய புள்ளி அல்லது உயிர்க்குறிப் பகுதிகளையும் ஒரே அலகாகக் கருதுங்கள்.** புள்ளி மற்றும் உயிர்க்குறிகளின் அமைவு அல்லது அவை அதற்குரிய எழுத்துடன் கொண்டுள்ள தொடர்பில் காணப்படும் குறைகளை “புள்ளி மற்றும் உயிர்க்குறிகளின் அமைவு” என்ற அளவுகோலில் மதிப்பிடுங்கள். அவற்றை இங்கு கணக்கிட வேண்டாம்.",
     options: COUNT_PLACES,
     optionsEn: COUNT_PLACES_EN,
   },
@@ -472,21 +472,21 @@ export const BAND_HOWTO =
 export const BAND_HOWTO_EN = "Overall aesthetics and Legibility: first choose the band whose description fits the paragraph, then its lower or higher number.";
 
 export const WITHIN_BAND_HOWTO =
-  "குறைகள் அதிகமாகவோ கடுமையாகவோ இருந்தால் குறைந்த எண்ணையும், அடுத்த சிறந்த பிரிவுக்கு அருகில் இருந்தால் உயர்ந்த எண்ணையும் தேர்ந்தெடுங்கள்.";
+  "ஒரே மதிப்பீட்டு வரம்புக்குள், குறைகள் அதிகமாகவோ கடுமையாகவோ இருந்தால் குறைந்த மதிப்பெண்ணைத் தேர்ந்தெடுங்கள். பந்தியின் தோற்றம் அடுத்த சிறந்த நிலைக்கு நெருக்கமாக இருந்தால் உயர்ந்த மதிப்பெண்ணைத் தேர்ந்தெடுங்கள்.";
 export const WITHIN_BAND_HOWTO_EN =
-  "Within a band, choose the lower number when problems are more frequent or severe, the upper number when the paragraph is close to the next better band.";
+  "Within each score range, choose the lower number if the problems are more frequent or severe. Choose the higher number if the paragraph's appearance is closer to the better rating level.";
 
 export const OVERALL: ScoreQuestion = {
   code: "O",
   label: "ஒட்டுமொத்த அழகு",
   question: "இந்தப் பந்தி ஒட்டுமொத்தமாக எவ்வளவு அழகாகத் தோன்றுகிறது?",
-  help: "முழுப் பந்தியின் முதல் பார்வை, சுமார் 10 வினாடிகளுக்குப் பிறகு. மற்ற மதிப்பீடுகளுக்கு முன் இதைப் பதிவு செய்யுங்கள்; பின்னர் மாற்ற வேண்டாம். அழகு என்பது, வாசிப்பின் எளிமையிலிருந்து தனியாக, கையெழுத்து முழுமையாகப் பார்வைக்கு எவ்வளவு இனிமையாக உள்ளது என்பதாகும்.",
+  help: "பந்தி முழுவதையும் சுமார் 10 விநாடிகள் பார்த்து, முதல் பார்வையில் தோன்றும் அழகின் அடிப்படையில் மதிப்பெண் வழங்குங்கள். மற்ற அளவுகோல்களை மதிப்பிடுவதற்கு முன் இந்த மதிப்பெண்ணைப் பதிவு செய்யுங்கள். பின்னர் அதை மாற்ற வேண்டாம். இங்கு கையெழுத்தின் ஒட்டுமொத்த அழகை மட்டுமே மதிப்பிடுங்கள்; அதை எவ்வளவு எளிதாக வாசிக்க முடிகிறது என்பதை அல்ல.",
   bands: [
-    "மிகவும் அழகிய தோற்றமுடைய கையெழுத்து. முழுப் பந்தியும் பார்ப்பதற்கு மிகவும் அழகாக உள்ளது.",
-    "அழகிய தோற்றமுடைய கையெழுத்து. பொதுவாக அழகாகத் தோன்றுகிறது; சில சிறிய குறைகள் மட்டும் காணப்படுகின்றன.",
-    "ஓரளவு அழகிய தோற்றமுடைய கையெழுத்து. அழகான பகுதிகளும் தோற்றத்தைப் பாதிக்கும் குறைகளும் கலந்து காணப்படுகின்றன.",
-    "அழகிய தோற்றம் குறைந்த கையெழுத்து. பல குறைகள் கையெழுத்தின் அழகைக் குறைக்கின்றன.",
-    "அழகிய தோற்றம் மிகவும் குறைந்த கையெழுத்து. பந்தி முழுவதும் தோற்றத்தைப் பாதிக்கும் குறைகள் அதிகமாக உள்ளன.",
+    "பந்தி முழுவதும் பார்வைக்கு மிகவும் அழகாகத் தோன்றுகிறது.",
+    "பந்தி பொதுவாக அழகாகத் தோன்றுகிறது; சில சிறிய குறைகள் மட்டுமே காணப்படுகின்றன.",
+    "பந்தி ஓரளவு அழகாகத் தோன்றுகிறது; அழகான அம்சங்களும் தோற்றத்தைப் பாதிக்கும் குறைகளும் கலந்து காணப்படுகின்றன.",
+    "பந்தி பார்வைக்கு அதிகம் அழகாகத் தோன்றவில்லை; அதன் தோற்றத்தைப் பாதிக்கும் குறைகள் பல இடங்களில் காணப்படுகின்றன.",
+    "பந்தியின் பெரும்பகுதியில் தோற்றத்தைப் பெரிதும் பாதிக்கும் குறைகள் காணப்படுகின்றன; ஒட்டுமொத்த அழகு மிகவும் குறைவாக உள்ளது.",
   ],
   low: "1 (அழகு மிகக் குறைவு)",
   high: "10 (மிக அதிகம்)",
@@ -495,17 +495,17 @@ export const OVERALL: ScoreQuestion = {
 export const OVERALL_EN: ScoreQuestion = {
   ...OVERALL,
   help:
-    "First impression of the whole paragraph, ideally after about 10 seconds; record it before the other ratings and do not change it afterwards. Aesthetics means how visually pleasing the writing looks as a whole, separate from how easy it is to read.",
+    "Look at the entire paragraph for about 10 seconds and give a score based on your first impression. Record this score before assessing the other criteria. Do not change it afterwards. Judge how visually pleasing the handwriting looks as a whole, not how easy it is to read.",
   low: "1 (lowest)",
   high: "10 (highest)",
   label: "Overall aesthetics",
   question: "How visually pleasing is this paragraph as a whole?",
   bands: [
-    "Very visually pleasing overall.",
-    "Visually pleasing overall, with small distractions.",
-    "Moderately pleasing; positive and distracting features coexist.",
-    "Limited visual appeal; distractions are prominent.",
-    "Very limited visual appeal; disruptions dominate.",
+    "The paragraph looks very attractive and visually pleasing overall.",
+    "The paragraph looks attractive overall, with only a few minor distractions.",
+    "The paragraph is moderately pleasing, with both attractive and distracting features.",
+    "The paragraph has limited visual appeal, with several noticeable distractions.",
+    "The paragraph has very little visual appeal, with major distractions across most of it.",
   ],
 };
 
@@ -665,72 +665,72 @@ export const EXAMPLES: Record<
     noteEn: "",
   },
   c2: {
-    intro: "உண்மையான கையெழுத்து; பின்னர் க்-இல் ஒவ்வொன்றும் ஒரு குறையை மட்டும் காட்டும் மூன்று வரைபடங்கள்.",
-    introEn: "Real handwriting, then three drawings on க், each showing one fault on its own.",
+    intro: "உண்மையான கையெழுத்து உதாரணங்களைத் தொடர்ந்து, க் என்ற எழுத்தில் ஒவ்வொரு குறைபாட்டையும் தனித்தனியாகக் காட்டும் மூன்று வரைபடங்கள் தரப்பட்டுள்ளன.",
+    introEn: "Real handwriting examples, followed by three drawings of க், each illustrating a different fault.",
     items: [
       {
         src: "/rubric-examples/ta/c2-good.webp",
         tone: "good",
-        label: "புள்ளி மெய்யெழுத்தின் நடுவுக்கு மேலே",
-        labelEn: "புள்ளி above the middle of its consonant",
-        caption: "நண்பர்கள் என்ற சொல்லில் ண், ர், ள் ஒவ்வொன்றின் மேலும் **சிறிய திண்மையான புள்ளி**, அதன் மெய்யெழுத்துக்கு அருகில்.",
-        captionEn: "In நண்பர்கள், ண், ர் and ள் each have **a small solid dot**, close to its own consonant.",
+        label: "புள்ளி எழுத்தின் நடுப்பகுதிக்கு மேலே அமைந்துள்ளது",
+        labelEn: "Pulli above the middle of its letter",
+        caption: "நண்பர்கள் என்ற சொல்லில் ண், ர், ள் ஆகிய எழுத்துகளில் புள்ளி அதற்குரிய எழுத்தின் நடுப்பகுதிக்கு மேலே, **உள்ளே வெற்றிடமில்லாத சிறிய புள்ளியாக** அமைந்துள்ளது.",
+        captionEn: "In நண்பர்கள், the pulli in ண், ர் and ள் is **a small solid dot** positioned above and close to its intended letter.",
       },
       {
         src: "/rubric-examples/ta/c2-good-irattai.webp",
         tone: "good",
-        label: "இரட்டைக் கொம்பு தன் மெய்யெழுத்துக்கு அருகில்",
-        labelEn: "இரட்டைக் கொம்பு close to its consonant",
-        caption: "சேர்ந்து என்ற சொல்லில், சே-இன் கொம்புக்கும் ச-வுக்கும் இடையே **ஓர் எழுத்தினுள் உள்ள அளவு இடைவெளி மட்டுமே** உள்ளதால், அது **ச-வுக்குரியது எனத் தெளிவாகத் தெரிகிறது**.",
-        captionEn: "In சேர்ந்து, the gap between the கொம்பு of சே and ச is **no wider than a gap inside a letter**, so **it clearly belongs to ச**.",
+        label: "இரட்டைக் கொம்பு அதற்குரிய எழுத்துக்கு அருகில் அமைந்துள்ளது",
+        labelEn: "Irattai kombu (இரட்டைக் கொம்பு) close to its intended letter",
+        caption: "சேர்ந்து என்ற சொல்லில் சே என்பதிலுள்ள இரட்டைக் கொம்புக்கும் ச என்ற எழுத்துக்கும் இடையே **குறைந்த இடைவெளியே** உள்ளது. எனவே, அந்தக் கொம்பு **ச என்ற எழுத்தைச் சேர்ந்தது என்பது தெளிவாகத் தெரிகிறது**.",
+        captionEn: "In சேர்ந்து, **the small gap** between the irattai kombu and ச makes it clear that **the kombu belongs to ச**.",
       },
       {
         src: "/rubric-examples/ta/c2-good-otrai.webp",
         tone: "good",
-        label: "ஒற்றைக் கொம்பு தன் மெய்யெழுத்துக்கு அருகில்",
-        labelEn: "ஒற்றைக் கொம்பு close to its consonant",
-        caption: "செய்து என்ற சொல்லில், செ-இன் கொம்பு ச-வுக்குச் சற்று முன்பே எழுதப்பட்டுள்ளதால், **இரு பகுதிகளும் ஒரே எழுத்தாக வாசிக்கப்படுகின்றன**.",
-        captionEn: "In செய்து, the கொம்பு of செ is written just before ச, so **the two parts read as one letter**.",
+        label: "ஒற்றைக் கொம்பு அதற்குரிய எழுத்துக்கு அருகில் அமைந்துள்ளது",
+        labelEn: "Ottrai kombu (ஒற்றைக் கொம்பு) close to its intended letter",
+        caption: "செய்து என்ற சொல்லில் செ என்பதிலுள்ள ஒற்றைக் கொம்பு ச என்ற எழுத்துக்கு அருகில், **அதன் இடப்புறத்தில்** அமைந்துள்ளது. எனவே, **அவை ஒரே எழுத்தாகத் தெளிவாகத் தோன்றுகின்றன**.",
+        captionEn: "In செய்து, the ottrai kombu is positioned **just to the left of ச**, so **the components clearly form one letter**.",
       },
       {
         src: "/rubric-examples/ta/c2-weak.webp",
         tone: "weak",
-        label: "புள்ளி நீண்ட கோடாக உள்ளது",
-        labelEn: "புள்ளி drawn as a long stroke",
-        caption: "நண்பர்கள் என்ற சொல்லில், **ண்-இன் மேல்**. (ர்-இல் புள்ளியே இல்லை; அதை இங்கு கணக்கிட வேண்டாம்.)",
-        captionEn: "In நண்பர்கள், **on ண்**. (ர் has no புள்ளி at all; do not count that here.)",
+        label: "புள்ளிக்குப் பதிலாக நீண்ட கோடு எழுதப்பட்டுள்ளது",
+        labelEn: "Pulli drawn as a long stroke rather than a dot",
+        caption: "நண்பர்கள் என்ற சொல்லில் **ண் என்ற எழுத்தின் மேலுள்ள புள்ளி** நீண்ட கோடாக எழுதப்பட்டுள்ளது. ர் என்ற எழுத்தில் புள்ளி விடுபட்டிருப்பதை இந்த அளவுகோலில் கணக்கிட வேண்டாம்.",
+        captionEn: "In நண்பர்கள், **the pulli above ண்** is drawn as a long stroke. Do not count the missing pulli on ர் under this criterion.",
       },
       {
         src: "/rubric-examples/ta/c2-weak-irattai-gap.webp",
         tone: "weak",
-        label: "இரட்டைக் கொம்புக்கும் மெய்யெழுத்துக்கும் இடையே இடைவெளி",
-        labelEn: "Gap between இரட்டைக் கொம்பு and its consonant",
-        caption: "சேர்ந்து என்ற சொல்லில், அந்த இடைவெளி **இரண்டு எழுத்துகளுக்கு இடையிலான அளவு** அகலமாக இருப்பதால், கொம்பு **தனி எழுத்துப் போலத் தெரிகிறது**.",
-        captionEn: "In சேர்ந்து, the gap is **as wide as the gap between two letters**, so the sign **looks like a letter of its own**.",
+        label: "இரட்டைக் கொம்புக்கும் அதற்குரிய எழுத்துக்கும் இடையே அதிக இடைவெளி காணப்படுகிறது",
+        labelEn: "Excessive gap between the irattai kombu and its intended letter",
+        caption: "சேர்ந்து என்ற சொல்லில் இரட்டைக் கொம்புக்கும் ச என்ற எழுத்துக்கும் இடையே **அதிக இடைவெளி** இருப்பதால், அந்தக் கொம்பு ச என்ற எழுத்தின் ஒரு பகுதியாகத் தோன்றாமல் **தனியாகத் தெரிகிறது**.",
+        captionEn: "In சேர்ந்து, the gap between the irattai kombu and ச is **as wide as the spacing between separate letters**, making the kombu **appear detached**.",
       },
       {
         src: "/rubric-examples/ta/c2-weak-kombu-apart.webp",
         tone: "weak",
         label: "இருபகுதிக் குறியின் பகுதிகள் விலகியுள்ளன",
-        labelEn: "Two-part sign drifts apart",
+        labelEn: "Excessive separation between letter components",
         caption: "தொகுத்தனர் என்ற சொல்லில், தொ-வின் கொம்புக்கும் தா-வுக்கும் இடையிலான இடைவெளியால் **இரு பகுதிகளும் ஒரே எழுத்தாகத் தெரியவில்லை**. இதே எழுத்தாளர் **சென்று, செய்து** ஆகியவற்றிலும் இப்படியே எழுதுகிறார்.",
-        captionEn: "In தொகுத்தனர், the gap between the கொம்பு of தொ and தா means **the two parts don't look like one letter**. The same writer does this in **சென்று and செய்து** too.",
+        captionEn: "In தொகுத்தனர், the gap between the kombu of தொ and the remaining components **makes them appear disconnected**. Similar spacing problems occur in **சென்று and செய்து**.",
       },
       {
         src: "/rubric-examples/ta/c2-weak-kombu-prev.webp",
         tone: "weak",
         label: "குறி முந்தைய எழுத்துடன் இணைந்துள்ளது",
-        labelEn: "Sign joined to the previous letter",
+        labelEn: "Vowel sign touching the preceding letter",
         caption: "ஏராளமானோர் என்ற சொல்லில், னோ-வின் இரட்டைக் கொம்பு மா-வைத் தொட்டு நிற்பதால், **அது மா-வுக்குரியது போலத் தெரிகிறது**.",
-        captionEn: "In ஏராளமானோர், the இரட்டைக் கொம்பு of னோ touches மா, so **it seems to belong to மா**.",
+        captionEn: "In ஏராளமானோர், the irattai kombu of னோ touches மா, making it **appear associated with the wrong letter**.",
       },
       {
         src: "/rubric-examples/ta/c2-weak-hollow.webp",
         tone: "weak",
         label: "வெற்றுப் புள்ளி (வளையம்)",
-        labelEn: "Hollow புள்ளி (rings)",
+        labelEn: "Hollow pulli",
         caption: "**ர், க், ன்** ஆகியவற்றில், திண்மையான புள்ளிகளுக்குப் பதிலாக.",
-        captionEn: "On **ர், க் and ன்**, instead of solid dots.",
+        captionEn: "In **ர், க் and ன்**, the pulli is drawn as a hollow circle rather than a solid dot.",
       },
       {
         src: "/rubric-examples/ta/c2-weak-side.webp",
@@ -821,24 +821,24 @@ export const EXAMPLES: Record<
     noteEn: "",
   },
   c4: {
-    intro: "ஒரே சொற்கள் (தூசி படிந்த எஃகு அலமாரிகளை), இரண்டு எழுத்தாளர்கள்; பின்னர் மூன்றாவது எழுத்தாளரின் ஒரு சொல்.",
-    introEn: "The same words (தூசி படிந்த எஃகு அலமாரிகளை) by two writers, then one word by a third writer.",
+    intro: "தூசி படிந்த எஃகு அலமாரிகளை என்ற சொற்களை இருவர் எழுதிய உதாரணங்களும், மூன்றாமவர் எழுதிய ஒரு சொல்லும் தரப்பட்டுள்ளன.",
+    introEn: "The same words (தூசி படிந்த எஃகு அலமாரிகளை) written by two different writers, followed by one word written by a third writer.",
     items: [
       {
         src: "/rubric-examples/ta/c4-good.webp",
         tone: "good",
-        label: "சொல்லினுள் சீரான இடைவெளி",
-        labelEn: "Even spacing inside words",
-        caption: "**ஒவ்வொரு சொல்லும் ஒன்றாகத் தெரிகிறது**.",
-        captionEn: "**Each word holds together.**",
+        label: "சொல்லுக்குள் சீரான இடைவெளி",
+        labelEn: "Consistent spacing within words",
+        caption: "**ஒவ்வொரு சொல்லிலுமுள்ள எழுத்துகள் ஒரே சொல்லுக்குரியவையாகத் தெளிவாகத் தெரிகின்றன**.",
+        captionEn: "**The letters within each word are clearly grouped together.**",
       },
       {
         src: "/rubric-examples/ta/c4-weak-split.webp",
         tone: "weak",
-        label: "சொல் பிரிகிறது",
-        labelEn: "Word split in two",
-        caption: "**படிந்த** என்பதில் உள்ள இடைவெளி அதை **ப + டிந்த** என இரண்டு சொற்கள் போலக் காட்டுகிறது.",
-        captionEn: "A gap inside **படிந்த** makes it look like two words: **ப + டிந்த**.",
+        label: "சொல் தேவையின்றிப் பிரிந்து தோன்றுகிறது",
+        labelEn: "Unintended split within a word",
+        caption: "**படிந்த** என்ற சொல்லுக்குள் அதிக இடைவெளி இருப்பதால், அது **ப + டிந்த** என இரண்டு தனிச் சொற்களைப் போலத் தோன்றுகிறது.",
+        captionEn: "An excessive gap within **படிந்த** makes it appear as two separate words: **ப + டிந்த**.",
       },
       {
         src: "/rubric-examples/ta/c4-weak-crushed.webp",
