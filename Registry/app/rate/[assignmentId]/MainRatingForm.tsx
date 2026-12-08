@@ -1244,9 +1244,11 @@ function LevelQuestion(props: {
           question={props.question}
           lookFor={props.lookFor}
           notJudged={props.notJudged}
-          options={props.options}
+          // The level cards on the form already give each level's meaning.
+          options={cards ? [] : props.options}
           guide={guide.get(props.guideKey)}
           ui={guide.ui}
+          extra={props.examples && <ExampleStrip examples={props.examples} />}
         />
       )}
       {cards ? (
@@ -1462,6 +1464,7 @@ function LineGapsQuestion(props: {
           options={props.options}
           guide={guide.get(props.guideKey)}
           ui={guide.ui}
+          extra={props.examples && <ExampleStrip examples={props.examples} />}
         />
       )}
       <div className="mt-2 space-y-1 text-xs text-muted-foreground">

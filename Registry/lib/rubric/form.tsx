@@ -56,8 +56,8 @@ export interface ChoiceRubric {
   tieBreaksTitle: string;
   tieBreaks: string[];
   /**
-   * When set, "look for" opens a side panel with key words, examples and options (Sinhala, from Dec 2026);
-   * when null, it expands the text inline under the criterion as before (Tamil).
+   * When set, "look for" opens a side panel (Sinhala and Tamil, from Dec 2026), so the form stays short and the scan
+   * stays in view; when null, it expands the text inline under the criterion.
    */
   guide?: { ui: GuideUi; get: (key: string) => CriterionGuide | null } | null;
   /** Example pictures for a criterion's help, in the form's language; null when it has none. */
@@ -423,7 +423,8 @@ function taChoices(english: boolean): ChoiceRubric {
     }),
     problemNote: english ? ta.PROBLEM_MAP_NOTE : ta.PROBLEM_MAP_NOTE_TA,
     tieBreaksTitle: english ? "Quick tie-breaks" : "விரைவுத் தீர்வுகள்",
-    guide: null,
+    // The side panel without guide data: it shows the full look-for text, the examples and the levels.
+    guide: { ui: english ? TA_GUIDE_UI_EN : TA_GUIDE_UI, get: () => null },
     tieBreaks: english ? ta.TIE_BREAKS : ta.TIE_BREAKS_TA,
     examples: (key) => {
       const e = ta.EXAMPLES[key];
@@ -446,6 +447,30 @@ function taChoices(english: boolean): ChoiceRubric {
     },
   };
 }
+
+/** Section labels of the Tamil side panel (terms, how-to, stronger and weaker are Sinhala-only sections, unused here). */
+const TA_GUIDE_UI: GuideUi = {
+  terms: "சொற்களின் பொருள்",
+  howTo: "எப்படி மதிப்பிடுவது",
+  lookFor: "எதைக் கவனிக்க வேண்டும்",
+  examples: "உதாரணங்கள்",
+  stronger: "சிறந்தது",
+  weaker: "குறையுள்ளது",
+  options: "மதிப்பீட்டு நிலைகள்",
+  zoom: "பெரிதாகப் பார்க்கப் படத்தைத் தட்டுங்கள்.",
+  close: "மூடு",
+};
+const TA_GUIDE_UI_EN: GuideUi = {
+  terms: "Word meanings",
+  howTo: "How to rate",
+  lookFor: "What to look for",
+  examples: "Examples",
+  stronger: "Stronger",
+  weaker: "Weaker",
+  options: "Rating levels",
+  zoom: "Tap a picture to see it larger.",
+  close: "Close",
+};
 
 /** Tamil criterion text for the form, in Tamil or English. */
 const taCriterionText = (english: boolean) => (key: string) => {
