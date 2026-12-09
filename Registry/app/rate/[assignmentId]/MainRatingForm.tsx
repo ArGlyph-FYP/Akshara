@@ -1026,7 +1026,7 @@ function ScoreQuestion(props: {
       {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
       {open && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          {props.help && <p><RichText text={props.help} /></p>}
+          {props.help && <p className="whitespace-pre-line"><RichText text={props.help} /></p>}
           {props.bands && tenPoint && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
               {props.bands.map((b, i) => (
@@ -1244,9 +1244,11 @@ function LevelQuestion(props: {
           question={props.question}
           lookFor={props.lookFor}
           notJudged={props.notJudged}
-          options={props.options}
+          // The level cards on the form already give each level's meaning.
+          options={cards ? [] : props.options}
           guide={guide.get(props.guideKey)}
           ui={guide.ui}
+          extra={props.examples && <ExampleStrip examples={props.examples} />}
         />
       )}
       {cards ? (
@@ -1462,6 +1464,7 @@ function LineGapsQuestion(props: {
           options={props.options}
           guide={guide.get(props.guideKey)}
           ui={guide.ui}
+          extra={props.examples && <ExampleStrip examples={props.examples} />}
         />
       )}
       <div className="mt-2 space-y-1 text-xs text-muted-foreground">

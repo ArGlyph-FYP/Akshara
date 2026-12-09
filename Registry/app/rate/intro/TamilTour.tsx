@@ -19,12 +19,9 @@ import { TA_INTRO, TA_INTRO_EN } from "./ta-intro";
  */
 export function TamilTour({
   studyId,
-  formCount,
   allAtOnce = false,
 }: {
   studyId: string;
-  /** Paragraphs in the rater's first form, as the form will count them ("பந்தி 1 / n"). */
-  formCount: number;
   /** Accounts study: the rater has every sample. */
   allAtOnce?: boolean;
 }) {
@@ -90,7 +87,7 @@ export function TamilTour({
           {t.page.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <p>{allAtOnce ? t.allAtOnce : t.forms(formCount)}</p>
+          {allAtOnce && <p>{t.allAtOnce}</p>}
           <p className="rounded-lg bg-brand-soft p-3">{t.breaks(BREAK_EVERY)}</p>
         </div>
       ),
