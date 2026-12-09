@@ -145,7 +145,6 @@ export function TamilTour({
             {[...(english ? LEVEL_NAMES_EN : LEVEL_NAMES)].reverse().join(" · ")}</p>
           <p>{t.counts}</p>
           <p className="rounded-lg bg-muted/60 p-3">{[...(english ? COUNT_NAMES_EN : COUNT_NAMES)].reverse().join(" · ")}</p>
-          <p className="text-muted-foreground">{t.lineGaps}</p>
         </div>
       ),
     },

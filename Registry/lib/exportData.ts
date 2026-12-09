@@ -17,7 +17,7 @@ export async function loadExportData(db: Firestore) {
     participants: participants.docs.map((d) => d.data() as Participant),
     samples: samples.docs.map((d) => ({ id: d.id, ...d.data() }) as Sample),
     ratings: ratings.docs.map((d) => ({ id: d.id, ...d.data() }) as Rating).filter(isSupportedRating),
-    // Fixed criteria from code: Sinhala rubric v2 (A1–A7, A6a–A6c, A8a, A8b) and Tamil rubric v0.5.2.1 (O, L, C1–C8, D1, D2).
+    // Fixed criteria from code: Sinhala rubric v2 (A1–A7, A6a–A6c, A8a, A8b) and Tamil rubric v0.5.2.2 (O, L, C1–C8, D1, D2).
     criteria: [...rubricCriteria("si"), ...rubricCriteria("ta")],
     raterAliases: Object.fromEntries(users.docs.map((d) => [d.id, (d.data() as UserDoc).alias])),
     raterInfo: Object.fromEntries(

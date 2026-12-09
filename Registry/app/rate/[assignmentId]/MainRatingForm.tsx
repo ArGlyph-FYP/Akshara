@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, Minus, PanelRightClose, Plus, SquareDashedMousePointer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Image as ImageIcon, Eraser, Eye, EyeOff, Hand, Info, Languages, Layers, CircleDashed, ZoomIn, Loader2, PanelRightClose, SquareDashedMousePointer, X } from "lucide-react";
 import Link from "next/link";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -59,9 +59,6 @@ interface Draft {
   copyError: boolean;
   unscorable: boolean;
   unscorableReason: string;
-  lineGaps: { lines: number; affected: number } | null;
-  /** Which line gaps were tapped (only their count is submitted). */
-  gapMarks: number[];
   regions: Mark[];
   comment: string;
 }
@@ -146,7 +143,6 @@ export function MainRatingForm(props: {
   const [unscorable, setUnscorable] = useState(false);
   const [unscorableReason, setUnscorableReason] = useState("");
   /** Tamil C7: the number of lines and of affected line gaps the rater wrote (their level goes into `scores`). */
-  const [lineGaps, setLineGaps] = useState<{ lines: number; affected: number } | null>(null);
   /**
    * Level questions (Tamil and, since the Dec 2026 pilot, Sinhala): show each level with what it means, as cards, so
    * raters read the definition before they choose. On by default for the first two paragraphs, then one compact row; the rater's own choice of
@@ -213,9 +209,6 @@ export function MainRatingForm(props: {
   const draftKey = `${DRAFT_PREFIX}${props.assignmentId}`;
   /** Time spent on this paragraph before the page was (re)loaded, from a draft. */
   const elapsedBefore = useRef(0);
-  const [gapMarks, setGapMarks] = useState<number[]>([]);
-  /** Bumped on restore, so the line-gap question (which keeps its own taps) starts again from the draft. */
-  const [restoreGen, setRestoreGen] = useState(0);
   const [draftReady, setDraftReady] = useState(false);
   const submitted = useRef(false);
   useEffect(() => {
@@ -229,14 +222,11 @@ export function MainRatingForm(props: {
       setCopyError(!!d.copyError);
       setUnscorable(!!d.unscorable);
       setUnscorableReason(d.unscorableReason ?? "");
-      setLineGaps(d.lineGaps ?? null);
-      setGapMarks(d.gapMarks ?? []);
       setRegions(d.regions ?? []);
       nextUid.current = Math.max(0, ...(d.regions ?? []).map((r) => r.uid)) + 1;
       setComment(d.comment ?? "");
       elapsedBefore.current = Math.max(0, d.elapsedMs || 0);
       started.current = Date.now() - elapsedBefore.current;
-      setRestoreGen((g) => g + 1);
       // The language setting loads in the same pass, so read it here rather than from `ui`.
       let en = false;
       try {
@@ -257,7 +247,6 @@ export function MainRatingForm(props: {
       !copyError &&
       !unscorable &&
       !unscorableReason.trim() &&
-      lineGaps === null &&
       regions.length === 0 &&
       !comment.trim();
     try {
@@ -273,15 +262,13 @@ export function MainRatingForm(props: {
         copyError,
         unscorable,
         unscorableReason,
-        lineGaps,
-        gapMarks,
         regions,
         comment,
       };
       localStorage.setItem(draftKey, JSON.stringify(d));
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftReady, overall, legibility, scores, na, copyError, unscorable, unscorableReason, lineGaps, gapMarks, regions, comment]);
+  }, [draftReady, overall, legibility, scores, na, copyError, unscorable, unscorableReason, regions, comment]);
 
   const keyOf = Object.fromEntries(criteria.map((c) => [c.id, c.key]));
   /** A criterion's short name for raters: its code (Sinhala), or its label where codes are hidden (Tamil). */
@@ -457,7 +444,6 @@ export function MainRatingForm(props: {
       unscorable,
       unscorableReason: unscorable ? unscorableReason : "",
       regions: unscorable ? [] : regions.map(toRegion),
-      lineGaps: unscorable ? null : lineGaps,
       comment,
       durationMs: Date.now() - started.current,
     });
@@ -765,32 +751,7 @@ export function MainRatingForm(props: {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
               if (R.choices && choice) {
-                const gaps = R.choices.lineGaps;
-                const q =
-                  gaps && gaps.key === c.key ? (
-                    <LineGapsQuestion
-                      key={`${c.id}-${restoreGen}`}
-                      id={`q-${c.id}`}
-                      guideKey={c.key}
-                      code={choice.code}
-                      label={choice.label}
-                      question={choice.question}
-                      lookFor={choice.lookFor}
-                      notJudged={choice.notJudged}
-                      examples={R.choices.examples(c.key)}
-                      options={R.choices.options(c.key)}
-                      text={gaps.text}
-                      levelOf={gaps.level}
-                      value={lineGaps}
-                      marked={gapMarks}
-                      onChange={(v, level, marks) => {
-                        setLineGaps(v);
-                        setGapMarks(marks);
-                        if (level === null) setScores(({ [c.id]: _, ...rest }) => (void _, rest));
-                        else setAnswer(c.id, level);
-                      }}
-                    />
-                  ) : (
+                const q = (
                   <LevelQuestion
                     key={c.id}
                     id={`q-${c.id}`}
@@ -811,7 +772,7 @@ export function MainRatingForm(props: {
                     sub={!!choice.group}
                     detailed={meanings}
                   />
-                  );
+                );
                 // The first criterion of a block (Sinhala A6a; each Tamil group) opens it with a heading and shared guidance.
                 const gi = R.choices.groups.findIndex((x) => x.first === choice.key);
                 const g = R.choices.groups[gi];
@@ -1374,158 +1335,6 @@ function AnsweredBar(props: { done: number; of: number; label: string }) {
           style={{ width: `${(props.done / props.of) * 100}%` }}
         />
       </div>
-    </div>
-  );
-}
-
-/**
- * Tamil C7: the rater sets the number of lines with − / +, then taps each line gap with a problem while looking at the
- * scan. The form counts the tapped gaps, so nobody has to count in their head; the level (None … Many) follows from the
- * two numbers. Only the two numbers are saved, as before.
- */
-const MAX_LINES = 50; // the most lineGapLevel accepts
-function LineGapsQuestion(props: {
-  id: string;
-  guideKey: string;
-  code: string;
-  label: string;
-  question: string;
-  lookFor: string;
-  notJudged: string;
-  /** Example pictures (Tamil); null or missing when the criterion has none. */
-  examples?: ChoiceExamples | null;
-  options: Option[];
-  text: NonNullable<ChoiceRubric["lineGaps"]>["text"];
-  levelOf: (lines: number, affected: number) => number | null;
-  value: { lines: number; affected: number } | null;
-  /** The tapped gaps, when known (a restored draft); otherwise the first `affected` gaps. */
-  marked?: number[];
-  onChange: (v: { lines: number; affected: number } | null, level: number | null, marked: number[]) => void;
-}) {
-  const { ui, showCodes, choices } = useContext(RubricCtx);
-  const [open, setOpen] = useState(false);
-  const guide = choices?.guide ?? null;
-  const [lines, setLines] = useState<number | null>(props.value?.lines ?? null);
-  /** Tapped gaps: gap g lies between lines g and g + 1. Only their count is saved. */
-  const [marked, setMarked] = useState<Set<number>>(() =>
-    props.marked?.length === props.value?.affected
-      ? new Set(props.marked)
-      : new Set(Array.from({ length: props.value?.affected ?? 0 }, (_, i) => i + 1)),
-  );
-  const gaps = lines === null ? 0 : lines - 1;
-  const level = lines === null ? null : props.levelOf(lines, marked.size);
-  const chosen = level === null ? null : props.options.find((o) => o.value === level);
-  const update = (l: number | null, m: Set<number>) => {
-    // Fewer lines: drop taps on gaps that no longer exist.
-    const kept = l === null ? new Set<number>() : new Set([...m].filter((g) => g < l));
-    setLines(l);
-    setMarked(kept);
-    const lv = l === null ? null : props.levelOf(l, kept.size);
-    props.onChange(lv === null || l === null ? null : { lines: l, affected: kept.size }, lv, [...kept].sort((a, b) => a - b));
-  };
-  const setLineCount = (raw: number) => update(Number.isFinite(raw) ? Math.min(MAX_LINES, Math.max(1, Math.round(raw))) : null, marked);
-  const toggle = (g: number) => {
-    const m = new Set(marked);
-    if (m.has(g)) m.delete(g);
-    else m.add(g);
-    update(lines, m);
-  };
-  const step = "flex size-10 shrink-0 items-center justify-center rounded-md border bg-card transition hover:bg-muted disabled:opacity-40";
-  return (
-    <div id={props.id} className="scroll-mt-24">
-      <div className="flex items-baseline gap-1.5 text-sm">
-        {showCodes && <span className="font-mono text-xs text-muted-foreground">{props.code}</span>}
-        <span className="font-semibold">{props.label}</span>
-        <LookForButton open={open} panel={!!guide} onClick={() => setOpen((v) => !v)} label={ui.lookFor} />
-      </div>
-      {props.question && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{props.question}</p>}
-      {open && !guide && (
-        <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-2.5 text-xs leading-relaxed">
-          <p className="whitespace-pre-line"><RichText text={props.lookFor} /></p>
-          {props.notJudged && <p className="text-muted-foreground"><RichText text={props.notJudged} /></p>}
-          {props.examples && <ExampleStrip examples={props.examples} />}
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-            {props.options.map((o) => (
-              <div key={o.value} className="contents">
-                <dt className="font-medium whitespace-nowrap">{o.name}</dt>
-                <dd>{o.description}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-      {guide && (
-        <CriterionGuidePanel
-          open={open}
-          onOpenChange={setOpen}
-          code={props.code}
-          showCode={showCodes}
-          label={props.label}
-          question={props.question}
-          lookFor={props.lookFor}
-          notJudged={props.notJudged}
-          options={props.options}
-          guide={guide.get(props.guideKey)}
-          ui={guide.ui}
-          extra={props.examples && <ExampleStrip examples={props.examples} />}
-        />
-      )}
-      <div className="mt-2 space-y-1 text-xs text-muted-foreground">
-        <span className="block">{props.text.lines}</span>
-        <div className="flex items-center gap-1.5">
-          <button type="button" className={step} aria-label={props.text.fewer} disabled={lines === null || lines <= 1} onClick={() => lines !== null && setLineCount(lines - 1)}>
-            <Minus className="size-4" />
-          </button>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={MAX_LINES}
-            aria-label={props.text.lines}
-            className="h-10 w-16 rounded-md border bg-card px-2 text-center text-base font-semibold text-foreground tabular-nums"
-            value={lines ?? ""}
-            onChange={(e) => setLineCount(e.target.value === "" ? NaN : Number(e.target.value))}
-          />
-          <button type="button" className={step} aria-label={props.text.more} disabled={lines !== null && lines >= MAX_LINES} onClick={() => setLineCount((lines ?? 0) + 1)}>
-            <Plus className="size-4" />
-          </button>
-        </div>
-      </div>
-      {lines !== null && gaps === 0 && <p className="mt-2 text-xs text-muted-foreground">{props.text.oneLine}</p>}
-      {gaps > 0 && (
-        <div className="mt-3 space-y-1.5">
-          <p className="text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">{props.text.affected}.</span> {props.text.tapGaps}
-          </p>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={props.text.affected}>
-            {Array.from({ length: gaps }, (_, i) => i + 1).map((g) => {
-              const on = marked.has(g);
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(g)}
-                  className={cn(
-                    "flex h-10 min-w-12 items-center justify-center gap-1 rounded-md border px-2 text-sm font-medium tabular-nums transition",
-                    on ? "border-rose-600 bg-rose-600 text-white" : "bg-card hover:border-primary",
-                  )}
-                >
-                  {on && <X className="size-3.5" aria-hidden />}
-                  {g}–{g + 1}
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-xs font-medium text-foreground tabular-nums">{props.text.count(marked.size, gaps)}</p>
-        </div>
-      )}
-      {chosen && (
-        <p className="mt-2 text-xs">
-          <span className="rounded-md border border-primary bg-primary px-2 py-0.5 font-medium text-primary-foreground">{chosen.name}</span>{" "}
-          <span className="text-primary">{chosen.description}</span>
-        </p>
-      )}
     </div>
   );
 }

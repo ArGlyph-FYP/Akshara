@@ -22,8 +22,6 @@ export interface RatingInput {
   copyError?: boolean;
   unscorable?: boolean;
   unscorableReason?: string;
-  /** Tamil v0.5.1.5 C7: the number of lines and of affected line gaps (the server works out the level). */
-  lineGaps?: { lines: number; affected: number } | null;
   comment?: string;
   durationMs: number;
 }
@@ -83,15 +81,10 @@ export async function submitRating(input: RatingInput) {
       const rubric = formRubric(study.script);
       // Only rubrics with a "not applicable" answer (Sinhala) accept it.
       const na = new Set(rubric.choices?.na ? (input.notApplicable ?? []).filter((k) => criteria.some((c) => c.id === k)) : []);
-      // Tamil C7: the level comes from the lines and affected line gaps the rater wrote, not from the form.
-      const gaps = rubric.choices?.lineGaps ?? null;
-      const lineGaps = gaps ? { lines: Number(input.lineGaps?.lines), affected: Number(input.lineGaps?.affected) } : null;
-      const gapLevel = gaps && lineGaps ? gaps.level(lineGaps.lines, lineGaps.affected) : null;
-      if (gaps && gapLevel === null) throw new Error("C7: write the number of lines and of affected line gaps");
       const scores: Record<string, number> = {};
       for (const c of criteria) {
         if (na.has(c.id)) continue;
-        const v = gaps && c.key === gaps.key ? gapLevel : input.criterionScores?.[c.id];
+        const v = input.criterionScores?.[c.id];
         if (!inScale(v, { min: c.scaleMin, max: c.scaleMax })) throw new Error(`Answer “${c.labelEn}”`);
         scores[c.id] = v as number;
       }
@@ -121,7 +114,6 @@ export async function submitRating(input: RatingInput) {
         criterionScores: scores,
         regions,
         ...(study.script === "si" ? { notApplicable: [...na], copyError: input.copyError === true, unscorable: false, unscorableReason: "" } : {}),
-        ...(gaps && lineGaps ? { lineGaps } : {}),
         // The form shown is fixed in code, so the version is the current one for the script (not the study's).
         rubricVersion: rubricVersionFor(study.script),
       };

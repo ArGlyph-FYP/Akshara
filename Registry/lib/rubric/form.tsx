@@ -34,8 +34,8 @@ export interface ChoiceGroup {
 
 /**
  * Criteria answered by picking one described option (five levels, or four for the Tamil counts) instead of 1–10, with the
- * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes;
- * Tamil v0.5.1.5 adds C7, answered with the number of lines and of affected line gaps.
+ * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes.
+ * Tamil C7 was answered with the number of lines and of affected line gaps until v0.5.2.2; it now uses the four levels.
  */
 export interface ChoiceRubric {
   criterion: (key: string) => si.SiCriterion | null;
@@ -47,8 +47,6 @@ export interface ChoiceRubric {
   unscorable: typeof si.UNSCORABLE_Q | null;
   /** Options run worst → best, left to right (Tamil), like the 1–10 scale; Sinhala lists the best option first. */
   worstFirst: boolean;
-  /** The criterion answered with lines and affected line gaps (Tamil C7), and how those become its level. */
-  lineGaps: { key: string; level: (lines: number, affected: number) => number | null; text: typeof ta.LINE_GAPS } | null;
   required: string;
   withinBand: string;
   problemTitle: string;
@@ -234,7 +232,6 @@ const SI: FormRubric = {
     // Copy-error and unscorable boxes removed from the Sinhala form (5 Dec 2026); ratings store both as false.
     copyError: null,
     unscorable: null,
-    lineGaps: null,
     required: "(අනිවාර්යයි)",
     withinBand: si.WITHIN_BAND_HOWTO,
     problemTitle: "ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටද?",
@@ -376,12 +373,12 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     titleEn: "Three groups",
     points: [
       "மூன்று பிரிவுகளையும் இந்த வரிசையில் மதிப்பிடுங்கள்: எழுத்து வடிவம் → சொல், வரி அமைப்பு → பந்தியின் தோற்றம்.",
-      "பெரும்பாலான கேள்விகளுக்கு ஐந்து மதிப்பீட்டு நிலைகளில் ஒன்றைத் தேர்ந்தெடுங்கள். சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் இடைவெளிக் குறைகள் காணப்படும் இடங்களை எண்ணி, அதற்கேற்ற நிலையைத் தேர்ந்தெடுங்கள். வரி இடைவெளிக்கு, வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்.",
+      "பெரும்பாலான கேள்விகளுக்கு ஐந்து மதிப்பீட்டு நிலைகளில் ஒன்றைத் தேர்ந்தெடுங்கள். சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் இடைவெளிக் குறைகள் காணப்படும் இடங்களை எண்ணி, அதற்கேற்ற நிலையைத் தேர்ந்தெடுங்கள்.",
       "ஒவ்வொரு குறையையும் அதற்குரிய அளவுகோலில் ஒருமுறை மட்டுமே கணக்கிடுங்கள்.",
     ],
     pointsEn: [
       "Rate the three groups in order: Letter form → Spacing and lines → Look of the paragraph.",
-      "For most questions, choose one of five ratings. For spacing within and between words, count the problem areas and select the matching level. For line spacing, set the number of lines and tap each affected line gap.",
+      "For most questions, choose one of five ratings. For spacing within and between words, count the problem areas and select the matching level.",
       "Count each problem only once, under the appropriate criterion.",
     ],
   },
@@ -426,7 +423,6 @@ function taChoices(english: boolean): ChoiceRubric {
     na: null,
     copyError: null,
     unscorable: null,
-    lineGaps: { key: "c7", level: ta.lineGapLevel, text: english ? ta.LINE_GAPS_EN : ta.LINE_GAPS },
     required: english ? "(required)" : "(கட்டாயம்)",
     withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
     problemTitle: english ? "Which criterion does a problem belong to?" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",

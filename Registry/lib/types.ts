@@ -238,7 +238,7 @@ export interface Rating {
   copyError?: boolean;
   unscorable?: boolean;
   unscorableReason?: string;
-  /** Tamil v0.5.1.5 C7: the number of lines and of line gaps the rater counted (C7's level is in criterionScores). */
+  /** Tamil v0.5.1.5–v0.5.2.1 C7: the number of lines and of line gaps the rater counted (C7's level is in criterionScores). Not saved from v0.5.2.2, where the rater picks the level. */
   lineGaps?: { lines: number; affected: number } | null;
   regions: Region[];
   comment: string;
