@@ -16,7 +16,6 @@ export interface TaIntroText {
   criteriaTitle: string;
   levels: string;
   counts: string;
-  lineGaps: string;
   page: string[];
   allAtOnce: string;
   breaks: (every: number) => string;
@@ -37,8 +36,6 @@ export const TA_INTRO: TaIntroText = {
   levels: "பெரும்பாலான அளவுகோல்களுக்கு, பந்திக்குப் பொருத்தமான மதிப்பீட்டு நிலையைத் தேர்ந்தெடுங்கள்.",
   counts:
     "சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் உள்ள இடைவெளிகளை மதிப்பிடும்போது, தெளிவாகக் காணப்படும் குறைகளை எண்ணி, அதற்கேற்ற மதிப்பீட்டு நிலையைத் தேர்ந்தெடுங்கள்.",
-  lineGaps:
-    "வரி இடைவெளியை மதிப்பிட, வரிகளின் மொத்த எண்ணிக்கையைக் குறிப்பிட்டு, குறையுள்ள ஒவ்வொரு வரி இடைவெளியையும் தட்டுங்கள். மதிப்பீட்டு நிலை தானாகக் கணக்கிடப்படும்.",
   page: [
     "இடப்புறம் கையெழுத்துப் படம், வலப்புறம் கேள்விகள். படத்தை + / − மூலம் பெரிதாக்கி, இழுத்து நகர்த்தலாம்.",
     "குறைபாடுள்ள பகுதிகளைப் பெட்டியிட்டுக் குறிப்பது கட்டாயமில்லை.",
@@ -63,7 +60,6 @@ export const TA_INTRO_EN: TaIntroText = {
   criteriaTitle: "Three groups, ten criteria",
   levels: "For most criteria, choose the rating level that best describes the paragraph.",
   counts: "For spacing within and between words, count the places with clearly visible problems and select the corresponding level.",
-  lineGaps: "For line spacing, enter the total number of lines and tap each gap with a problem. The system will calculate the rating level automatically.",
   page: [
     "The handwriting is on the left and the questions on the right. Zoom the scan with + / − and drag to move it.",
     "Marking weak areas with boxes is optional.",

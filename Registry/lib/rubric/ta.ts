@@ -1,8 +1,8 @@
 /**
- * Rubric for Tamil Script v0.5.2.1 (8 Dec 2026; v0.5.1.5 of 27 Nov, revised after the expert review with Prof. D. Udaya Kumar, with
+ * Rubric for Tamil Script v0.5.2.2 (9 Dec 2026; v0.5.2.1 of 8 Dec and v0.5.1.5 of 27 Nov, revised after the expert review with Prof. D. Udaya Kumar, with
  * O and L as in the Sinhala rubric), rater-facing text.
- * Each paragraph gets 12 answers: O and L on 1–10; C1, C2, C3, C8, C6, D1, D2 one of five levels; C4 and C5 one of four;
- * C7 the number of lines and of affected line gaps, which the form turns into one of four levels.
+ * Each paragraph gets 12 answers: O and L on 1–10; C1, C2, C3, C8, C6, D1, D2 one of five levels; C4, C5 and C7 one of four.
+ * Until v0.5.2.2, C7 was answered with the number of lines and of affected line gaps (lineGaps on older ratings).
  * Tamil text is taken from the rubric document. Where the document gives a passage only in English (most "what to judge"
  * text, several questions, the problem table), the English is kept for the English view and the Tamil view shows a draft
  * translation (lookForTa, notJudgedTa, questionTa, PROBLEM_MAP_TA, TIE_BREAKS_TA…); a native Tamil reviewer must check it.
@@ -12,11 +12,13 @@
  */
 import type { Bands, ScoreQuestion, SiCriterion } from "./si";
 
-export const RUBRIC_DOC_VERSION = "0.5.2.1";
+export const RUBRIC_DOC_VERSION = "0.5.2.2";
 /**
  * Stored on studies, criteria and ratings. Earlier Tamil ratings (v0.3: C1–C8 each 1–10) carry 1. v0.5.1.5 changes the
  * answers (levels and counts instead of 1–10, plus D1 and D2), so it is stored as 5.
  * v0.5.2.1 (8 Dec 2026) only renames H1 and L1 to O and L (see CODE_MAP); answers and keys are unchanged, so it stays 5.
+ * v0.5.2.2 (9 Dec 2026): the rater picks C7's level directly (None, Rare, Some, Many), as for C4 and C5. The stored
+ * answer is the same level 0–3 as before, so it stays 5; only the raw line counts are no longer saved.
  */
 export const RUBRIC_VERSION = 5;
 
@@ -45,8 +47,8 @@ export interface TaCriterion {
   labelEn: string;
   label: string;
   group: TaGroup;
-  /** level: five options; count: four options; lineGaps: the rater writes lines and affected gaps (C7). */
-  kind: "level" | "count" | "lineGaps";
+  /** level: five options; count: four options (C4, C5, C7). */
+  kind: "level" | "count";
   /** The test question; `question` is Tamil where the rubric gives it, otherwise English. */
   question: string;
   questionEn: string;
@@ -271,7 +273,7 @@ export const CRITERIA: TaCriterion[] = [
     labelEn: "Line spacing and paragraph layout",
     label: "வரி இடைவெளியும் பந்தி அமைப்பும்",
     group: "layout",
-    kind: "lineGaps",
+    kind: "count",
     question: "வரிகள் தெளிவாகவும் சீராகவும் பிரிந்துள்ளனவா? வரித் தொடக்கங்கள் நிலையாக உள்ளனவா?",
     questionEn: "Are the lines clearly and evenly separated, with steady line starts?",
     lookFor:
@@ -391,10 +393,10 @@ export const GROUPS: {
     labelEn: "Spacing and lines",
     question: "Are the spaces within and between words, and the lines, arranged consistently?",
     lookFor:
-      "These four criteria look at the arrangement. The common thread is steady rhythm: even gaps, straight lines, even line spacing. For spacing within words and between words, **count the places with a clearly visible problem** and choose one level. For line spacing, **set the number of lines and tap each affected line gap**.",
+      "These four criteria look at the arrangement. The common thread is steady rhythm: even gaps, straight lines, even line spacing. For spacing within words and between words, **count the places with a clearly visible problem** and choose one level.",
     questionTa: "சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் உள்ள இடைவெளிகளும், வரிகளின் அமைப்பும் சீராக உள்ளனவா?",
     lookForTa:
-      "இந்த நான்கு அளவுகோல்களும் எழுத்தின் ஒழுங்கமைப்பைப் பார்க்கின்றன. பொதுவான அம்சம் சீரான தாளம்: சீரான இடைவெளிகள், நேரான வரிகள், சீரான வரி இடைவெளி. சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும், **தெளிவாகத் தெரியும் குறையுள்ள இடங்களை எண்ணி** ஒரு நிலையைத் தேர்ந்தெடுங்கள். வரி இடைவெளிக்கு, **வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்**.",
+      "இந்த நான்கு அளவுகோல்களும் எழுத்தின் ஒழுங்கமைப்பைப் பார்க்கின்றன. பொதுவான அம்சம் சீரான தாளம்: சீரான இடைவெளிகள், நேரான வரிகள், சீரான வரி இடைவெளி. சொல்லினுள் இடைவெளிக்கும் சொற்களுக்கிடையிலான இடைவெளிக்கும், **தெளிவாகத் தெரியும் குறையுள்ள இடங்களை எண்ணி** ஒரு நிலையைத் தேர்ந்தெடுங்கள்.",
   },
   {
     key: "design",
@@ -409,19 +411,6 @@ export const GROUPS: {
       "இந்த இரண்டு அளவுகோல்களும் பந்தியை முழுமையாகப் பார்க்கின்றன. சீர்மை காட்சி இசைவை உருவாக்குகிறது; எழுத்தின் அடர்த்தியும் அழகின் ஒரு பகுதி. **மையின் நிறம் மதிப்பிடப்படுவதில்லை.**",
   },
 ];
-
-/**
- * C7: the level from the number of lines and the line gaps the rater counted (n = lines − 1 gaps, k counted):
- * 0 when k = 0; 1 when k ≤ n/3; 2 when k ≤ 2n/3; 3 above that. Null when the numbers don't fit together.
- */
-export function lineGapLevel(lines: number, affected: number): number | null {
-  if (!Number.isInteger(lines) || !Number.isInteger(affected) || lines < 1 || lines > 50) return null;
-  const n = lines - 1;
-  if (affected < 0 || affected > n) return null;
-  if (affected === 0) return 0;
-  // Compare 3k with n and 2n to stay in whole numbers.
-  return 3 * affected <= n ? 1 : 3 * affected <= 2 * n ? 2 : 3;
-}
 
 /** A Tamil criterion in the shape the choice form uses (Tamil or English text). */
 export function asChoice(c: TaCriterion, english: boolean): SiCriterion {
@@ -459,7 +448,7 @@ export const INSTRUCTIONS: string[] = [
   "Record L (legibility) on 1–10, separately from beauty, with the reference passage hidden.",
   "Rate the three groups in order: Letter form C1, C2, C3, C8 · Spacing and lines C4, C5, C6, C7 · Look of the paragraph D1, D2.",
   "For C1, C2, C3, C6, C8, D1 and D2, choose the one option whose description fits the paragraph best.",
-  "For C4 and C5, count the places with a clearly visible problem and tick one level (None, Rare, Some or Many). For C7, set the number of lines and tap each affected line gap.",
+  "For C4 and C5, count the places with a clearly visible problem and tick one level (None, Rare, Some or Many).",
   "Assess the typical quality across the paragraph. Do not let one isolated flaw dominate, but take repeated or severe problems into account.",
   "A mistake crossed out cleanly and written again is allowed: ignore the crossed-out word. A word scribbled over until it becomes a blot is a C8 fault.",
   "Judge only how the letters are written. A letter, புள்ளி or vowel sign that is missing or added, or a different letter written correctly, is a copying error: do not lower any score for it, including O and L. The team checks copying separately.",
@@ -544,30 +533,6 @@ export const LEGIBILITY_EN: ScoreQuestion = {
 
 export const CRITERIA_INTRO = "மூன்று பிரிவுகளிலுள்ள அளவுகோல்களை வரிசையாக மதிப்பிடுங்கள். ஒவ்வொரு அளவுகோலுக்கும் பொருத்தமான மதிப்பீட்டு நிலையைத் தேர்ந்தெடுங்கள். மதிப்பிட வேண்டிய அம்சங்களை அறிய “கவனிக்க” என்பதைத் தட்டுங்கள்.";
 export const CRITERIA_INTRO_EN = "Rate the criteria in the three groups in order. Select one rating for each criterion. Tap “Look for” to see what to assess.";
-
-/** C7 inputs: the number of lines, and of line gaps with a problem. */
-/**
- * C7 on the form: the rater sets the number of lines with − / +, then taps each line gap with a problem
- * ("1–2" is the gap between lines 1 and 2); the form counts the tapped gaps.
- */
-export const LINE_GAPS = {
-  lines: "வரிகளின் எண்ணிக்கை",
-  fewer: "ஒரு வரி குறைவு",
-  more: "ஒரு வரி கூடுதல்",
-  affected: "பாதிக்கப்பட்ட வரி இடைவெளிகள்",
-  tapGaps: "படத்தைப் பார்த்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள் (1–2 = வரி 1-க்கும் வரி 2-க்கும் இடையே). குறை இல்லையெனில் எதையும் தட்ட வேண்டாம்.",
-  count: (k: number, n: number) => `பாதிக்கப்பட்டவை: ${k} / ${n} இடைவெளிகள்`,
-  oneLine: "ஒரே வரி: வரி இடைவெளி இல்லை.",
-};
-export const LINE_GAPS_EN: typeof LINE_GAPS = {
-  lines: "Number of lines",
-  fewer: "One line fewer",
-  more: "One line more",
-  affected: "Affected line gaps",
-  tapGaps: "Look at the scan and tap each gap with a problem (1–2 = between lines 1 and 2). If there is none, tap nothing.",
-  count: (k, n) => `${k} of ${n} gap${n === 1 ? "" : "s"} affected`,
-  oneLine: "One line: there are no line gaps.",
-};
 
 /** Which criterion owns a problem (help dialog). The rubric gives this table in English. */
 export const PROBLEM_MAP: { problem: string; code: string }[] = [

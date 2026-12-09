@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SAVE_EXIT_EN, type SaveExitText } from "../save-exit";
 import type { Script } from "../types";
 import * as si from "./si";
 import * as ta from "./ta";
@@ -33,8 +34,8 @@ export interface ChoiceGroup {
 
 /**
  * Criteria answered by picking one described option (five levels, or four for the Tamil counts) instead of 1–10, with the
- * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes;
- * Tamil v0.5.1.5 adds C7, answered with the number of lines and of affected line gaps.
+ * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes.
+ * Tamil C7 was answered with the number of lines and of affected line gaps until v0.5.2.2; it now uses the four levels.
  */
 export interface ChoiceRubric {
   criterion: (key: string) => si.SiCriterion | null;
@@ -46,8 +47,6 @@ export interface ChoiceRubric {
   unscorable: typeof si.UNSCORABLE_Q | null;
   /** Options run worst → best, left to right (Tamil), like the 1–10 scale; Sinhala lists the best option first. */
   worstFirst: boolean;
-  /** The criterion answered with lines and affected line gaps (Tamil C7), and how those become its level. */
-  lineGaps: { key: string; level: (lines: number, affected: number) => number | null; text: typeof ta.LINE_GAPS } | null;
   required: string;
   withinBand: string;
   problemTitle: string;
@@ -199,6 +198,8 @@ export interface FormUi {
   breakLater: string;
   /** Toast when unsent answers on this paragraph are brought back from this device. */
   draftRestored: string;
+  /** "Save & continue later" in the page header, and its dialog. */
+  saveExit: SaveExitText;
 }
 
 const SI: FormRubric = {
@@ -231,7 +232,6 @@ const SI: FormRubric = {
     // Copy-error and unscorable boxes removed from the Sinhala form (5 Dec 2026); ratings store both as false.
     copyError: null,
     unscorable: null,
-    lineGaps: null,
     required: "(අනිවාර්යයි)",
     withinBand: si.WITHIN_BAND_HOWTO,
     problemTitle: "ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටද?",
@@ -314,6 +314,17 @@ const SI: FormRubric = {
     breakContinue: "ඇගයීම දිගටම කරන්න",
     breakLater: "පසුව දිගටම කරන්නම්",
     draftRestored: "මෙම ඡේදයට ඔබ කලින් දුන් පිළිතුරු නැවත ලබා දුන්නා.",
+    // First draft: a native Sinhala reader must proofread these.
+    saveExit: {
+      button: "සුරකා පසුව දිගටම කරන්න",
+      title: "ඔබේ ප්‍රගතිය සුරකා පිටවෙනවාද?",
+      bodyLink:
+        "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම බ්‍රවුසරයේ සුරැකේ. නැවත පැමිණීමට, මෙම උපාංගයේම එම සබැඳිය නැවත විවෘත කරන්න; ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
+      bodyAccount:
+        "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම උපාංගයේ පමණක් සුරැකේ. නැවත ඇතුළු වූ විට, ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
+      keep: "ඇගයීම දිගටම කරන්න",
+      exit: "සුරකා පිටවන්න",
+    },
   },
 };
 
@@ -362,12 +373,12 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     titleEn: "Three groups",
     points: [
       "மூன்று பிரிவுகளையும் இந்த வரிசையில் மதிப்பிடுங்கள்: எழுத்து வடிவம் → சொல், வரி அமைப்பு → பந்தியின் தோற்றம்.",
-      "பெரும்பாலான கேள்விகளுக்கு ஐந்து மதிப்பீட்டு நிலைகளில் ஒன்றைத் தேர்ந்தெடுங்கள். சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் இடைவெளிக் குறைகள் காணப்படும் இடங்களை எண்ணி, அதற்கேற்ற நிலையைத் தேர்ந்தெடுங்கள். வரி இடைவெளிக்கு, வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்.",
+      "பெரும்பாலான கேள்விகளுக்கு ஐந்து மதிப்பீட்டு நிலைகளில் ஒன்றைத் தேர்ந்தெடுங்கள். சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் இடைவெளிக் குறைகள் காணப்படும் இடங்களை எண்ணி, அதற்கேற்ற நிலையைத் தேர்ந்தெடுங்கள்.",
       "ஒவ்வொரு குறையையும் அதற்குரிய அளவுகோலில் ஒருமுறை மட்டுமே கணக்கிடுங்கள்.",
     ],
     pointsEn: [
       "Rate the three groups in order: Letter form → Spacing and lines → Look of the paragraph.",
-      "For most questions, choose one of five ratings. For spacing within and between words, count the problem areas and select the matching level. For line spacing, set the number of lines and tap each affected line gap.",
+      "For most questions, choose one of five ratings. For spacing within and between words, count the problem areas and select the matching level.",
       "Count each problem only once, under the appropriate criterion.",
     ],
   },
@@ -412,7 +423,6 @@ function taChoices(english: boolean): ChoiceRubric {
     na: null,
     copyError: null,
     unscorable: null,
-    lineGaps: { key: "c7", level: ta.lineGapLevel, text: english ? ta.LINE_GAPS_EN : ta.LINE_GAPS },
     required: english ? "(required)" : "(கட்டாயம்)",
     withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
     problemTitle: english ? "Which criterion does a problem belong to?" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
@@ -574,6 +584,17 @@ const TA: FormRubric = {
     breakContinue: "மதிப்பீட்டைத் தொடருங்கள்",
     breakLater: "பின்னர் தொடர்கிறேன்",
     draftRestored: "இந்தப் பந்திக்கு நீங்கள் முன்பு அளித்த பதில்கள் மீட்டெடுக்கப்பட்டன.",
+    // First draft: a native Tamil reader must proofread these.
+    saveExit: {
+      button: "சேமித்துப் பின்னர் தொடர்க",
+      title: "முன்னேற்றத்தைச் சேமித்து வெளியேற வேண்டுமா?",
+      bodyLink:
+        "இதுவரை நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன. திரையிலுள்ள பந்திக்கு அளித்த பதில்கள் இந்த உலாவியில் சேமிக்கப்படும். மீண்டும் தொடர, இதே சாதனத்தில் அதே இணைப்பைத் திறவுங்கள்; நீங்கள் நிறுத்திய பந்தியிலிருந்தே தொடரலாம்.",
+      bodyAccount:
+        "இதுவரை நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன. திரையிலுள்ள பந்திக்கு அளித்த பதில்கள் இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும். மீண்டும் உள்நுழைந்ததும், நீங்கள் நிறுத்திய பந்தியிலிருந்தே தொடரலாம்.",
+      keep: "மதிப்பீட்டைத் தொடருங்கள்",
+      exit: "சேமித்து வெளியேறு",
+    },
   },
 };
 
@@ -669,6 +690,7 @@ const TA_EN: FormRubric = {
     breakContinue: "Keep rating",
     breakLater: "Continue later",
     draftRestored: "Your earlier answers on this paragraph were brought back.",
+    saveExit: SAVE_EXIT_EN,
   },
 };
 

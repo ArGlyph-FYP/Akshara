@@ -1,9 +1,9 @@
 "use client";
 
-import { signInAnonymously, signOut } from "firebase/auth";
+import { signInAnonymously } from "firebase/auth";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -39,6 +39,38 @@ export function JoinForm(props: {
   const ready = name.trim() && ageOk && occupation.trim() && contact.trim() && nativeReader && adult && consent;
   const minutes = Math.max(5, Math.round(props.count * 1.5));
 
+  /**
+   * A returning reader whose session ran out (after SESSION_DAYS) still has their anonymous sign-in in this browser:
+   * send them straight back to their unfinished form instead of asking for their details again.
+   */
+  const [checking, setChecking] = useState(!props.signedInAs);
+  useEffect(() => {
+    if (props.signedInAs) return;
+    let live = true;
+    (async () => {
+      try {
+        const auth = clientAuth();
+        await auth.authStateReady();
+        const user = auth.currentUser;
+        if (user?.isAnonymous) {
+          const res = await fetch("/api/public-join", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ idToken: await user.getIdToken(true), token: props.token, resume: true }),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (res.ok && body.next) return router.replace(body.next);
+        }
+      } catch {
+        // Any problem: show the form as for a new reader.
+      }
+      if (live) setChecking(false);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [props.signedInAs, props.token, router]);
+
   async function post() {
     const auth = clientAuth();
     if (!auth.currentUser || !auth.currentUser.isAnonymous) await signInAnonymously(auth);
@@ -58,13 +90,8 @@ export function JoinForm(props: {
           consent,
         }),
       });
-    let res = await send();
-    if (res.status === 401 && (await res.clone().json().catch(() => ({}))).stale) {
-      // The old browser sign-in is too old to start a session: begin a fresh one.
-      await signOut(auth);
-      await signInAnonymously(auth);
-      res = await send();
-    }
+    // The browser keeps its anonymous reader, however old the sign-in: the server accepts it, so progress stays theirs.
+    const res = await send();
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.error ?? "Could not start the survey");
     return body.next as string;
@@ -105,6 +132,14 @@ export function JoinForm(props: {
         </Button>
         {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
+    );
+  }
+
+  if (checking) {
+    return (
+      <p className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground" role="status">
+        <Loader2 className="size-4 animate-spin" /> {t.resuming}
+      </p>
     );
   }
 
