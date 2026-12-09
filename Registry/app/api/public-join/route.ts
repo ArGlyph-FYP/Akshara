@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, SESSION_DAYS } from "@/lib/auth";
 import { newReaderAlias } from "@/lib/codes";
-import { col, getStudyByPublicToken } from "@/lib/data";
+import { col, getStudyByPublicToken, listAssignments } from "@/lib/data";
 import { adminAuth } from "@/lib/firebase/admin";
 import { assignPublicReader, publicLinkOpen } from "@/lib/public";
 import type { UserDoc } from "@/lib/types";
@@ -26,6 +26,8 @@ export async function POST(req: Request) {
     nativeReader?: boolean;
     adult?: boolean;
     consent?: boolean;
+    /** Returning-reader check: continue only if this browser's reader already has paragraphs in the study. */
+    resume?: boolean;
   };
   const study = await getStudyByPublicToken(String(body.token ?? ""));
   if (!publicLinkOpen(study)) return NextResponse.json({ error: "This survey link is closed." }, { status: 404 });
@@ -37,14 +39,22 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Please reload the page and try again." }, { status: 401 });
   }
-  // Session cookies need a sign-in from the last 5 minutes; the browser then signs in afresh and retries.
-  if (Date.now() / 1000 - decoded.auth_time > 4 * 60) {
+  // A session needs a recent sign-in, except for this browser's own anonymous reader: a returning reader (session over
+  // after SESSION_DAYS) keeps the identity their browser saved, so they get their unfinished form back, not a new one.
+  if (decoded.firebase?.sign_in_provider !== "anonymous" && Date.now() / 1000 - decoded.auth_time > 4 * 60) {
     return NextResponse.json({ error: "stale", stale: true }, { status: 401 });
   }
 
   const ref = col.users().doc(decoded.uid);
   const existing = (await ref.get()).data() as UserDoc | undefined;
   if (existing && !existing.active) return NextResponse.json({ error: "This browser's access has been disabled." }, { status: 403 });
+
+  // Returning reader check (the survey page asks before showing the sign-up form): only a reader who already has
+  // paragraphs in this study goes straight back; anyone else gets the form, and nothing is created here.
+  if (body.resume) {
+    const mine = existing ? await listAssignments({ studyId: study.id, raterId: decoded.uid }) : [];
+    if (!mine.length) return NextResponse.json({ resume: false });
+  }
 
   if (!existing) {
     const name = String(body.name ?? "").trim().slice(0, 80);

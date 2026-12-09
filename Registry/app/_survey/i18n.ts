@@ -24,6 +24,8 @@ export interface SurveyText {
   consent: string;
   start: string;
   resumeNote: string;
+  /** Shown while the page checks whether this browser already started the survey. */
+  resuming: string;
   closedTitle: string;
   closedBody: string;
   allFull: string;
@@ -68,6 +70,7 @@ const si: SurveyText = {
     "මම මෙම පර්යේෂණයට සහභාගී වීමට එකඟ වෙමි. මගේ පිළිතුරු පර්යේෂණ ප්‍රකාශනවල සහ නම් රහිත පර්යේෂණ දත්ත කට්ටලයක භාවිත කළ හැක; මගේ නම සහ සම්බන්ධතා විස්තර කිසිවිටෙක ප්‍රසිද්ධ නොකෙරේ.",
   start: "ආරම්භ කරන්න",
   resumeNote: "ඔබේ ප්‍රගතිය මෙම උපාංගයේ සුරැකේ. පිටුව වසා පසුව මෙම සබැඳියෙන්ම නැවත පැමිණිය හැක.",
+  resuming: "ඔබ නැවැත්වූ තැන සොයමින්…",
   closedTitle: "මෙම සමීක්ෂණය වසා ඇත",
   closedBody: "Akshara පර්යේෂණය කෙරෙහි ඔබ දැක්වූ උනන්දුවට ස්තූතියි.",
   allFull: "සියලු ඡේදවලට අවශ්‍ය ඇගයීම් ලැබී ඇත. ඔබගේ සහාය ගැන ස්තූතියි!",
@@ -110,6 +113,7 @@ const ta: SurveyText = {
     "இந்த ஆய்வில் பங்கேற்க நான் சம்மதிக்கிறேன். எனது பதில்கள் ஆய்வு வெளியீடுகளிலும், பெயர் நீக்கப்பட்ட ஆய்வுத் தரவுத்தொகுப்பிலும் பயன்படுத்தப்படலாம்; எனது பெயரும் தொடர்பு விவரங்களும் ஒருபோதும் வெளியிடப்படமாட்டா.",
   start: "தொடங்குங்கள்",
   resumeNote: "உங்கள் முன்னேற்றம் இந்தச் சாதனத்தில் சேமிக்கப்படும். பக்கத்தை மூடிவிட்டு, பின்னர் இதே இணைப்பின் மூலம் மீண்டும் வரலாம்.",
+  resuming: "நீங்கள் நிறுத்திய இடத்தைத் தேடுகிறது…",
   closedTitle: "இந்தக் கருத்தாய்வு மூடப்பட்டுள்ளது",
   closedBody: "Akshara ஆய்வில் நீங்கள் காட்டிய ஆர்வத்துக்கு நன்றி.",
   allFull: "எல்லாப் பந்திகளுக்கும் தேவையான மதிப்பீடுகள் கிடைத்துவிட்டன. உங்கள் உதவிக்கு நன்றி!",
@@ -154,6 +158,7 @@ const en: SurveyText = {
     "I agree to take part. My answers may be used in research publications and in an anonymised research dataset; my name and contact details are never published.",
   start: "Start",
   resumeNote: "Your progress is saved on this device, so you can close the page and come back to this link later.",
+  resuming: "Finding where you stopped…",
   closedTitle: "This survey is closed",
   closedBody: "Thank you for your interest in the Akshara study.",
   allFull: "Every sample already has enough ratings. Thank you for your help!",
