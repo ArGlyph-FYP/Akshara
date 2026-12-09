@@ -6,6 +6,7 @@ import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CriterionGuidePanel } from "@/components/CriterionGuidePanel";
+import { useSaveExitText } from "@/components/SaveExitButton";
 import { ImageAnnotator, FLAG_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
 import { ScoreButtons } from "@/components/ScoreButtons";
 import { Badge } from "@/components/ui/badge";
@@ -133,6 +134,8 @@ export function MainRatingForm(props: {
   };
   const R = english && englishR ? englishR : formRubric(props.script);
   const { ui } = R;
+  // "Save & continue later" in the header speaks the form's language too.
+  useSaveExitText(ui.saveExit);
   const started = useRef(Date.now());
   const [overall, setOverall] = useState<number | null>(null);
   const [legibility, setLegibility] = useState<number | null>(null);

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SAVE_EXIT_EN, type SaveExitText } from "../save-exit";
 import type { Script } from "../types";
 import * as si from "./si";
 import * as ta from "./ta";
@@ -199,6 +200,8 @@ export interface FormUi {
   breakLater: string;
   /** Toast when unsent answers on this paragraph are brought back from this device. */
   draftRestored: string;
+  /** "Save & continue later" in the page header, and its dialog. */
+  saveExit: SaveExitText;
 }
 
 const SI: FormRubric = {
@@ -314,6 +317,17 @@ const SI: FormRubric = {
     breakContinue: "ඇගයීම දිගටම කරන්න",
     breakLater: "පසුව දිගටම කරන්නම්",
     draftRestored: "මෙම ඡේදයට ඔබ කලින් දුන් පිළිතුරු නැවත ලබා දුන්නා.",
+    // First draft: a native Sinhala reader must proofread these.
+    saveExit: {
+      button: "සුරකා පසුව දිගටම කරන්න",
+      title: "ඔබේ ප්‍රගතිය සුරකා පිටවෙනවාද?",
+      bodyLink:
+        "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම බ්‍රවුසරයේ සුරැකේ. නැවත පැමිණීමට, මෙම උපාංගයේම එම සබැඳිය නැවත විවෘත කරන්න; ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
+      bodyAccount:
+        "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම උපාංගයේ පමණක් සුරැකේ. නැවත ඇතුළු වූ විට, ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
+      keep: "ඇගයීම දිගටම කරන්න",
+      exit: "සුරකා පිටවන්න",
+    },
   },
 };
 
@@ -574,6 +588,17 @@ const TA: FormRubric = {
     breakContinue: "மதிப்பீட்டைத் தொடருங்கள்",
     breakLater: "பின்னர் தொடர்கிறேன்",
     draftRestored: "இந்தப் பந்திக்கு நீங்கள் முன்பு அளித்த பதில்கள் மீட்டெடுக்கப்பட்டன.",
+    // First draft: a native Tamil reader must proofread these.
+    saveExit: {
+      button: "சேமித்துப் பின்னர் தொடர்க",
+      title: "முன்னேற்றத்தைச் சேமித்து வெளியேற வேண்டுமா?",
+      bodyLink:
+        "இதுவரை நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன. திரையிலுள்ள பந்திக்கு அளித்த பதில்கள் இந்த உலாவியில் சேமிக்கப்படும். மீண்டும் தொடர, இதே சாதனத்தில் அதே இணைப்பைத் திறவுங்கள்; நீங்கள் நிறுத்திய பந்தியிலிருந்தே தொடரலாம்.",
+      bodyAccount:
+        "இதுவரை நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன. திரையிலுள்ள பந்திக்கு அளித்த பதில்கள் இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும். மீண்டும் உள்நுழைந்ததும், நீங்கள் நிறுத்திய பந்தியிலிருந்தே தொடரலாம்.",
+      keep: "மதிப்பீட்டைத் தொடருங்கள்",
+      exit: "சேமித்து வெளியேறு",
+    },
   },
 };
 
@@ -669,6 +694,7 @@ const TA_EN: FormRubric = {
     breakContinue: "Keep rating",
     breakLater: "Continue later",
     draftRestored: "Your earlier answers on this paragraph were brought back.",
+    saveExit: SAVE_EXIT_EN,
   },
 };
 
