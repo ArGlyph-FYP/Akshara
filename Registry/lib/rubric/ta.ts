@@ -77,13 +77,13 @@ export const CRITERIA: TaCriterion[] = [
     question: "எழுத்துகளின் உறுப்புகள் முழுமையாகவும் அவற்றின் தனித்துவமான வடிவங்கள் தெளிவாகவும் அமைந்துள்ளனவா?",
     questionEn: "Are the letters complete and clearly formed, with their distinctive shapes preserved?",
     lookFor:
-      "Whether each letter has its conventional parts and balanced curves, loops and openings, using accepted adult forms rather than a printed font. Look for: **a small end stroke or curve left out** (for example in க, ச, த); **a squeezed or distorted loop that makes the letter look like another** (ண → ன, ல → வ, ழ → ம; the arrow shows a possible misreading, not an equivalence); **an extra line or curve** (for example in ம).",
+      "Use accepted adult handwritten letterforms rather than printed fonts.\n**Higher ratings:**\n• Complete letter components and balanced curves, loops and openings.\n• Distinctive letter shapes are clearly preserved.\n**Lower ratings:**\n• Missing end strokes or curves in letters such as க, ச, த.\n• Compressed or distorted loops that make one letter resemble another (ண resembling ன, ல resembling வ).\n• Unnecessary extra strokes or curves in letters such as ம.",
     notJudged:
-      "**Not judged here:** sign placement (Pulli and vowel-sign placement), size (Letter size and proportion), stroke tidiness (Stroke neatness), a letter written correctly but in different ways (Consistency of style) or whether a letter can be read (Legibility). **A different letter written correctly is not rated**; the team checks copying.",
+      "Exclude sign placement, letter size, stroke neatness, style consistency and legibility. Correctly formed but incorrectly copied letters are checked separately by the research team.",
     lookForTa:
-      "ஒவ்வொரு எழுத்துக்கும் அதற்குரிய உறுப்புகளும் சமநிலையான வளைவுகள், சுழிகள், திறப்புகளும் உள்ளனவா என்பதைப் பாருங்கள்; அச்சு எழுத்துருவை அல்ல, வயது வந்தோரின் ஏற்கப்பட்ட கையெழுத்து வடிவங்களை அடிப்படையாகக் கொள்ளுங்கள். கவனிக்க: **விடுபட்ட சிறிய முடிவுக் கோடு அல்லது வளைவு** (எ.கா. க, ச, த); **எழுத்தை வேறு எழுத்துப் போலக் காட்டும் நெருக்கப்பட்ட அல்லது சிதைந்த சுழி** (ண → ன, ல → வ, ழ → ம; அம்புக்குறி சாத்தியமான தவறான வாசிப்பைக் காட்டுகிறது, இரண்டும் ஒன்று என்பதை அல்ல); **தேவையற்ற கூடுதல் கோடு அல்லது வளைவு** (எ.கா. ம-வில்).",
+      "அச்சு எழுத்துருவை அல்லாமல், ஏற்றுக்கொள்ளப்பட்ட வயது வந்தோரின் கையெழுத்து வடிவங்களை அடிப்படையாகக் கொள்ளுங்கள்.\n**உயர்ந்த நிலைகள்:**\n• முழுமையான எழுத்து உறுப்புகள், சமநிலையான வளைவுகள், சுழிகள் மற்றும் திறப்புகள்.\n• எழுத்துகளின் தனித்துவமான வடிவங்கள் தெளிவாக அமைந்திருத்தல்.\n**குறைந்த நிலைகள்:**\n• க, ச, த போன்ற எழுத்துகளில் விடுபட்ட முடிவுக் கோடுகள் அல்லது வளைவுகள்.\n• ஓர் எழுத்தை வேறு எழுத்துப் போலக் காட்டும் நெருக்கப்பட்ட அல்லது சிதைந்த சுழிகள் (ண எழுத்து ன போலவும், ல எழுத்து வ போலவும் தோன்றுதல்).\n• ம போன்ற எழுத்துகளில் தேவையற்ற கூடுதல் கோடுகள் அல்லது வளைவுகள்.",
     notJudgedTa:
-      "**இங்கு மதிப்பிடாதவை:** குறிகளின் இடம் (“புள்ளி, உயிர்க்குறி அமைவு”), அளவு (“அளவும் விகிதமும்”), கோடுகளின் சீர்மை (“கோடுகளின் நேர்த்தி”), சரியாக இருந்தும் வேறு வேறு முறையில் எழுதப்பட்ட எழுத்து (“நடை ஒருமைப்பாடு”), எழுத்தை வாசிக்க முடிகிறதா என்பது (“வாசிப்புத் தெளிவு”). **சரியாக எழுதப்பட்ட வேறு எழுத்து மதிப்பிடப்படுவதில்லை**; குழு நகலைச் சரிபார்க்கும்.",
+      "குறிகளின் அமைவு, எழுத்தின் அளவு, கோடுகளின் நேர்த்தி, நடை ஒருமைப்பாடு, வாசிப்புத் தெளிவு ஆகியவற்றை இங்கு மதிப்பிட வேண்டாம். தவறாக நகலெடுக்கப்பட்ட எழுத்துகளை, அவற்றின் வடிவம் சரியாக இருந்தால், ஆய்வுக் குழு தனியாகச் சரிபார்க்கும்.",
     options: [
       "பந்தி முழுவதும் எழுத்துகளின் வடிவங்களும் உறுப்புகளும் முறையாகவும் சீராகவும் அமைந்துள்ளன.",
       "பெரும்பாலான எழுத்துகளின் வடிவங்களும் உறுப்புகளும் முறையாக அமைந்துள்ளன; சில எழுத்துகளில் மட்டும் சிறிய குறைபாடுகள் காணப்படுகின்றன.",
@@ -111,13 +111,13 @@ export const CRITERIA: TaCriterion[] = [
     questionEn:
       "Are the pulli and vowel signs correctly placed? Are all components of each vowel sign clearly associated with the letter they belong to?",
     lookFor:
-      "Check whether each pulli or vowel sign, including all its components, is positioned so that it **clearly belongs to its intended letter**. **A sign does not have to touch the letter it belongs to.**\nLook for **a small, solid pulli above the middle region of its letter**, rather than a hollow circle, a mark touching the letter or a displaced mark. Check that **all vowel-sign components in கொ, கோ and கௌ clearly belong to the intended letter**; that **the கொம்பு of கெ is closer to க than to the preceding letter**; and that the vowel signs in கி, கீ, கு, கூ, சு and சூ are placed appropriately for their respective letterforms.",
+      "• Check that each pulli or vowel sign, including all its components, clearly belongs to its intended letter (கொ, கோ, கௌ).\n• A vowel sign does not have to touch its letter.\n• Look for a small, solid pulli just above the middle of its letter, without touching it or drifting away.\n• The kombu should be closer to its intended letter than to the preceding letter (கெ, கே).\n• Vowel signs should be positioned appropriately for their respective letterforms (கி, கீ, கு, கூ, சு, சூ).",
     notJudged:
-      "**Do not deduct points here for missing or extra marks** caused by copying errors; the research team checks these separately. A sign touching writing on another line belongs to Line spacing. The length or size of a sign relative to its letter belongs to Letter size and proportion.",
+      "Exclude missing or extra marks caused by copying errors (checked separately by the research team). Assess contact with another line under Line spacing and paragraph layout, and relative sign size or length under Letter size and proportion.",
     lookForTa:
-      "ஒவ்வொரு புள்ளியும் உயிர்க்குறியும் **அதற்குரிய எழுத்தைச் சேர்ந்தது என்பது தெளிவாகத் தெரியும்படி** அமைந்துள்ளதா என்பதைக் கவனியுங்கள். உயிர்க்குறியின் அனைத்துப் பகுதிகளையும் கவனியுங்கள். **குறி அதற்குரிய எழுத்தைத் தொட வேண்டிய அவசியமில்லை.**\nபுள்ளி **எழுத்தின் நடுப்பகுதிக்குச் சற்று மேலே, உள்ளே வெற்றிடமில்லாத சிறிய புள்ளியாக** அமைந்துள்ளதா என்பதைக் கவனியுங்கள். அது எழுத்தைத் தொடாமலும் உரிய இடத்திலிருந்து விலகாமலும் இருக்க வேண்டும். **கொ, கோ, கௌ ஆகியவற்றின் உயிர்க்குறிப் பகுதிகள் அனைத்தும்** அவற்றுக்குரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிய வேண்டும். **கெ என்பதிலுள்ள கொம்பு, அதற்கு முந்தைய எழுத்தைவிட க என்ற எழுத்துக்கு அருகில்** இருக்க வேண்டும். கி, கீ, கு, கூ, சு, சூ ஆகியவற்றின் உயிர்க்குறிகள் அந்தந்த எழுத்தின் வடிவத்திற்கேற்ப உரிய இடத்தில் அமைந்திருக்க வேண்டும்.",
+      "• ஒவ்வொரு புள்ளியும் உயிர்க்குறியும், அவற்றின் அனைத்துப் பகுதிகளும் உரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிய வேண்டும் (கொ, கோ, கௌ).\n• உயிர்க்குறி அதற்குரிய எழுத்தைத் தொட வேண்டிய அவசியமில்லை.\n• புள்ளி எழுத்தின் நடுப்பகுதிக்குச் சற்று மேலே, எழுத்தைத் தொடாமலும் உரிய இடத்திலிருந்து விலகாமலும், உள்ளே வெற்றிடமில்லாத சிறிய புள்ளியாக அமைந்திருக்க வேண்டும்.\n• கொம்பு முந்தைய எழுத்தைவிட அதற்குரிய எழுத்துக்கு அருகில் இருக்க வேண்டும் (கெ, கே).\n• உயிர்க்குறிகள் அந்தந்த எழுத்தின் வடிவத்திற்கேற்ப உரிய இடத்தில் அமைந்திருக்க வேண்டும் (கி, கீ, கு, கூ, சு, சூ).",
     notJudgedTa:
-      "**இந்த அளவுகோலில் மதிப்பிட வேண்டாதவை:** நகலெடுக்கும் போது குறிகள் விடுபட்டிருந்தாலோ கூடுதலாக எழுதப்பட்டிருந்தாலோ அதற்காக **இங்கு மதிப்பெண்ணைக் குறைக்க வேண்டாம்**. இவற்றை ஆய்வுக் குழு தனியாகச் சரிபார்க்கும். ஒரு குறி வேறொரு வரியில் உள்ள எழுத்தைத் தொட்டிருந்தால், அதை “வரி இடைவெளி” என்ற அளவுகோலில் மதிப்பிடுங்கள். எழுத்துடன் ஒப்பிடும்போது குறியின் நீளம் அல்லது அளவு எவ்வாறு உள்ளது என்பதை “எழுத்துகளின் அளவும் விகிதமும்” என்ற அளவுகோலில் மதிப்பிடுங்கள்.",
+      "நகலெடுக்கும்போது விடுபட்ட அல்லது கூடுதலாக எழுதப்பட்ட குறிகளை ஆய்வுக் குழு தனியாகச் சரிபார்க்கும். அடுத்த வரியைத் தொடும் குறிகளை “வரி இடைவெளியும் பந்தி அமைப்பும்” அளவுகோலிலும், குறிகளின் ஒப்பீட்டு அளவு அல்லது நீளத்தை “எழுத்துகளின் அளவும் விகிதமும்” அளவுகோலிலும் மதிப்பிடுங்கள்.",
     options: [
       "பந்தி முழுவதும் புள்ளிகளும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்துள்ளன; அவை எந்த மெய்யெழுத்துக்குரியவை என்பதும் தெளிவாகத் தெரிகிறது.",
       "பெரும்பாலான குறிகள் உரிய இடங்களில் அமைந்துள்ளன; சில இடங்களில் மட்டும் சிறிய அமைவுக் குறைபாடுகள் காணப்படுகின்றன.",
@@ -141,14 +141,14 @@ export const CRITERIA: TaCriterion[] = [
     group: "letter",
     kind: "level",
     question: "ஒத்த எழுத்துகளின் அளவு சீராக உள்ளதா? வால், சுழி, கொம்பு, அரவு, புள்ளி போன்ற பகுதிகள் அந்தந்த எழுத்திற்கு ஏற்ற அளவில் உள்ளனவா?",
-    questionEn: "Are comparable letters consistent in size? Are their tails, curls and signs, such as கொம்பு, அரவு and புள்ளி, proportionate to their letter bodies?",
+    questionEn: "Are comparable letters consistent in size? Are their tails, curls and signs, such as kombu, aravu and pulli, proportionate to their letter bodies?",
     lookFor:
-      "**Only size and proportion:** the height of letter bodies, and the size of each extension or sign relative to its own consonant. Compare similar letter bodies across the paragraph, and the balance between each body and its own extensions: the tails of கு, கூ, the curl of கீ, and signs such as the கொம்பு of கெ and the அரவு of கா relative to their consonant, and the size of a புள்ளி. **Small or large writing overall is fine**, and Tamil letters naturally differ in width and height; school four-line proportions inform anatomy but are not an adult size target.",
-    notJudged: "**Not judged here:** sign placement (Pulli and vowel-sign placement), where a letter sits on the line (Line alignment) or the shape inside a letter (Letter formation).",
+      "• Check whether similar letter bodies maintain a consistent height and size throughout the paragraph.\n• Check whether extensions and signs are proportionate to their letter bodies (tails of கு, கூ; curl of கீ; kombu of கெ; aravu of கா; pulli).\n• Small or large handwriting is acceptable. Do not expect all letters to have the same height and width; compare letters with similar structures.",
+    notJudged: "Exclude sign placement, line alignment and internal letter shape; assess these under their respective criteria.",
     lookForTa:
-      "**அளவும் விகிதமும் மட்டும்:** எழுத்து உடற்பகுதிகளின் உயரம், ஒவ்வொரு நீட்சி அல்லது குறியின் அளவு அதன் மெய்யெழுத்துடன் ஒப்பிடுகையில். பந்தி முழுவதும் ஒத்த உடற்பகுதிகளை ஒப்பிடுங்கள்; ஒவ்வொரு உடற்பகுதிக்கும் அதன் நீட்சிகளுக்கும் இடையிலான சமநிலையையும் பாருங்கள்: கு, கூ-வின் வால்கள், கீ-யின் சுழி, கெ-வின் கொம்பு, கா-வின் அரவு போன்ற குறிகள், புள்ளியின் அளவு. **ஒட்டுமொத்தமாகச் சிறிய அல்லது பெரிய கையெழுத்து பரவாயில்லை**; தமிழ் எழுத்துகள் இயல்பாகவே அகலத்திலும் உயரத்திலும் வேறுபடுகின்றன. பள்ளியின் நான்கு வரி விகிதங்கள் வடிவத்தைப் புரிந்துகொள்ள உதவும்; ஆனால் அவை வயது வந்தோருக்கான அளவு இலக்கு அல்ல.",
+      "• பந்தி முழுவதும் ஒத்த எழுத்துகளின் உடற்பகுதிகள் சீரான உயரத்திலும் அளவிலும் அமைந்துள்ளனவா எனப் பாருங்கள்.\n• நீட்சிகளும் குறிகளும் அந்தந்த எழுத்தின் உடற்பகுதிக்கு ஏற்ற அளவில் உள்ளனவா எனப் பாருங்கள் (கு, கூ-வின் வால்கள்; கீ-யின் சுழி; கெ-வின் கொம்பு; கா-வின் அரவு; புள்ளி).\n• சிறிய அல்லது பெரிய கையெழுத்து ஏற்கத்தக்கது. எல்லா எழுத்துகளும் ஒரே உயரத்திலும் அகலத்திலும் இருக்க வேண்டிய அவசியமில்லை. ஒத்த வடிவமுடைய எழுத்துகளை ஒப்பிட்டு மதிப்பிடுங்கள்.",
     notJudgedTa:
-      "**இங்கு மதிப்பிடாதவை:** குறிகளின் இடம் (“புள்ளி, உயிர்க்குறி அமைவு”), எழுத்து வரியில் அமரும் இடம் (“வரி ஒழுங்கும் சாய்வும்”), எழுத்தின் உள் வடிவம் (“எழுத்து வடிவம்”).",
+      "குறிகளின் அமைவு, வரியில் எழுத்து அமரும் இடம், எழுத்தின் உள் வடிவம் ஆகியவற்றை அவற்றுக்குரிய அளவுகோல்களில் மதிப்பிடுங்கள்.",
     options: [
       "பந்தி முழுவதும் ஒத்த எழுத்துகளின் அளவு சீராக உள்ளது; அவற்றின் நீட்சிகளும் குறிகளும் எழுத்தின் உடற்பகுதிக்கு ஏற்ற அளவில் அமைந்துள்ளன.",
       "எழுத்துகளின் அளவும் விகிதமும் பெரும்பாலும் சீராக உள்ளன; சில இடங்களில் மட்டும் சிறிய வேறுபாடுகள் காணப்படுகின்றன.",
@@ -174,13 +174,13 @@ export const CRITERIA: TaCriterion[] = [
     question: "எழுத்துக் கோடுகள் எவ்வளவு சீராகவும் நேர்த்தியாகவும் உள்ளன?",
     questionEn: "How steady and neat are the handwritten strokes?",
     lookFor:
-      "Check whether **the handwritten strokes are steady and neat**. Look for:\n• **Shaky or uneven lines.**\n• **Strokes drawn over repeatedly** instead of just once.\n• **Tails or hooks that extend** unintentionally beyond where they should stop.\n• **Ink blots and unwanted marks.**\n**A word neatly crossed out with a single line and rewritten is not a fault.** However, **repeatedly scribbling over a word until it becomes a blot is a fault.** Do not judge pen colour or shadows caused by scanning.",
+      "**Check for steady, neat strokes without:**\n• Shaky or uneven lines.\n• Repeated overwriting.\n• Unnecessarily extended tails or hooks.\n• Ink blots, scribbles or unwanted marks.\nA word neatly crossed out with a single line and rewritten is acceptable. Ignore pen colour.",
     notJudged:
-      "**Which criterion applies?** A whole section of writing that appears darker or lighter belongs to Paragraph texture. Do not judge the letter's shape here. If overwriting also distorts its distinctive shape, assess that additional problem under Letter formation too.",
+      "Assess overall dark or light patches under Paragraph texture and tone. If overwriting also distorts a letter's distinctive shape, assess that distortion under Letter formation and components.",
     lookForTa:
-      "**எழுத்துக் கோடுகள் சீராகவும் நேர்த்தியாகவும் உள்ளனவா** என்பதைப் பாருங்கள். குறிப்பாகப் பின்வருவனவற்றைக் கவனியுங்கள்:\n• கோடுகளில் **நடுக்கம் அல்லது சீரற்ற தன்மை** காணப்படுதல்.\n• ஏற்கெனவே எழுதிய **கோட்டின் மீது மீண்டும் மீண்டும் கோடிடுதல்**.\n• வால், கொக்கி போன்ற பகுதிகள் முடிவடைய வேண்டிய இடத்தைத் **தாண்டித் தேவையின்றி நீளுதல்**.\n• **மைக் கறைகள் அல்லது தேவையற்ற கோடுகள்** காணப்படுதல்.\n**தவறாக எழுதிய சொல்லை ஒரே கோட்டால் தெளிவாகக் கோடிட்டு மீண்டும் எழுதுவது குறையல்ல.** ஆனால், **ஒரு சொல்லின் மீது பலமுறை கிறுக்கி, மைக் கறைபோல் ஆக்குவது குறையாகும்.** பேனாவின் நிறத்தையோ ஸ்கேன் செய்யும்போது தோன்றும் நிழல்களையோ மதிப்பிட வேண்டாம்.",
+      "எழுத்துக் கோடுகள் சீராகவும் நேர்த்தியாகவும் உள்ளனவா எனப் பாருங்கள்.\n**குறைகள்:**\n• நடுக்கமான அல்லது சீரற்ற கோடுகள்.\n• ஒரே கோட்டின் மீது மீண்டும் மீண்டும் எழுதுதல்.\n• தேவையின்றி நீளும் வால்கள் அல்லது கொக்கிகள்.\n• மைக் கறைகள், கிறுக்கல்கள் அல்லது தேவையற்ற கோடுகள்.\nதவறாக எழுதிய சொல்லை ஒரே கோட்டால் அடித்து மீண்டும் எழுதுவது குறையல்ல. பேனாவின் நிறத்தை மதிப்பிட வேண்டாம்.",
     notJudgedTa:
-      "**எந்த அளவுகோலில் மதிப்பிட வேண்டும்?** பந்தியின் ஒரு பகுதி முழுவதும் அதிகக் கருமையாகவோ வெளிறியதாகவோ தோன்றினால், அதை “அடர்த்திச் சீர்மை” அளவுகோலில் மதிப்பிடுங்கள். எழுத்தின் அடிப்படை வடிவத்தை இங்கு மதிப்பிட வேண்டாம். மீண்டும் கோடிட்டு எழுதியதால் எழுத்தின் தனித்துவமான வடிவமும் சிதைந்திருந்தால் மட்டுமே “எழுத்து வடிவம்” அளவுகோலிலும் மதிப்பிடுங்கள்.",
+      "பந்தியின் கருமையான அல்லது வெளிறிய பகுதிகளை “பந்தியின் எழுத்து அடர்த்திச் சீர்மை” அளவுகோலில் மதிப்பிடுங்கள். மீண்டும் கோடிட்டு எழுதுவதால் எழுத்தின் வடிவமும் சிதைந்தால், அந்த வடிவக் குறையை “எழுத்து வடிவமும் உறுப்புகளும்” அளவுகோலிலும் மதிப்பிடுங்கள்.",
     options: [
       "பந்தி முழுவதும் எழுத்துக் கோடுகள் சீராகவும் நேர்த்தியாகவும் உள்ளன; ஒரே கோட்டின் மீது மீண்டும் எழுதுதலோ தேவையற்ற குறிகளோ காணப்படவில்லை.",
       "பெரும்பாலான எழுத்துக் கோடுகள் சீராக உள்ளன; ஓரிரு எழுத்துகளில் மட்டும் சிறிய நடுக்கமோ மீண்டும் கோடிட்டு எழுதிய தடமோ காணப்படுகிறது.",
@@ -206,12 +206,12 @@ export const CRITERIA: TaCriterion[] = [
     question: "சொல்லுக்குள் எழுத்துகள் ஒன்றையொன்று தொடாமலும், சொல் தேவையின்றிப் பிரியாமலும், சீரான இடைவெளியில் அமைந்துள்ளனவா?",
     questionEn: "Are the letters within each word consistently spaced, without touching or creating unintended gaps that split the word?",
     lookFor:
-      "Assess the spacing between letters based on **the writer's natural spacing pattern**, without requiring every gap to be exactly the same. **Count only spacing problems that are clearly visible when viewing the paragraph at its normal size.**\n**Count each affected gap when:**\n• Two neighbouring letters **touch or appear joined**.\n• Adjacent letters are so close together that they **appear to merge**.\n• An excessive gap within a word makes it **appear as two separate words**.\n**Count each affected gap only once, even if more than one description applies.**",
-    notJudged: "**Assessment boundary:** **Treat each letter, including its pulli or vowel-sign components, as a single unit.** Problems involving the placement or association of these signs belong to Pulli and vowel-sign placement. Do not count them here.",
+      "Judge spacing based on the writer's natural spacing pattern; gaps need not be identical.\n**Count only clearly visible faults at normal viewing size:**\n• Adjacent letters touching, joining or appearing as one letter.\n• Excessive gaps that make one word appear as two.\nCount each affected gap only once.",
+    notJudged: "Assess spacing between letters, not between a letter and its own pulli or vowel signs.",
     lookForTa:
-      "எழுத்துகளுக்கிடையிலான இடைவெளியை மதிப்பிடும்போது, **எழுதுபவரின் இயல்பான எழுத்து இடைவெளியைக்** கருத்தில் கொள்ளுங்கள். எல்லா இடைவெளிகளும் ஒரே அளவில் இருக்க வேண்டிய அவசியமில்லை. **படத்தைப் பெரிதாக்காமல் பார்க்கும்போது தெளிவாகத் தெரியும் இடைவெளிக் குறைகளை மட்டும்** பந்தி முழுவதும் கணக்கிடுங்கள்.\n**பின்வரும் இடைவெளிக் குறைகளைக் கணக்கிடுங்கள்:**\n• அடுத்தடுத்த எழுத்துகள் **ஒன்றையொன்று தொடுதல் அல்லது இணைந்திருப்பது போலத் தோன்றுதல்**.\n• எழுத்துகள் மிக நெருக்கமாக அமைந்து, **ஒரே எழுத்தைப் போலத் தோன்றுதல்**.\n• ஒரு சொல்லுக்குள் அதிக இடைவெளி இருப்பதால், அந்தச் சொல் **இரண்டு தனிச் சொற்களாகத் தோன்றுதல்**.\n**ஒரே இடத்தில் ஒன்றுக்கு மேற்பட்ட குறைகள் காணப்பட்டாலும், அந்த இடைவெளியை ஒருமுறை மட்டுமே கணக்கிடுங்கள்.**",
+      "எழுதுபவரின் இயல்பான எழுத்து இடைவெளியை அடிப்படையாகக் கொள்ளுங்கள்; எல்லா இடைவெளிகளும் ஒரே அளவில் இருக்க வேண்டியதில்லை.\n**படத்தைப் பெரிதாக்காமல் பார்க்கும்போது தெளிவாகத் தெரியும் குறைகளை மட்டும் எண்ணுங்கள்:**\n• அடுத்தடுத்த எழுத்துகள் தொடுதல், இணைதல் அல்லது ஒரே எழுத்தைப் போலத் தோன்றுதல்.\n• அதிக இடைவெளியால் ஒரு சொல் இரண்டு சொற்களாகத் தோன்றுதல்.\nகுறையுள்ள ஒவ்வொரு இடைவெளியையும் ஒருமுறை மட்டும் எண்ணுங்கள்.",
     notJudgedTa:
-      "**இந்த அளவுகோலில் மதிப்பிட வேண்டாதவை:** **ஓர் எழுத்தையும் அதற்குரிய புள்ளி அல்லது உயிர்க்குறிப் பகுதிகளையும் ஒரே அலகாகக் கருதுங்கள்.** புள்ளி மற்றும் உயிர்க்குறிகளின் அமைவு அல்லது அவை அதற்குரிய எழுத்துடன் கொண்டுள்ள தொடர்பில் காணப்படும் குறைகளை “புள்ளி மற்றும் உயிர்க்குறிகளின் அமைவு” என்ற அளவுகோலில் மதிப்பிடுங்கள். அவற்றை இங்கு கணக்கிட வேண்டாம்.",
+      "எழுத்துகளுக்கிடையிலான இடைவெளியை மட்டும் மதிப்பிடுங்கள்; எழுத்துக்கும் அதற்குரிய புள்ளி அல்லது உயிர்க்குறிகளுக்கும் இடையிலான இடைவெளியை அல்ல.",
     options: COUNT_PLACES,
     optionsEn: COUNT_PLACES_EN,
   },
@@ -225,12 +225,12 @@ export const CRITERIA: TaCriterion[] = [
     question: "சொற்களுக்கிடையிலான இடைவெளிகள் சீராகவும், சொல்லினுள் உள்ள இடைவெளிகளைவிடத் தெளிவாக அகலமாகவும் உள்ளனவா?",
     questionEn: "Are word gaps steady and clearly wider than the gaps inside words?",
     lookFor:
-      "Judge the spacing between words based on **the writer's usual spacing pattern**. Word gaps should be **clearly wider than the gaps between letters within a word** and should remain reasonably consistent throughout the paragraph.\n**Count a spacing problem when:**\n• Two words are so close together that they **appear to form one word**.\n• A gap between words is **much wider than the writer's other word gaps**.\n**Count each problem location once.**",
-    notJudged: "**There is no fixed measurement for word spacing.** Do not count natural spacing around punctuation marks as a problem.",
+      "Word gaps should be clearly wider than gaps within words and reasonably consistent throughout the paragraph.\n**Count:**\n• Words too close together, appearing as one word.\n• Gaps much wider than the writer's usual word gaps.\nCount each affected gap once. Ignore natural spacing around punctuation.",
+    notJudged: "",
     lookForTa:
-      "சொற்களுக்கிடையிலான இடைவெளியை மதிப்பிடும்போது, **எழுதுபவரின் வழக்கமான சொல் இடைவெளியை** அடிப்படையாகக் கொள்ளுங்கள். சொற்களுக்கிடையிலான இடைவெளிகள், **சொல்லுக்குள் எழுத்துகளுக்கிடையிலான இடைவெளிகளைவிடத் தெளிவாக அகலமாகவும்**, பந்தி முழுவதும் ஓரளவு சீராகவும் உள்ளனவா என்பதைப் பாருங்கள்.\n**பின்வருவனவற்றைக் குறைகளாகக் கணக்கிடுங்கள்:**\n• இரண்டு சொற்களுக்கிடையில் போதுமான இடைவெளி இல்லாமல், அவை **ஒரே சொல்லைப் போலத் தோன்றுதல்**.\n• ஒரு சொல்லின் பின்னுள்ள இடைவெளி, **எழுதுபவரின் மற்ற சொல் இடைவெளிகளைவிட மிகவும் அகலமாக** இருத்தல்.\n**குறை காணப்படும் ஒவ்வொரு இடத்தையும் ஒருமுறை மட்டும் எண்ணுங்கள்.**",
+      "சொற்களுக்கிடையிலான இடைவெளிகள் சொல்லுக்குள் உள்ள இடைவெளிகளைவிடத் தெளிவாக அகலமாகவும் பந்தி முழுவதும் ஓரளவு சீராகவும் இருக்க வேண்டும்.\n**குறைகளாக எண்ணுங்கள்:**\n• இரண்டு சொற்கள் மிக நெருக்கமாக அமைந்து ஒரே சொல்லாகத் தோன்றுதல்.\n• எழுதுபவரின் வழக்கமான சொல் இடைவெளியைவிட மிகவும் அகலமான இடைவெளி.\nகுறையுள்ள ஒவ்வொரு இடத்தையும் ஒருமுறை மட்டும் எண்ணுங்கள். நிறுத்தற்குறிகளுக்கு அருகிலுள்ள இயல்பான இடைவெளிகளைக் குறையாகக் கருத வேண்டாம்.",
     notJudgedTa:
-      "**சொற்களுக்கிடையிலான இடைவெளிக்கு நிர்ணயிக்கப்பட்ட அளவு இல்லை.** நிறுத்தற்குறிகளுக்கு அருகில் இயல்பாகக் காணப்படும் இடைவெளிகளைக் குறையாகக் கணக்கிட வேண்டாம்.",
+      "",
     options: COUNT_PLACES,
     optionsEn: COUNT_PLACES_EN,
   },
@@ -244,12 +244,12 @@ export const CRITERIA: TaCriterion[] = [
     question: "ஒவ்வொரு வரியிலும் எழுத்துகள் சீராக அமைந்துள்ளனவா? வரிகள் நேராகவும் எழுத்துகளின் சாய்வு சீராகவும் உள்ளதா?",
     questionEn: "Are the letters aligned along each line? Are the lines straight and the letter slant consistent?",
     lookFor:
-      "Check whether **the letters are aligned within each line**, whether **the lines run straight**, and whether **the letter slant remains consistent**. Look for:\n• Letter bodies appearing **noticeably above or below the general line**.\n• Lines that gradually **rise, fall or become wavy**.\n• Letter slant **changing noticeably between words**.\n• Letters **leaning alternately to the left and right**.\nWhen checking line alignment, **focus on the main bodies of the letters** rather than their natural upper and lower extensions. **A slight, consistent slant in either direction is acceptable** and should not be considered a fault.",
-    notJudged: "**Which criterion applies?** Do not assess letter size here; that belongs to Letter size and proportion. Do not assess gaps between lines here; those belong to Line spacing.",
+      "**Look for:**\n• Letter bodies noticeably above or below the general line.\n• Rising, falling or wavy lines.\n• Noticeable changes in slant between words or letters.\nFocus only on letter bodies when assessing line alignment. If the letters consistently lean slightly towards the left or right, do not consider it a fault.",
+    notJudged: "Assess letter size and gaps between lines under their respective criteria.",
     lookForTa:
-      "ஒவ்வொரு வரியிலும் **எழுத்துகள் சீராக அமைந்துள்ளனவா**, **வரிகள் நேராகச் செல்கின்றனவா**, **எழுத்துகளின் சாய்வு ஒரே மாதிரியாக உள்ளதா** என்பதைப் பாருங்கள். குறிப்பாகப் பின்வருவனவற்றைக் கவனியுங்கள்:\n• எழுத்துகளின் உடற்பகுதிகள் வரியின் பொதுவான அமைவிலிருந்து **மேலேயோ கீழேயோ விலகுதல்**.\n• வரிகள் படிப்படியாக **மேலே ஏறுதல், கீழே இறங்குதல் அல்லது அலைபோல் வளைதல்**.\n• எழுத்துகளின் சாய்வு **சொல்லுக்குச் சொல் குறிப்பிடத்தக்க வகையில் மாறுதல்**.\n• சில எழுத்துகள் **இடப்புறமாகவும் மற்றவை வலப்புறமாகவும் மாறி மாறிச் சாய்ந்திருத்தல்**.\nவரிகளின் சீர்மையை மதிப்பிடும்போது, **எழுத்துகளின் உடற்பகுதிகளை அடிப்படையாகக் கொள்ளுங்கள்**. இயல்பாக மேலேயோ கீழேயோ நீளும் எழுத்துப் பகுதிகளைக் குறையாகக் கருத வேண்டாம். **எழுத்துகள் ஒரே திசையில் சீராகச் சற்று சாய்ந்திருந்தால், அதைக் குறையாகக் கருத வேண்டாம்.**",
+      "**கவனிக்க வேண்டிய குறைகள்:**\n• எழுத்துகளின் உடற்பகுதிகள் வரியின் பொதுவான அமைவிலிருந்து மேலேயோ கீழேயோ விலகுதல்.\n• வரிகள் மேலே ஏறுதல், கீழே இறங்குதல் அல்லது அலைபோல் வளைதல்.\n• எழுத்துகளின் சாய்வு சொல்லுக்குச் சொல் அல்லது எழுத்துக்கு எழுத்து மாறுதல்.\nவரி ஒழுங்கை மதிப்பிடும்போது எழுத்துகளின் உடற்பகுதிகளை மட்டும் கவனியுங்கள். எழுத்துகள் இடப்புறமாகவோ வலப்புறமாகவோ ஒரே திசையில் சீராகச் சற்றுச் சாய்ந்திருந்தால், அதைக் குறையாகக் கருத வேண்டாம்.",
     notJudgedTa:
-      "**எந்த அளவுகோலில் மதிப்பிட வேண்டும்?** எழுத்துகளின் அளவை “அளவும் விகிதமும்” அளவுகோலில் மதிப்பிடுங்கள். வரிகளுக்கிடையிலான இடைவெளியை “வரி இடைவெளி” அளவுகோலில் மதிப்பிடுங்கள். இவற்றை இங்கு கணக்கிட வேண்டாம்.",
+      "எழுத்துகளின் அளவையும் வரிகளுக்கிடையிலான இடைவெளியையும் அவற்றுக்குரிய அளவுகோல்களில் மதிப்பிடுங்கள்.",
     options: [
       "வரிகள் சீராகச் செல்கின்றன; எழுத்துகளின் சாய்வும் நிலையாக உள்ளது.",
       "சிறிய ஏற்ற இறக்கங்கள் இருந்தாலும் வரி ஒழுங்கும் சாய்வும் பெரும்பாலும் சீராக உள்ளன.",
@@ -275,12 +275,12 @@ export const CRITERIA: TaCriterion[] = [
     question: "வரிகள் தெளிவாகவும் சீராகவும் பிரிந்துள்ளனவா? வரித் தொடக்கங்கள் நிலையாக உள்ளனவா?",
     questionEn: "Are the lines clearly and evenly separated, with steady line starts?",
     lookFor:
-      "**Count the line gaps** (the spaces between neighbouring lines) that show a problem: the tails of கு, கூ, the curl of கீ or a sign from one line touching the next line; two lines squeezed together; a gap clearly wider or narrower than the writer's other line gaps; or a line whose start drifts clearly in or out, or that is crushed against the edge of the writing area. **A ragged right edge and a short last line are normal.** A problem between two lines is counted on that gap; a problem that belongs to one line is counted on the gap above it (for the first line, the gap below). **Count each gap once, even if it has several problems.**",
-    notJudged: "A sign displaced from its own consonant belongs to Pulli and vowel-sign placement; the same sign colliding with the next line is counted here.",
+      "**Count line gaps with any of these faults:**\n• Tails, curls or signs touching the next line (கு, கூ, கீ).\n• Lines squeezed together or gaps clearly wider or narrower than usual.\n• Line starts shifting noticeably inward or outward, or writing squeezed against the edge.\nAn uneven right edge and a short last line are normal. Count faults between two lines on that gap, and faults within one line on the gap above it (below for the first line). Count each gap only once.",
+    notJudged: "Assess misplaced signs under “Pulli and vowel-sign placement”. Count them here if they touch the next line.",
     lookForTa:
-      "**குறையுள்ள வரி இடைவெளிகளை** (அடுத்தடுத்த வரிகளுக்கிடையிலான இடைவெளிகள்) எண்ணுங்கள்: ஒரு வரியின் கு, கூ வால்கள், கீ-யின் சுழி அல்லது ஒரு குறி அடுத்த வரியைத் தொடுவது; நெருக்கப்பட்ட இரு வரிகள்; எழுதுபவரின் மற்ற வரி இடைவெளிகளைவிடத் தெளிவாக அகலமான அல்லது குறுகிய இடைவெளி; அல்லது தொடக்கம் தெளிவாக உள்ளே அல்லது வெளியே நகரும் வரி, எழுதும் பகுதியின் ஓரத்தில் நெருக்கப்பட்ட வரி. **சீரற்ற வலது ஓரமும் குறுகிய கடைசி வரியும் இயல்பானவை.** இரு வரிகளுக்கிடையிலான குறை அந்த இடைவெளியில் எண்ணப்படும்; ஒரு வரிக்கு மட்டும் உரிய குறை அதற்கு மேலுள்ள இடைவெளியில் எண்ணப்படும் (முதல் வரிக்கு, கீழுள்ள இடைவெளி). **பல குறைகள் இருந்தாலும் ஒவ்வொரு இடைவெளியையும் ஒருமுறை மட்டும் எண்ணுங்கள்.**",
+      "**பின்வரும் குறைகள் உள்ள வரி இடைவெளிகளை எண்ணுங்கள்:**\n• வால், சுழி அல்லது குறி அடுத்த வரியைத் தொடுதல் (கு, கூ, கீ).\n• வரிகள் நெருக்கமாக அமைதல் அல்லது வழக்கத்தைவிடத் தெளிவாக அகலமான அல்லது குறுகிய இடைவெளிகள்.\n• வரித் தொடக்கங்கள் உள்ளே அல்லது வெளியே விலகுதல், அல்லது எழுத்துகள் ஓரத்தில் நெருக்கப்படுதல்.\nசீரற்ற வலது ஓரமும் குறுகிய கடைசி வரியும் இயல்பானவை. இரு வரிகளுக்கிடையிலான குறையை அந்த இடைவெளியிலும், ஒரு வரிக்கு உரிய குறையை அதற்கு மேலுள்ள இடைவெளியிலும் எண்ணுங்கள் (முதல் வரிக்குக் கீழுள்ள இடைவெளி). ஒவ்வொரு இடைவெளியையும் ஒருமுறை மட்டும் எண்ணுங்கள்.",
     notJudgedTa:
-      "தன் மெய்யெழுத்திலிருந்து விலகிய குறி “புள்ளி, உயிர்க்குறி அமைவு” அளவுகோலுக்கு உரியது; அதே குறி அடுத்த வரியுடன் மோதினால் இங்கே எண்ணப்படும்.",
+      "உரிய இடத்திலிருந்து விலகிய குறிகளை “புள்ளி மற்றும் உயிர்க்குறிகளின் அமைவு” அளவுகோலில் மதிப்பிடுங்கள். அவை அடுத்த வரியைத் தொட்டால் இங்கும் எண்ணுங்கள்.",
     options: [
       "எல்லா வரிகளும் தெளிவாகவும் சீராகவும் பிரிந்துள்ளன; வரித் தொடக்கங்களும் நிலையாக உள்ளன.",
       "வரி இடைவெளிகளில் மூன்றில் ஒரு பங்கு வரை பாதிக்கப்பட்டுள்ளன.",
@@ -304,13 +304,13 @@ export const CRITERIA: TaCriterion[] = [
     question: "பந்தி முழுவதும் எழுத்துகளின் அடர்த்தி (கருமை) சீராகத் தெரிகிறதா?",
     questionEn: "Does the writing look evenly dark across the paragraph, without heavy or faint patches?",
     lookFor:
-      "Judge the whole paragraph **from arm's length**, before looking at single letters. The texture (or colour) of a block of text is the overall balance of dark strokes and white space. Look for: words or lines that look clearly darker because of heavy pressure or thick strokes; stretches that look faint or thin; crowded patches that look dense next to open patches. **Judge evenness, not darkness:** a light, even paragraph and a dark, even paragraph can both be Excellent.",
+      "Look at the whole paragraph from arm's length.\n**Check for:**\n• Words or lines that look darker because of thick or heavy strokes.\n• Faint or thin patches.\n• Crowded areas next to open areas.\nJudge evenness, not darkness. Both light and dark handwriting can receive Excellent if the tone is even.",
     notJudged:
-      "A single overwritten letter belongs to Stroke neatness; spacing problems are counted under the spacing criteria (within words, between words, line spacing) and only count here when they make the paragraph look patchy as a whole. **Ink colour is not rated.**",
+      "Assess individual overwritten letters under Stroke neatness and control. Spacing faults count here only if they make the paragraph look patchy. Ignore ink colour.",
     lookForTa:
-      "தனி எழுத்துகளைப் பார்ப்பதற்கு முன், **கை நீட்டும் தூரத்திலிருந்து** முழுப் பந்தியையும் மதிப்பிடுங்கள். உரைத் தொகுதியின் அடர்த்தி (அல்லது நிறம்) என்பது கருமையான கோடுகளுக்கும் வெள்ளை இடத்துக்கும் இடையிலான ஒட்டுமொத்தச் சமநிலை. கவனிக்க: அதிக அழுத்தம் அல்லது தடித்த கோடுகளால் தெளிவாகக் கருமையாகத் தெரியும் சொற்கள் அல்லது வரிகள்; வெளிறிய அல்லது மெல்லிய பகுதிகள்; திறந்த பகுதிகளுக்கு அருகில் அடர்ந்து தெரியும் நெருக்கமான பகுதிகள். **கருமையை அல்ல, சீர்மையை மதிப்பிடுங்கள்:** மெல்லிய சீரான பந்தியும் கருமையான சீரான பந்தியும் இரண்டுமே “மிகச் சிறப்பு” பெறலாம்.",
+      "கை நீட்டும் தூரத்திலிருந்து முழுப் பந்தியையும் பாருங்கள்.\n**கவனிக்க வேண்டிய குறைகள்:**\n• தடித்த அல்லது அடர்ந்த கோடுகளால் கருமையாகத் தெரியும் சொற்கள் அல்லது வரிகள்.\n• வெளிறிய அல்லது மெல்லிய எழுத்துப் பகுதிகள்.\n• இடைவெளி அதிகமுள்ள பகுதிகளுக்கு அருகில் நெருக்கமான பகுதிகள்.\nகருமையை அல்ல, அடர்த்தியின் சீர்மையை மதிப்பிடுங்கள். சீரான மெல்லிய அல்லது கருமையான எழுத்து “மிகச் சிறப்பு” பெறலாம்.",
     notJudgedTa:
-      "மேல் எழுதிய ஒரு எழுத்து “கோடுகளின் நேர்த்தி” அளவுகோலுக்கு உரியது; இடைவெளிக் குறைகள் இடைவெளி அளவுகோல்களில் (சொல்லினுள், சொற்களுக்கிடையில், வரி இடைவெளி) எண்ணப்படுகின்றன; அவை பந்தியை முழுமையாகத் திட்டுத்திட்டாகக் காட்டினால் மட்டுமே இங்கே கணக்கில் வரும். **மையின் நிறம் மதிப்பிடப்படுவதில்லை.**",
+      "மீண்டும் கோடிட்டு எழுதப்பட்ட தனி எழுத்துகளை “எழுத்துக் கோடுகளின் நேர்த்தி” அளவுகோலில் மதிப்பிடுங்கள். இடைவெளிக் குறைகள் பந்தியின் அடர்த்திச் சீர்மையைப் பாதித்தால் மட்டுமே இங்கு மதிப்பிடுங்கள். மையின் நிறத்தை மதிப்பிட வேண்டாம்.",
     options: [
       "பந்தி முழுவதும் எழுத்தின் அடர்த்தி சீராக உள்ளது; கருமையான அல்லது வெளிறிய பகுதிகள் இல்லை.",
       "அடர்த்தி பெரும்பாலும் சீராக உள்ளது; ஓரிரு இடங்களில் மட்டும் சிறிய மாற்றம் உள்ளது.",
@@ -336,12 +336,12 @@ export const CRITERIA: TaCriterion[] = [
     question: "ஒரே எழுத்து எல்லா இடங்களிலும் ஒரே முறையில் எழுதப்பட்டுள்ளதா?",
     questionEn: "Is the same letter written the same way each time, with the same kind of stroke ends throughout?",
     lookFor:
-      "Whether the paragraph looks like the work of one steady hand. Look for: **the same letter written in two or more different ways** (for example து sometimes with and sometimes without its lower bowl); loops present in some letters and missing in others of the same kind; stroke starts and ends that change style (hooked, blunt, flicked) without reason. Either form of a letter is accepted; switching between forms is what this criterion notices. **Compare letters inside this paragraph only.**",
-    notJudged: "A letter that is wrong belongs to Letter formation; a letter that changes size to Letter size and proportion; a changing slant to Line alignment.",
+      "Compare repeated letters within the same paragraph.\n**Look for:**\n• The same letter written in different forms (து with and without its lower loop).\n• Loops present in some occurrences but absent in others.\n• Changes in stroke starts and ends (hooked, blunt or flicked).\nAny valid letterform is acceptable if used consistently.",
+    notJudged: "Assess incorrect letterforms, changes in size and slant under Letter formation and components, Letter size and proportion, and Line alignment and orientation respectively.",
     lookForTa:
-      "பந்தி ஒரே நிதானமான கையால் எழுதப்பட்டது போலத் தோன்றுகிறதா என்பதைப் பாருங்கள். கவனிக்க: **ஒரே எழுத்து இரண்டு அல்லது அதற்கு மேற்பட்ட முறைகளில் எழுதப்படுவது** (எ.கா. து சில இடங்களில் கீழ்ச் சுழியுடனும் சில இடங்களில் அது இல்லாமலும்); ஒரே வகை எழுத்துகளில் சிலவற்றில் மட்டும் சுழி இருப்பது; காரணமின்றி பாணி மாறும் கோட்டுத் தொடக்கங்களும் முடிவுகளும் (கொக்கி, மழுங்கல், சுண்டல்). ஒரு எழுத்தின் எந்த வடிவமும் ஏற்கப்படும்; வடிவங்களுக்கிடையே மாறுவதையே இந்த அளவுகோல் கவனிக்கிறது. **இந்தப் பந்தியினுள் உள்ள எழுத்துகளை மட்டும் ஒப்பிடுங்கள்.**",
+      "ஒரே பந்தியில் மீண்டும் வரும் எழுத்துகளை ஒப்பிடுங்கள்.\n**கவனிக்க வேண்டிய குறைகள்:**\n• ஒரே எழுத்து வெவ்வேறு வடிவங்களில் எழுதப்படுதல் (து கீழ்ச் சுழியுடனும் இல்லாமலும்).\n• ஒரே வகை எழுத்துகளில் சிலவற்றில் மட்டும் சுழி காணப்படுதல்.\n• கோடுகளின் தொடக்கமும் முடிவும் வெவ்வேறு முறைகளில் அமைதல் (கொக்கி, மழுங்கிய முனை, சுண்டல்).\nஏற்றுக்கொள்ளத்தக்க எந்த எழுத்து வடிவத்தையும் சீராகப் பயன்படுத்தலாம்.",
     notJudgedTa:
-      "தவறான எழுத்து “எழுத்து வடிவம்” அளவுகோலுக்கு உரியது; அளவு மாறும் எழுத்து “அளவும் விகிதமும்” அளவுகோலுக்கு; மாறும் சாய்வு “வரி ஒழுங்கும் சாய்வும்” அளவுகோலுக்கு.",
+      "தவறான எழுத்து வடிவம், அளவு மாற்றம், சாய்வு மாற்றம் ஆகியவற்றை முறையே “எழுத்து வடிவமும் உறுப்புகளும்”, “எழுத்துகளின் அளவும் விகிதமும்”, “வரிகளின் ஒழுங்கும் எழுத்துச் சாய்வின் நிலைத்தன்மையும்” அளவுகோல்களில் மதிப்பிடுங்கள்.",
     options: [
       "ஒரே எழுத்து எல்லா இடங்களிலும் ஒரே முறையில் எழுதப்பட்டுள்ளது; கோடுகளின் தொடக்கமும் முடிவும் ஒரே பாணியில் உள்ளன.",
       "நடை பெரும்பாலும் ஒரே மாதிரி உள்ளது; சில எழுத்துகளில் மட்டும் சிறிய மாற்றம் உள்ளது.",
@@ -480,7 +480,7 @@ export const OVERALL: ScoreQuestion = {
   code: "O",
   label: "ஒட்டுமொத்த அழகு",
   question: "இந்தப் பந்தி ஒட்டுமொத்தமாக எவ்வளவு அழகாகத் தோன்றுகிறது?",
-  help: "பந்தி முழுவதையும் சுமார் 10 விநாடிகள் பார்த்து, முதல் பார்வையில் தோன்றும் அழகின் அடிப்படையில் மதிப்பெண் வழங்குங்கள். மற்ற அளவுகோல்களை மதிப்பிடுவதற்கு முன் இந்த மதிப்பெண்ணைப் பதிவு செய்யுங்கள். பின்னர் அதை மாற்ற வேண்டாம். இங்கு கையெழுத்தின் ஒட்டுமொத்த அழகை மட்டுமே மதிப்பிடுங்கள்; அதை எவ்வளவு எளிதாக வாசிக்க முடிகிறது என்பதை அல்ல.",
+  help: "• பந்தி முழுவதையும் சுமார் 10 விநாடிகள் பாருங்கள்.\n• கையெழுத்தை எவ்வளவு எளிதாக வாசிக்க முடிகிறது என்பதைக் கருத்தில் கொள்ளாமல், அதன் ஒட்டுமொத்த அழகை மட்டும் மதிப்பிடுங்கள்.\n• மற்ற அளவுகோல்களை மதிப்பிடத் தொடங்கும் முன், முதல் பார்வையின் அடிப்படையில் மதிப்பெண் வழங்குங்கள். பின்னர் அதை மாற்ற வேண்டாம்.",
   bands: [
     "பந்தி முழுவதும் பார்வைக்கு மிகவும் அழகாகத் தோன்றுகிறது.",
     "பந்தி பொதுவாக அழகாகத் தோன்றுகிறது; சில சிறிய குறைகள் மட்டுமே காணப்படுகின்றன.",
@@ -495,7 +495,7 @@ export const OVERALL: ScoreQuestion = {
 export const OVERALL_EN: ScoreQuestion = {
   ...OVERALL,
   help:
-    "Look at the entire paragraph for about 10 seconds and give a score based on your first impression. Record this score before assessing the other criteria. Do not change it afterwards. Judge how visually pleasing the handwriting looks as a whole, not how easy it is to read.",
+    "• Look at the entire paragraph for about 10 seconds.\n• Assess the overall visual appeal of the handwriting, regardless of how easy it is to read.\n• Give a score based on your first impression before assessing the other criteria. Do not change this score afterwards.",
   low: "1 (lowest)",
   high: "10 (highest)",
   label: "Overall aesthetics",
@@ -513,7 +513,7 @@ export const LEGIBILITY: ScoreQuestion = {
   code: "L",
   label: "வாசிப்புத் தெளிவு",
   question: "மூலப் பந்தியைப் பார்க்காமல் இந்தக் கையெழுத்தை எவ்வளவு எளிதாக வாசிக்க முடிகிறது?",
-  help: "அழகிலிருந்து தனியாக, எழுத்துகளையும் சொற்களையும் எவ்வளவு எளிதாக வாசிக்க முடிகிறது. எழுதியுள்ளபடி உரை எவ்வளவு எளிதாக வாசிக்கப்படுகிறது என்பதை மதிப்பிடுங்கள்: உரை தெரிந்ததால் மட்டுமே வாசிக்க முடியும் எழுத்து வாசிப்புத் தெளிவைக் குறைக்கும்.",
+  help: "• கையெழுத்தின் அழகைக் கருத்தில் கொள்ளாமல், எழுத்துகளையும் சொற்களையும் எவ்வளவு எளிதாக வாசிக்க முடிகிறது என்பதை மதிப்பிடுங்கள்.\n• மூலப் பந்தி முன்பே தெரிந்திருப்பதால் மட்டுமே வாசிக்க முடியும் எழுத்துகளைத் தெளிவற்ற எழுத்துகளாகக் கருதுங்கள்.",
   bands: [
     "கையெழுத்து முழுவதும் தெளிவாக உள்ளது; எழுத்துகளையும் சொற்களையும் சரளமாக வாசிக்க முடிகிறது.",
     "கையெழுத்து பெரும்பாலும் தெளிவாக உள்ளது; சில எழுத்துகளையோ சொற்களையோ மீண்டும் வாசித்து உறுதிப்படுத்த வேண்டியுள்ளது.",
@@ -528,7 +528,7 @@ export const LEGIBILITY: ScoreQuestion = {
 export const LEGIBILITY_EN: ScoreQuestion = {
   ...LEGIBILITY,
   help:
-    "How easily the letters and words can be read, separately from beauty. Score how easily the text reads as written: a letter you can read only because you know the passage counts against legibility.",
+    "• Assess how easily the letters and words can be read as written, separately from beauty.\n• A letter you can read only because you know the passage counts against legibility.",
   low: "1 (hardest)",
   high: "10 (easiest)",
   label: "Legibility",
@@ -736,7 +736,7 @@ export const EXAMPLES: Record<
         src: "/rubric-examples/ta/c2-weak-side.webp",
         tone: "weak",
         label: "புள்ளி மெய்யெழுத்தின் நடுவுக்கு மேலே இல்லை",
-        labelEn: "புள்ளி off to the side, with a gap",
+        labelEn: "Pulli off to the side, with a gap",
         caption: "ர், ப் ஆகியவற்றின் புள்ளிகள் **வலப்புற மேல் பக்கமாக, இடைவெளியுடன்** இடப்பட்ட **சிறு கோடுகளாக** உள்ளன.",
         captionEn: "On ர் and ப், they are **short ticks** at the **upper right**.",
       },
@@ -771,11 +771,11 @@ export const EXAMPLES: Record<
         src: "/rubric-examples/ta/c3-weak-kombu-tall.webp",
         tone: "weak",
         label: "கொம்பு மெய்யெழுத்தைவிட மிக உயரம்",
-        labelEn: "கொம்பு too tall for its consonant",
+        labelEn: "Kombu too tall for its consonant",
         caption: "சென்று என்ற சொல்லில், செ-வின் கொம்பு **ச-வைவிட ஏறத்தாழ இரு மடங்கு** உயரம்.",
-        captionEn: "In சென்று, the கொம்பு of செ is **almost twice the height of ச**.",
+        captionEn: "In சென்று, the kombu of செ is **almost twice the height of ச**.",
       },
-      { src: "/rubric-examples/ta/c3-drawn-large.webp", small: true, tone: "weak", label: "மிகப் பெரிய புள்ளி", labelEn: "புள்ளி too large for its consonant" },
+      { src: "/rubric-examples/ta/c3-drawn-large.webp", small: true, tone: "weak", label: "மிகப் பெரிய புள்ளி", labelEn: "Pulli too large for its consonant" },
     ],
     note: "",
     noteEn: "",
