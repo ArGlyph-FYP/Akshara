@@ -197,6 +197,11 @@ export interface FormUi {
   breakBody: (rated: number) => string;
   breakContinue: string;
   breakLater: string;
+  /** Required break (lib/breaks.ts): title and text with the minutes, time left, and the line once it is over. */
+  longBreakTitle: (minutes: number) => string;
+  longBreakBody: (rated: number, minutes: number) => string;
+  longBreakLeft: (time: string) => string;
+  longBreakOver: string;
   /** Toast when unsent answers on this paragraph are brought back from this device. */
   draftRestored: string;
   /** "Save & continue later" in the page header, and its dialog. */
@@ -314,10 +319,16 @@ const SI: FormRubric = {
     breakBody: (n) => `ඔබ මේ වන විට ඡේද ${n}ක් ඇගයුවා. නැවුම් ඇසකින් බැලීමට, ඉදිරියට යාමට පෙර මිනිත්තු 5–10ක විවේකයක් ගන්න. ඔබ ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත.`,
     breakContinue: "ඇගයීම දිගටම කරන්න",
     breakLater: "පසුව දිගටම කරන්නම්",
+    // First draft: a native Sinhala reader must proofread these.
+    longBreakTitle: (m) => `මිනිත්තු ${m}ක විවේකයක් ගන්න`,
+    longBreakBody: (n, m) =>
+      `ඔබ ඡේද ${n}ක් ඇගයුවා. ඔබේ ඇගයීම් නිවැරදිව තබා ගැනීමට, ඉදිරියට යාමට පෙර අවම වශයෙන් මිනිත්තු ${m}ක විවේකයක් ගන්න. ඔබ ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත; ඔබට මෙම පිටුව වසා පසුව නැවත පැමිණිය හැක.`,
+    longBreakLeft: (t) => `ඉතිරි කාලය: ${t}`,
+    longBreakOver: "විවේකය අවසන්. ඔබට දැන් ඇගයීම දිගටම කළ හැක.",
     draftRestored: "මෙම ඡේදයට ඔබ කලින් දුන් පිළිතුරු නැවත ලබා දුන්නා.",
     // First draft: a native Sinhala reader must proofread these.
     saveExit: {
-      button: "සුරකා පසුව දිගටම කරන්න",
+      button: "Save and Continue Later",
       title: "ඔබේ ප්‍රගතිය සුරකා පිටවෙනවාද?",
       bodyLink:
         "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම බ්‍රවුසරයේ සුරැකේ. නැවත පැමිණීමට, මෙම උපාංගයේම එම සබැඳිය නැවත විවෘත කරන්න; ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
@@ -584,6 +595,12 @@ const TA: FormRubric = {
     breakBody: (n) => `நீங்கள் இதுவரை ${n} பந்திகளை மதிப்பிட்டுள்ளீர்கள். கண்களுக்கு ஓய்வு தர, தொடர்வதற்கு முன் 5–10 நிமிடங்கள் இடைவேளை எடுங்கள். நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன.`,
     breakContinue: "மதிப்பீட்டைத் தொடருங்கள்",
     breakLater: "பின்னர் தொடர்கிறேன்",
+    // First draft: a native Tamil reader must proofread these.
+    longBreakTitle: (m) => `${m} நிமிட ஓய்வு எடுங்கள்`,
+    longBreakBody: (n, m) =>
+      `நீங்கள் ${n} பந்திகளை மதிப்பிட்டுள்ளீர்கள். உங்கள் மதிப்பீடுகள் துல்லியமாக இருக்க, தொடர்வதற்கு முன் குறைந்தது ${m} நிமிடங்கள் ஓய்வு எடுங்கள். நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன; இந்தப் பக்கத்தை மூடிவிட்டுப் பின்னர் திரும்பி வரலாம்.`,
+    longBreakLeft: (t) => `மீதமுள்ள நேரம்: ${t}`,
+    longBreakOver: "ஓய்வு முடிந்தது. இப்போது மதிப்பீட்டைத் தொடரலாம்.",
     draftRestored: "இந்தப் பந்திக்கு நீங்கள் முன்பு அளித்த பதில்கள் மீட்டெடுக்கப்பட்டன.",
     // First draft: a native Tamil reader must proofread these.
     saveExit: {
@@ -690,6 +707,11 @@ const TA_EN: FormRubric = {
     breakBody: (n) => `You have rated ${n} paragraphs so far. Rest your eyes for 5–10 minutes before going on. Everything you submitted is saved.`,
     breakContinue: "Keep rating",
     breakLater: "Continue later",
+    longBreakTitle: (m) => `Take a ${m}-minute break`,
+    longBreakBody: (n, m) =>
+      `You have rated ${n} paragraphs. To keep your ratings reliable, rest for at least ${m} minutes before going on. Everything you submitted is saved; you can close this page and come back.`,
+    longBreakLeft: (t) => `Time left: ${t}`,
+    longBreakOver: "Your break is over. You can keep rating now.",
     draftRestored: "Your earlier answers on this paragraph were brought back.",
     saveExit: SAVE_EXIT_EN,
   },

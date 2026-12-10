@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CriterionGuidePanel, GuideExamples } from "@/components/CriterionGuidePanel";
 import { useSaveExitText } from "@/components/SaveExitButton";
+import { formatLeft, LONG_BREAK_EVERY, LONG_BREAK_MINUTES } from "@/lib/breaks";
 import { ImageAnnotator, FLAG_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
 import { ScoreButtons } from "@/components/ScoreButtons";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,9 @@ const toRegion = ({ uid, ...r }: Mark): Region => (void uid, r);
 
 /** A break prompt after every this many finished paragraphs (tired eyes drift; see the usability review). */
 export const BREAK_EVERY = 20;
+/** The short prompt isn't shown within this long after a required break ended. */
+const RECENT_REST_MS = 20 * 60 * 1000;
+const REST_END_KEY = "akshara.restEnded";
 
 /**
  * Answers on a paragraph that isn't submitted yet, kept in this browser so a refresh, a closed tab or "Save & continue
@@ -105,6 +109,8 @@ export function MainRatingForm(props: {
   total: number;
   /** Paragraphs this rater has finished in the study (for the break prompt). */
   rated: number;
+  /** End of the rater's required break (lib/breaks.ts), if one was set; the form waits while it runs. */
+  breakUntil: number | null;
   /** Open the instructions on arrival (first paragraph of a form, unless the rater just took the intro tour). */
   openHelp: boolean;
   next: { href: string; imageSrc: string | null };
@@ -186,8 +192,11 @@ export function MainRatingForm(props: {
   const [pause, setPause] = useState(false);
   useEffect(() => {
     if (props.rated === 0 || props.rated % BREAK_EVERY !== 0) return;
+    // Not straight after (or during) a required break.
+    if ((props.breakUntil ?? 0) > Date.now() - RECENT_REST_MS) return;
     try {
       if (localStorage.getItem(breakKey) === String(props.rated)) return;
+      if (Number(localStorage.getItem(REST_END_KEY)) > Date.now() - RECENT_REST_MS) return;
     } catch {}
     setHelp(false);
     setPause(true);
@@ -202,6 +211,36 @@ export function MainRatingForm(props: {
     breakSeen();
     setPause(false);
     // The time in the prompt (or on the break) isn't time spent on this paragraph.
+    started.current = Date.now() - elapsedBefore.current;
+  };
+
+  // Required break: set by the server after every LONG_BREAK_EVERY ratings. Shown on arrival while it runs, or
+  // right after the rating that started it; it can't be closed until the time is up.
+  const [restUntil, setRestUntil] = useState<number | null>(props.breakUntil);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (restUntil === null) return;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [restUntil]);
+  // On arrival: a break that has already ended needs no dialog; during one, the instructions wait.
+  useEffect(() => {
+    if (props.breakUntil === null) return;
+    if (props.breakUntil <= Date.now()) setRestUntil(null);
+    else setHelp(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const resting = restUntil !== null;
+  const restOver = resting && now >= restUntil;
+  const endRest = () => {
+    try {
+      localStorage.setItem(REST_END_KEY, String(Date.now()));
+    } catch {}
+    setRestUntil(null);
+    // This paragraph was sent before the break: go on to the next one.
+    if (submitted.current) return next();
+    setBusy(false);
     started.current = Date.now() - elapsedBefore.current;
   };
 
@@ -448,6 +487,8 @@ export function MainRatingForm(props: {
       durationMs: Date.now() - started.current,
     });
     if (res.error) {
+      // Refused because a required break is running: show it; the answers stay on this device for afterwards.
+      if (res.breakUntil) return setRestUntil(res.breakUntil);
       setBusy(false);
       return setError(res.error);
     }
@@ -455,6 +496,8 @@ export function MainRatingForm(props: {
     try {
       localStorage.removeItem(draftKey);
     } catch {}
+    // This rating completed a block: rest first (the form stays disabled until the break is over).
+    if (res.breakUntil) return setRestUntil(res.breakUntil);
     next();
   }
 
@@ -866,6 +909,31 @@ export function MainRatingForm(props: {
               </Link>
             </Button>
             <Button onClick={endBreak}>{ui.breakContinue}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={resting}>
+        <DialogContent
+          className="sm:max-w-md"
+          showCloseButton={false}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+        >
+          <DialogHeader>
+            <DialogTitle>{ui.longBreakTitle(LONG_BREAK_MINUTES)}</DialogTitle>
+            <DialogDescription className="leading-relaxed">{ui.longBreakBody(LONG_BREAK_EVERY, LONG_BREAK_MINUTES)}</DialogDescription>
+          </DialogHeader>
+          <p role="timer" aria-live="off" className="rounded-lg bg-muted/60 p-3 text-center text-base font-medium tabular-nums">
+            {restOver ? ui.longBreakOver : ui.longBreakLeft(formatLeft((restUntil ?? now) - now))}
+          </p>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/rate">{ui.breakLater}</Link>
+            </Button>
+            <Button onClick={endRest} disabled={!restOver}>
+              {ui.breakContinue}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
