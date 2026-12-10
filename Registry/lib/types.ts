@@ -53,8 +53,10 @@ export interface UserDoc {
   /** Main study: whether the rater took the short tour before rating, or skipped it. */
   training?: "done" | "skipped" | null;
   consentedAt?: number | null;
-  /** Ratings submitted since the last required break (see lib/breaks.ts). */
+  /** Ratings submitted since the last break, required or taken by leaving for long enough (see lib/breaks.ts). */
   ratedSinceBreak?: number;
+  /** When this rater last submitted a rating (ms), to tell a pause long enough to count as the break. */
+  lastRatedAt?: number | null;
   /** End of the current required break (ms); no rating is accepted before it. */
   breakUntil?: number | null;
 }

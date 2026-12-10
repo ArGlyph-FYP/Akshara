@@ -45,7 +45,6 @@ const toRegion = ({ uid, ...r }: Mark): Region => (void uid, r);
 export const BREAK_EVERY = 20;
 /** The short prompt isn't shown within this long after a required break ended. */
 const RECENT_REST_MS = 20 * 60 * 1000;
-const REST_END_KEY = "akshara.restEnded";
 
 /**
  * Answers on a paragraph that isn't submitted yet, kept in this browser so a refresh, a closed tab or "Save & continue
@@ -192,11 +191,10 @@ export function MainRatingForm(props: {
   const [pause, setPause] = useState(false);
   useEffect(() => {
     if (props.rated === 0 || props.rated % BREAK_EVERY !== 0) return;
-    // Not straight after (or during) a required break.
+    // Not straight after (or during) a required break: from this rater's own record, not the shared device.
     if ((props.breakUntil ?? 0) > Date.now() - RECENT_REST_MS) return;
     try {
       if (localStorage.getItem(breakKey) === String(props.rated)) return;
-      if (Number(localStorage.getItem(REST_END_KEY)) > Date.now() - RECENT_REST_MS) return;
     } catch {}
     setHelp(false);
     setPause(true);
@@ -234,9 +232,6 @@ export function MainRatingForm(props: {
   const resting = restUntil !== null;
   const restOver = resting && now >= restUntil;
   const endRest = () => {
-    try {
-      localStorage.setItem(REST_END_KEY, String(Date.now()));
-    } catch {}
     setRestUntil(null);
     // This paragraph was sent before the break: go on to the next one.
     if (submitted.current) return next();
