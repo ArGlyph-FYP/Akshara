@@ -96,11 +96,12 @@ const ratingsBy = (uid: string) => store.ratings.filter((x) => x.raterId === uid
 
 describe("afterRating / breakRunning", () => {
   it("counts up and starts a break on the LONG_BREAK_EVERY-th rating", () => {
-    expect(afterRating({}, NOW)).toEqual({ update: { ratedSinceBreak: 1, lastRatedAt: NOW }, breakUntil: null });
+    expect(afterRating({}, NOW)).toEqual({ update: { ratedSinceBreak: 1, lastRatedAt: NOW }, breakUntil: null, sinceBreak: 1 });
     expect(afterRating({ ratedSinceBreak: LONG_BREAK_EVERY - 2 }, NOW).breakUntil).toBeNull();
     expect(afterRating({ ratedSinceBreak: LONG_BREAK_EVERY - 1 }, NOW)).toEqual({
       update: { ratedSinceBreak: 0, lastRatedAt: NOW, breakUntil: NOW + LONG_BREAK_MS },
       breakUntil: NOW + LONG_BREAK_MS,
+      sinceBreak: LONG_BREAK_EVERY,
     });
   });
 
@@ -109,6 +110,7 @@ describe("afterRating / breakRunning", () => {
     expect(afterRating({ ...at49, lastRatedAt: NOW - LONG_BREAK_MS }, NOW)).toEqual({
       update: { ratedSinceBreak: 1, lastRatedAt: NOW },
       breakUntil: null,
+      sinceBreak: 1,
     });
     // A shorter pause doesn't count as the break.
     expect(afterRating({ ...at49, lastRatedAt: NOW - LONG_BREAK_MS + 1 }, NOW).breakUntil).toBe(NOW + LONG_BREAK_MS);
@@ -202,6 +204,24 @@ describe("submitRating: required break is per rater", () => {
     vi.setSystemTime(NOW + 10 * 60 * 1000);
     for (let i = 0; i < 9; i++) expect((await rate(a)).breakUntil).toBeNull();
     expect((await rate(a)).breakUntil).toBe(NOW + 10 * 60 * 1000 + LONG_BREAK_MS);
+  });
+
+  it("returns each rater's own count since their break, for the short prompt", async () => {
+    const a = rater("A", 30);
+    const b = rater("B", 30);
+    for (let i = 1; i <= 20; i++) expect((await rate(a)).sinceBreak).toBe(i);
+    expect((await rate(b)).sinceBreak).toBe(1);
+    expect((await rate(a)).sinceBreak).toBe(21);
+  });
+
+  it("an item already saved says so, without counting it again", async () => {
+    const a = rater("A", 5);
+    await rate(a);
+    store.current = "A";
+    const again = await submitRating({ assignmentId: "A-1", overall: null, unscorable: true, unscorableReason: "test", durationMs: 1 });
+    expect(again).toMatchObject({ alreadyDone: true, breakUntil: null });
+    expect(ratingsBy("A")).toBe(1);
+    expect(user("A").ratedSinceBreak).toBe(1);
   });
 
   it("one minute short of the break still refuses", async () => {

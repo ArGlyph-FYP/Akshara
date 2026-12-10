@@ -202,6 +202,8 @@ export interface FormUi {
   longBreakBody: (rated: number, minutes: number) => string;
   longBreakLeft: (time: string) => string;
   longBreakOver: string;
+  /** The answers couldn't be sent (no connection, or the site was updated): try again. */
+  sendFailed: string;
   /** Toast when unsent answers on this paragraph are brought back from this device. */
   draftRestored: string;
   /** "Save & continue later" in the page header, and its dialog. */
@@ -325,6 +327,7 @@ const SI: FormRubric = {
       `ඔබ ඡේද ${n}ක් ඇගයුවා. ඔබේ ඇගයීම් නිවැරදිව තබා ගැනීමට, ඉදිරියට යාමට පෙර අවම වශයෙන් මිනිත්තු ${m}ක විවේකයක් ගන්න. ඔබ ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත; ඔබට මෙම පිටුව වසා පසුව නැවත පැමිණිය හැක.`,
     longBreakLeft: (t) => `ඉතිරි කාලය: ${t}`,
     longBreakOver: "විවේකය අවසන්. ඔබට දැන් ඇගයීම දිගටම කළ හැක.",
+    sendFailed: "පිළිතුරු යැවීමට නොහැකි විය. ඔබේ පිළිතුරු සුරැකී ඇත; අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න. දිගටම සිදුවේ නම්, පිටුව refresh කරන්න.",
     draftRestored: "මෙම ඡේදයට ඔබ කලින් දුන් පිළිතුරු නැවත ලබා දුන්නා.",
     // First draft: a native Sinhala reader must proofread these.
     saveExit: {
@@ -601,6 +604,7 @@ const TA: FormRubric = {
       `நீங்கள் ${n} பந்திகளை மதிப்பிட்டுள்ளீர்கள். உங்கள் மதிப்பீடுகள் துல்லியமாக இருக்க, தொடர்வதற்கு முன் குறைந்தது ${m} நிமிடங்கள் ஓய்வு எடுங்கள். நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன; இந்தப் பக்கத்தை மூடிவிட்டுப் பின்னர் திரும்பி வரலாம்.`,
     longBreakLeft: (t) => `மீதமுள்ள நேரம்: ${t}`,
     longBreakOver: "ஓய்வு முடிந்தது. இப்போது மதிப்பீட்டைத் தொடரலாம்.",
+    sendFailed: "பதில்களை அனுப்ப முடியவில்லை. உங்கள் பதில்கள் சேமிக்கப்பட்டுள்ளன; இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள். தொடர்ந்து நடந்தால், பக்கத்தை refresh செய்யுங்கள்.",
     draftRestored: "இந்தப் பந்திக்கு நீங்கள் முன்பு அளித்த பதில்கள் மீட்டெடுக்கப்பட்டன.",
     // First draft: a native Tamil reader must proofread these.
     saveExit: {
@@ -712,6 +716,7 @@ const TA_EN: FormRubric = {
       `You have rated ${n} paragraphs. To keep your ratings reliable, rest for at least ${m} minutes before going on. Everything you submitted is saved; you can close this page and come back.`,
     longBreakLeft: (t) => `Time left: ${t}`,
     longBreakOver: "Your break is over. You can keep rating now.",
+    sendFailed: "Your answers couldn't be sent. They are kept on this device; check your connection and try again. If it keeps happening, refresh the page.",
     draftRestored: "Your earlier answers on this paragraph were brought back.",
     saveExit: SAVE_EXIT_EN,
   },

@@ -182,8 +182,6 @@ export interface Study {
   publicOpen?: boolean;
   /** Samples each public reader gets (null = all of the study's samples). Least-covered samples go first. */
   perReader?: number | null;
-  /** Main study: share (%) of each reader's items shown again later, blinded, for rater-consistency checks. */
-  repeatPct?: number | null;
   /** Main study: ratings each sample should reach (shown to admins). */
   targetPerSample?: number | null;
   /** Main study: a sample stops being handed out once it has this many ratings (null = no cap). */

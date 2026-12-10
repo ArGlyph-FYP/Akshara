@@ -132,7 +132,7 @@ async function main() {
       script, type: "rubric", title: `${script === "si" ? "Sinhala" : "Tamil"} main study (demo)`, instructions: "",
       sampleIds: samples.map((s) => s.id), open: true, overallScale: MAIN_SCALE, legibilityScale: MAIN_SCALE,
       rubricVersion: RUBRIC_VERSIONS[script], publicToken: `demo-${script}-main`, publicOpen: true,
-      perReader: MAIN_DEFAULTS.formSize, repeatPct: 10,
+      perReader: MAIN_DEFAULTS.formSize,
       targetPerSample: MAIN_DEFAULTS.targetPerSample, maxPerSample: MAIN_DEFAULTS.maxPerSample, createdAt: Date.now(),
     };
     await db.collection("studies").doc(id).set(study);
@@ -142,7 +142,7 @@ async function main() {
       const now = Date.now();
       const planned = planBatch({
         samples, readerId, existing: assignments, batchSize: MAIN_DEFAULTS.formSize,
-        maxPerSample: MAIN_DEFAULTS.maxPerSample, seed: `${id}:${readerId}`, repeatFraction: 0.1, now,
+        maxPerSample: MAIN_DEFAULTS.maxPerSample, seed: `${id}:${readerId}`, now,
       });
       assignments.push(...planned.map((a) => ({ ...a, studyId: id, script, status: "pending" as const, createdAt: now })));
     }
@@ -160,7 +160,7 @@ async function main() {
   await db.collection("studies").doc(newId()).set({
     script: "si", type: "rubric", access: "accounts", raterIds: [nimal], title: "Sinhala main study, rater logins (demo)", instructions: "",
     sampleIds: siMain.map((s) => s.id), open: true, overallScale: { min: 1, max: 10 }, legibilityScale: { min: 1, max: 10 }, rubricVersion: RUBRIC_VERSIONS.si,
-    publicToken: "demo-si-raters", publicOpen: true, perReader: 10, repeatPct: 10, createdAt: Date.now() + 2,
+    publicToken: "demo-si-raters", publicOpen: true, perReader: 10, createdAt: Date.now() + 2,
   } satisfies Omit<Study, "id">);
 
   console.log(`✓ Seeded. Admin: admin@akshara.test (uid ${adminUid}); raters: rater1..3.si@akshara.test, rater1.ta@akshara.test`);

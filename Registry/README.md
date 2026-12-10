@@ -81,7 +81,7 @@ The rating pages use composite indexes from `firestore.indexes.json` (deploy the
    - **Forms (2 paragraphs)** tab: drop the scanner's PDFs (every page is one form) or JPEG/PNG scans. The browser finds the two handwritten paragraphs (the blank line between them) and shows the zoomed code box; type the code (`S001`, `1` or `SI-001`), drag the boxes if needed, and upload. Each form becomes two samples, `SI-001-1` and `SI-001-2`; the full page is kept too (open it from the sample's side panel).
    - **Single images** tab: one sample per file, named `SI-001.jpg`, `TA-014_p2.png`… (others: type the code). A thumbnail is made in the browser.
 3. **Dataset:** click a scan to check it (approve / reject) or make it a calibration anchor. Filter by *not rated / in progress / fully rated*, phase, check status or study.
-4. **Main study:** create a survey, choose its dataset, then use all available samples or select individual scans. You can also select scans inside a dataset and use **Add to study** to carry that selection into a new survey. For public links, set form size (10), target and max ratings per sample, and blinded repeats. For rater logins, each added rater gets every sample. Create the survey and share its link.
+4. **Main study:** create a survey, choose its dataset, then use all available samples or select individual scans. You can also select scans inside a dataset and use **Add to study** to carry that selection into a new survey. For public links, set form size (10) and target and max ratings per sample. Every sample goes to a reader at most once (no blinded repeats). For rater logins, each added rater gets every sample. Create the survey and share its link.
 5. **Study page:** status (open / no new readers / closed), readers with their details and progress, samples with response counts, every response with its boxes on the scan, CSV download. Remove a reader to delete spam or test responses.
 6. **Dataset → Export:** labels-only or public ZIP; for the full image set run `npm run export:prod -- --out ../data/akshara`.
 
@@ -98,7 +98,7 @@ studies.json           every study: type, scales, rubric version
 images/                {sample_id}.jpg|png
 ```
 
-Group cross-validation folds by `writer_id`. Use `kind=repeat` rows for intra-rater reliability. Leave `kind=anchor` out of training labels.
+Group cross-validation folds by `writer_id`. New studies have only `kind=normal` rows; `kind=repeat` and `kind=anchor` come from older studies only. Leave both out of training labels.
 
 ## Development
 
@@ -111,10 +111,10 @@ npm run build
 
 | Path | Purpose |
 |---|---|
-| `lib/assign.ts` | Assignment planner: anchors first, balanced coverage, blinded repeats |
+| `lib/assign.ts` | Assignment planner: balanced coverage, least-covered samples first |
 | `lib/export.ts` | Dataset builder (pure functions, unit tested) |
 | `lib/auth.ts`, `lib/data.ts` | Session and role checks, Firestore access |
 | `app/admin/dataset`, `app/admin/main`, `app/admin/raters` | Dataset, main-study surveys and rater management; survey screens live in `app/admin/_study` |
 | `components/admin/SampleBrowser.tsx` | Shared filter bar + infinite-scroll sample grid (Dataset and study picker) |
 | `app/rate/*` | Reader home and main-study rating forms |
-| `app/sin/survey/[id]`, `app/tam/survey/[id]`, `app/_survey`, `app/api/public-join` | Survey-link sign-up (`/join/[token]` redirects here); `lib/assign.ts` uses `planBatch` for least-covered samples and blinded repeats |
+| `app/sin/survey/[id]`, `app/tam/survey/[id]`, `app/_survey`, `app/api/public-join` | Survey-link sign-up (`/join/[token]` redirects here); `lib/assign.ts` uses `planBatch` for least-covered samples |

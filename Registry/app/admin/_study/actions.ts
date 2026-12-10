@@ -39,11 +39,6 @@ function cleanPerSample(v: unknown): number | null {
   return v !== null && v !== "" && v !== undefined && Number.isFinite(n) && n > 0 ? Math.min(n, 50) : null;
 }
 
-function cleanRepeatPct(v: unknown): number {
-  const n = Math.round(Number(v));
-  return Number.isFinite(n) ? Math.min(50, Math.max(0, n)) : 0;
-}
-
 /** Usable samples of one dataset (withdrawn and rejected scans are never handed out). */
 async function usableSamples(script: Script, datasetId: string, ids: string[] | null) {
   const wanted = ids === null ? null : new Set(ids);
@@ -85,7 +80,6 @@ export async function startStudy(input: {
   /** "all" selects every usable sample in the chosen dataset at creation time. */
   sampleMode?: StudySampleMode;
   perReader: number | null;
-  repeatPct: number;
   /** Main study only. */
   targetPerSample?: number | null;
   maxPerSample?: number | null;
@@ -120,7 +114,6 @@ export async function startStudy(input: {
       publicToken: newPublicToken(),
       publicOpen: true,
       perReader: cleanPerReader(input.perReader) ?? MAIN_DEFAULTS.formSize,
-      repeatPct: cleanRepeatPct(input.repeatPct),
       targetPerSample: cleanPerSample(input.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample,
       maxPerSample: input.maxPerSample === undefined ? MAIN_DEFAULTS.maxPerSample : cleanPerSample(input.maxPerSample),
       createdAt: Date.now(),
@@ -155,7 +148,6 @@ export async function updateStudy(
     title?: string;
     instructions?: string;
     perReader?: number | null;
-    repeatPct?: number;
     targetPerSample?: number | null;
     maxPerSample?: number | null;
   },
@@ -170,7 +162,6 @@ export async function updateStudy(
       upd.title = t;
     }
     if (patch.instructions !== undefined) upd.instructions = patch.instructions.slice(0, 4000);
-    if (patch.repeatPct !== undefined) upd.repeatPct = cleanRepeatPct(patch.repeatPct);
     if (patch.perReader !== undefined) upd.perReader = cleanPerReader(patch.perReader) ?? MAIN_DEFAULTS.formSize;
     if (patch.targetPerSample !== undefined) upd.targetPerSample = cleanPerSample(patch.targetPerSample) ?? MAIN_DEFAULTS.targetPerSample;
     if (patch.maxPerSample !== undefined) upd.maxPerSample = cleanPerSample(patch.maxPerSample);
