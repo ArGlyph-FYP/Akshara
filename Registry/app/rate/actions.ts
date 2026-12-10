@@ -2,7 +2,7 @@
 
 import { run } from "@/lib/action";
 import { assertStaff } from "@/lib/auth";
-import { LONG_BREAK_EVERY, LONG_BREAK_MS } from "@/lib/breaks";
+import { afterRating, breakRunning } from "@/lib/breaks";
 import { newId } from "@/lib/codes";
 import { col, criteriaFor, db, getStudy } from "@/lib/data";
 import { assignNextBatch } from "@/lib/public";
@@ -34,9 +34,13 @@ const clampBox = (g: Region) => ({ x: clamp(g.x), y: clamp(g.y), w: clamp(g.w), 
 /**
  * Saves one main-study rating and marks the queue item done. `breakUntil` is set when the rater must now rest
  * (this rating completed a block of LONG_BREAK_EVERY), or when the rating was refused because a break is running.
+ * `sinceBreak` is the rater's count since their last break, for the short prompt; `alreadyDone` means the item was
+ * saved (or skipped) before, so the form can simply move on.
  */
 export async function submitRating(input: RatingInput) {
   let breakUntil: number | null = null;
+  let sinceBreak: number | null = null;
+  let alreadyDone = false;
   const res = await run(async () => {
     // The rater waits on this before the next item opens, so database round trips are kept to three:
     // session + item together, the study, then one write.
@@ -44,10 +48,15 @@ export async function submitRating(input: RatingInput) {
     const [s, snap] = await Promise.all([assertStaff(), ref.get()]);
     const a = snap.data() as Omit<Assignment, "id"> | undefined;
     if (!a || a.raterId !== s.uid) throw new Error("This item isn't assigned to you");
-    if (a.status !== "pending") throw new Error("Already submitted");
+    if (a.status !== "pending") {
+      alreadyDone = true;
+      throw new Error("Already submitted");
+    }
+    // The break lives on this rater's own user record (s.uid), so it never affects anyone else.
     const now = Date.now();
-    if ((s.user.breakUntil ?? 0) > now) {
-      breakUntil = s.user.breakUntil!;
+    const running = breakRunning(s.user, now);
+    if (running) {
+      breakUntil = running;
       throw new Error("Please finish your break before rating the next paragraph");
     }
     const study = await getStudy(a.studyId);
@@ -138,22 +147,23 @@ export async function submitRating(input: RatingInput) {
     batch.create(col.ratings().doc(newId()), rating);
     batch.update(ref, { status: "done" }, { lastUpdateTime: snap.updateTime! });
     // Count toward the required break; the session already holds the user record, so this costs no extra read.
-    const since = (s.user.ratedSinceBreak ?? 0) + 1;
-    const due = since >= LONG_BREAK_EVERY ? now + LONG_BREAK_MS : null;
-    batch.update(col.users().doc(s.uid), due ? { ratedSinceBreak: 0, breakUntil: due } : { ratedSinceBreak: since });
+    const counted = afterRating(s.user, now);
+    batch.update(col.users().doc(s.uid), { ...counted.update });
     try {
       await batch.commit();
     } catch (e) {
       const code = (e as { code?: number }).code;
       if (code !== 9 /* FAILED_PRECONDITION */ && code !== 5 /* NOT_FOUND */) throw e;
       const fresh = (await ref.get()).data();
+      alreadyDone = !!fresh;
       throw new Error(fresh ? "Already submitted" : "This item was removed by the research team");
     }
-    breakUntil = due;
+    breakUntil = counted.breakUntil;
+    sinceBreak = counted.sinceBreak;
     // No revalidatePath here: the form moves on to the next item itself.
   });
   // run() never returns null; spreading keeps the return type non-null for the forms.
-  return { ...res, breakUntil };
+  return { ...res, breakUntil, sinceBreak, alreadyDone };
 }
 
 /** Records whether the rater took the short tour or skipped it (kept for analysis). */

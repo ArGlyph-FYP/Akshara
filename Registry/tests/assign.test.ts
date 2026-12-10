@@ -18,7 +18,6 @@ describe("planAssignments", () => {
       raterIds: raters,
       existing: [],
       ratersPerSample: 3,
-      repeatFraction: 0,
       seed: "t",
     });
     expect(warnings).toEqual([]);
@@ -34,33 +33,17 @@ describe("planAssignments", () => {
       raterIds: raters,
       existing: [],
       ratersPerSample: 3,
-      repeatFraction: 0,
       seed: "t",
     });
     const counts = [...byRater(assignments).values()].map((l) => l.length);
     expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
   });
 
-  it("adds the requested share of repeats, later in the queue and never adjacent", () => {
-    const { assignments } = planAssignments({
-      samples: samples(80),
-      raterIds: raters,
-      existing: [],
-      ratersPerSample: 3,
-      repeatFraction: 0.1,
-      seed: "x",
-      minRepeatGap: 5,
-    });
+  it("plans no repeats, and positions are contiguous", () => {
+    const { assignments } = planAssignments({ samples: samples(80), raterIds: raters, existing: [], ratersPerSample: 3, seed: "x" });
+    expect(assignments.every((a) => a.kind === "normal")).toBe(true);
     for (const list of byRater(assignments).values()) {
-      const normals = list.filter((a) => a.kind === "normal");
-      const repeats = list.filter((a) => a.kind === "repeat");
-      expect(repeats.length).toBe(Math.round(normals.length * 0.1));
-      for (const r of repeats) {
-        const orig = list.findIndex((a) => a.sampleId === r.sampleId && a.kind === "normal");
-        const rep = list.indexOf(r);
-        expect(rep - orig).toBeGreaterThan(5);
-      }
-      // positions are contiguous
+      expect(new Set(list.map((a) => a.sampleId)).size).toBe(list.length);
       list.forEach((a, i) => expect(a.position).toBe(i));
     }
   });
@@ -71,7 +54,6 @@ describe("planAssignments", () => {
       raterIds: raters,
       existing: [],
       ratersPerSample: 2,
-      repeatFraction: 0,
       seed: "a",
     });
     const again = planAssignments({
@@ -79,7 +61,6 @@ describe("planAssignments", () => {
       raterIds: raters,
       existing: first.assignments,
       ratersPerSample: 2,
-      repeatFraction: 0,
       seed: "b",
     });
     expect(new Set(again.assignments.map((a) => a.sampleId))).toEqual(new Set(["s10", "s11"]));
@@ -96,7 +77,6 @@ describe("planAssignments", () => {
       raterIds: ["r1", "r2"],
       existing: [],
       ratersPerSample: 3,
-      repeatFraction: 0,
       seed: "t",
     });
     expect(assignments).toHaveLength(10);
@@ -105,7 +85,7 @@ describe("planAssignments", () => {
 
   it("is deterministic for a seed", () => {
     const run = () =>
-      planAssignments({ samples: samples(30), raterIds: raters, existing: [], ratersPerSample: 3, repeatFraction: 0.2, seed: "same" });
+      planAssignments({ samples: samples(30), raterIds: raters, existing: [], ratersPerSample: 3, seed: "same" });
     expect(run()).toEqual(run());
   });
 });

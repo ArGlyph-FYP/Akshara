@@ -55,7 +55,7 @@ export async function assignNextBatch(study: Study, uid: string): Promise<number
 }
 
 /**
- * Main study: how many paragraphs the reader's next form would have (repeats included, as the form counts them),
+ * Main study: how many paragraphs the reader's next form would have,
  * without handing it out. 0 when every sample is full or they have rated them all.
  */
 export async function nextBatchCount(study: Study, uid: string): Promise<number> {
@@ -86,7 +86,6 @@ async function planNextBatch(study: Study, uid: string): Promise<{ open: number;
     batchSize: formSize(study),
     maxPerSample: maxPerSample(study),
     seed: `${study.id}:${uid}:${existing.filter((a) => a.raterId === uid).length}`,
-    repeatFraction: (study.repeatPct ?? 0) / 100,
     now: Date.now(),
   });
   return { open: 0, planned };
@@ -94,7 +93,7 @@ async function planNextBatch(study: Study, uid: string): Promise<{ open: number;
 
 /**
  * Accounts study: gives a rater every usable sample of the study they don't have yet, in one queue
- * (main study: text 1 block, then text 2 block, with blinded repeats). Safe to call again, e.g. after samples are added:
+ * (main study: text 1 block, then text 2 block). Safe to call again, e.g. after samples are added:
  * only the missing ones are appended after what they have. Returns how many items they now have still to rate.
  */
 export async function assignAllSamples(study: Study, uid: string): Promise<number> {
@@ -113,7 +112,6 @@ export async function assignAllSamples(study: Study, uid: string): Promise<numbe
     batchSize: missing.length,
     maxPerSample: null, // every rater rates every sample
     seed,
-    repeatFraction: (study.repeatPct ?? 0) / 100,
     now: Date.now(),
   });
   await writeItems(study, uid, planned);

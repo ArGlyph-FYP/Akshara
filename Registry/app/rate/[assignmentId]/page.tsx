@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireRater } from "@/lib/auth";
 import { col, criteriaFor, getSamplesByIds, getStudy } from "@/lib/data";
-import { itemContext, ratedCount } from "@/lib/queue";
+import { itemContext } from "@/lib/queue";
 import type { Assignment } from "@/lib/types";
 import { MainRatingForm } from "./MainRatingForm";
 import { RatingForm } from "./RatingForm";
@@ -58,8 +58,6 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
         script={study.script}
         block={block}
         blockChanged={blockChanged}
-        // Everything this rater has finished in the study, for the break prompt every few paragraphs.
-        rated={await ratedCount(s.uid, study.id)}
         // A required break still running (or just ended), from the rater's own record: no extra read.
         breakUntil={s.user.breakUntil ?? null}
         // Raters who took the intro tour have just read the instructions: don't open them again.

@@ -88,7 +88,7 @@ async function add(yes: boolean, total: number) {
     script: "si", type: "rubric", title: "TEST – Sinhala main study (copied samples)",
     instructions: "", sampleIds: [...real.map((s) => s.id), ...newIds], open: true,
     overallScale: MAIN_SCALE, legibilityScale: MAIN_SCALE, rubricVersion: rubricVersionFor("si"),
-    publicToken: newPublicToken(), publicOpen: true, perReader: MAIN_DEFAULTS.formSize, repeatPct: 10,
+    publicToken: newPublicToken(), publicOpen: true, perReader: MAIN_DEFAULTS.formSize,
     targetPerSample: MAIN_DEFAULTS.targetPerSample, maxPerSample: MAIN_DEFAULTS.maxPerSample,
     createdAt: now, testData: true,
   };
