@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CriterionGuidePanel } from "@/components/CriterionGuidePanel";
+import { CriterionGuidePanel, GuideExamples } from "@/components/CriterionGuidePanel";
 import { useSaveExitText } from "@/components/SaveExitButton";
 import { ImageAnnotator, FLAG_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
 import { ScoreButtons } from "@/components/ScoreButtons";
@@ -745,8 +745,9 @@ export function MainRatingForm(props: {
                 </Button>
               )}
             </div>
-            {/* Kept out of the instructions dialog so it stays short; open it here whenever a problem is hard to place. */}
-            {R.choices && <ProblemTable choices={R.choices} />}
+            {/* Kept out of the instructions dialog so it stays short; open it here whenever a problem is hard to place.
+                A form with a "Rubric" dialog (Sinhala) shows it there instead. */}
+            {R.choices && !R.overview && <ProblemTable choices={R.choices} />}
             {criteria.map((c) => {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
@@ -1014,43 +1015,94 @@ function ScoreQuestion(props: {
   );
 }
 
-/** The whole rubric on one screen: one plain line per question (form order), then the answer scales. */
+/** The help dialog's short groups: a coloured card with a code badge, a title and one to three points each, plus the language switch. */
+/**
+ * The whole rubric (Sinhala "Rubric" button): one plain line per question in form order; tap a question to see its
+ * how-to lines, example crops and options. Then the answer scales and the problem-to-criterion table, which is no
+ * longer shown above the questions on a form that has this dialog.
+ */
 function OverviewDialog(props: { open: boolean; onOpenChange: (v: boolean) => void; overview: RubricOverview; showCodes: boolean }) {
+  const R = useContext(RubricCtx);
   const o = props.overview;
+  const ch = R.choices;
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="shrink-0 border-b px-4 pt-4 pr-12 pb-3">
           <DialogTitle>{o.title}</DialogTitle>
           <DialogDescription>{o.intro}</DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 text-sm">
-          <ul className="divide-y rounded-lg border">
-            {o.rows.map((r) => (
-              <li key={r.code} className="flex gap-3 px-3 py-2">
-                {props.showCodes && <span className="w-9 shrink-0 font-mono text-xs leading-6 text-muted-foreground">{r.code}</span>}
-                <div className="min-w-0">
-                  <p className="font-semibold">{r.label}</p>
-                  <p className="text-xs leading-relaxed text-muted-foreground">{r.line}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {o.scales.map((s) => (
-              <div key={s.title} className="rounded-lg bg-muted/60 p-2.5 text-xs">
-                <p className="mb-1.5 font-semibold">{s.title}</p>
-                <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
-                  {s.items.map((it) => (
-                    <div key={it.name} className="contents">
-                      <span className="font-medium tabular-nums">{it.name}</span>
-                      <span>{it.line}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="divide-y rounded-lg border">
+            {o.rows.map((r) => {
+              const key = r.code.toLowerCase();
+              const options = ch ? ch.options(key) : [];
+              const guide = ch?.guide?.get(key) ?? null;
+              const head = (
+                <>
+                  {props.showCodes && <span className="w-9 shrink-0 font-mono text-xs leading-6 text-muted-foreground">{r.code}</span>}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{r.label}</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{r.line}</p>
+                  </div>
+                </>
+              );
+              if (!options.length && !guide) {
+                return (
+                  <div key={r.code} className="flex gap-3 px-3 py-2">
+                    {head}
+                  </div>
+                );
+              }
+              return (
+                <details key={r.code} className="group">
+                  <summary className="flex cursor-pointer list-none gap-3 px-3 py-2 hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
+                    {head}
+                    <ChevronDown className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="space-y-3 border-t bg-muted/20 px-3 py-3 text-xs leading-relaxed">
+                    {guide?.howTo && guide.howTo.length > 0 && (
+                      <ul className="list-disc space-y-1 pl-5">
+                        {guide.howTo.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {guide && guide.examples.length > 0 && ch?.guide && <GuideExamples examples={guide.examples} ui={ch.guide.ui} />}
+                    {options.length > 0 && (
+                      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-card p-2.5">
+                        {options.map((op) => (
+                          <div key={op.value} className="contents">
+                            <dt className="font-medium whitespace-nowrap">{op.name}</dt>
+                            <dd>{op.description}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                </details>
+              );
+            })}
           </div>
+          <div>
+            <p className="mb-1.5 font-semibold">{o.scalesTitle}</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {o.scales.map((s) => (
+                <div key={s.title} className="rounded-lg bg-muted/60 p-2.5 text-xs">
+                  <p className="mb-1.5 font-semibold">{s.title}</p>
+                  <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
+                    {s.items.map((it) => (
+                      <div key={it.name} className="contents">
+                        <span className="font-medium tabular-nums">{it.name}</span>
+                        <span>{it.line}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {ch && <ProblemTable choices={ch} open />}
           <p className="text-xs text-muted-foreground">{o.note}</p>
         </div>
         <DialogFooter className="mx-0 mb-0 shrink-0">
@@ -1502,10 +1554,10 @@ function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
   );
 }
 
-function ProblemTable({ choices }: { choices: ChoiceRubric }) {
+function ProblemTable({ choices, open }: { choices: ChoiceRubric; open?: boolean }) {
   const { showCodes } = useContext(RubricCtx);
   return (
-    <details className="group rounded-lg border bg-muted/30 px-3 py-2 text-sm">
+    <details open={open} className="group rounded-lg border bg-muted/30 px-3 py-2 text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
         <Info className="size-4 shrink-0 text-primary" aria-hidden />
         <span className="min-w-0 flex-1">{choices.problemTitle}</span>

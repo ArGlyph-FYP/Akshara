@@ -122,6 +122,7 @@ export interface RubricOverview {
   button: string;
   title: string;
   intro: string;
+  scalesTitle: string;
   rows: { code: string; label: string; line: string }[];
   scales: { title: string; items: { name: string; line: string }[] }[];
   note: string;
@@ -252,7 +253,7 @@ const SI: FormRubric = {
   ui: {
     block: (n) => `පාඨය ${n}`,
     paragraph: (at, of) => `ඡේදය ${at} / ${of}`,
-    help: "උපදෙස්",
+    help: "Help",
     blockChanged: (
       <>
         මෙතැන් සිට ඇත්තේ <b>වෙනත් පාඨයකි (පාඨය 2)</b>. එකම පාඨය විවිධ අය ලියූ ඡේද ඔබට පෙනේ.
@@ -270,28 +271,28 @@ const SI: FormRubric = {
     removedOne: "කොටුව ඉවත් කළා",
     missing: "තවම පිළිතුරු නොදුන්: ",
     answered: (done, of) => `පිළිතුරු දුන්: ${done} / ${of}`,
-    showScan: "රූපය පෙන්වන්න",
-    hideScan: "රූපය සඟවන්න",
-    meaningsShow: "තේරුම් සමඟ පෙන්වන්න",
-    meaningsHide: "නම් පමණක් පෙන්වන්න",
+    showScan: "Show scan",
+    hideScan: "Hide scan",
+    meaningsShow: "Show meanings",
+    meaningsHide: "Names only",
     partOf: (i, of) => `කොටස ${i} / ${of}`,
-    problemsWhere: (t) => `ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටදැයි විශ්වාස නැද්ද? ප්‍රශ්නවලට ඉහළින් ඇති “${t}” විවෘත කරන්න.`,
+    problemsWhere: () => "ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටදැයි විශ්වාස නැද්ද? ඉහළින් ඇති “Rubric” බොත්තම ඔබන්න.",
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
-    clearAll: "සියල්ල clear කරන්න",
+    clearAll: "Clear all",
     severity: "බරපතලකම",
-    clearBox: "කොටුව clear කරන්න",
+    clearBox: "Clear box",
     optional: "(අනිවාර්ය නොවේ)",
-    finish: "අවසන් කරන්න",
-    next: "ඊළඟ",
+    finish: "Finish",
+    next: "Next",
     helpTitle: "ඇගයීමට පෙර කියවන්න",
     switchLang: "English",
-    start: "හරි, ආරම්භ කරමු",
-    lookFor: "බලන්න",
-    details: "විස්තර",
+    start: "Start",
+    lookFor: "Guide",
+    details: "Details",
     moreFlags: "+ වෙනත් ලකුණු (කියවිය නොහැකි අකුර, කපා හැරීම)",
-    show: "පෙන්වන්න",
-    hide: "සඟවන්න",
+    show: "Show",
+    hide: "Hide",
     layers: "ස්ථර",
     layersOpen: "ස්ථර පෙන්වන්න",
     layersOpenTitle: "ස්ථර (layers) පෙන්වන්න",

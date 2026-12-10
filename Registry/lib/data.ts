@@ -33,6 +33,25 @@ export const col = {
   datasets: () => db().collection("datasets"),
 };
 
+/**
+ * Runs a query that needs a composite index from firestore.indexes.json. Until the index is deployed
+ * (npx firebase deploy --only firestore:indexes) it runs `slow`, which gives the same answer with more reads.
+ */
+let indexWarned = false;
+export async function indexed<T>(fast: () => Promise<T>, slow: () => Promise<T>): Promise<T> {
+  try {
+    return await fast();
+  } catch (e) {
+    const err = e as { code?: number; message?: string };
+    if (err.code !== 9 /* FAILED_PRECONDITION */ && !/requires an index/i.test(err.message ?? "")) throw e;
+    if (!indexWarned) {
+      indexWarned = true;
+      console.warn("[akshara] A Firestore index is missing; using slower queries. Run: npx firebase deploy --only firestore:indexes");
+    }
+    return slow();
+  }
+}
+
 async function all<T>(q: Query, withId = true): Promise<T[]> {
   const snap = await q.get();
   return snap.docs.map((d) => (withId ? ({ id: d.id, ...d.data() } as T) : (d.data() as T)));

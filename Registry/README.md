@@ -22,7 +22,7 @@ Everything uploaded before datasets existed is the **Initial dataset** (`si-init
 
 - Browsers only use Firebase Auth. After sign-in, the ID token is exchanged for an httpOnly `__session` cookie (`app/api/session`).
 - **All** Firestore and Storage access happens on the server with the Admin SDK, after `lib/auth.ts` checks the session and the `users/{uid}` role. `firestore.rules` and `storage.rules` deny all client access.
-- Scans are served only through `/api/image/[sampleId]`. That route allows admins and raters who have the sample in one of their studies; in production it redirects to a 15-minute signed URL.
+- Scans are served only through `/api/image/[sampleId]`. That route allows admins and raters who have the sample in one of their studies; in production it redirects to a signed URL that is fixed for a 3-hour window (valid 3–6 hours), so browsers reuse scans they already downloaded.
 - Only people an admin has added can sign in with a password: team members (sidebar → Team access) and rater logins (an accounts study's page → Add rater). A rater login is a Firebase email + password account whose email is `{username}@raters.akshara.invalid` (`lib/rater-login.ts`); raters only ever type the username. They can sign in only to studies they were added to. Link readers sign in anonymously through a study link and can only reach their own queue.
 
 ## Privacy, following the consent form
@@ -68,7 +68,9 @@ The app runs on **Vercel**. Firebase provides only Auth, Firestore and Storage (
    npm run set-admin:prod -- you@uom.lk --name "Your Name" --scripts si --password   # asks for the password, hidden
    ```
 
-Because Vercel caps request and response bodies at about 4.5 MB, scans never pass through the server. Uploads go straight to Storage with signed PUT URLs, and `/api/image/*` checks access and then redirects to a 15-minute signed URL. Full image exports can exceed the function time limit, so use `npm run export:prod -- --out ../data/akshara` for those; label-only exports work fine on the Export page. Add `--datasets si-initial` (comma-separated ids) to export only some datasets.
+Because Vercel caps request and response bodies at about 4.5 MB, scans never pass through the server. Uploads go straight to Storage with signed PUT URLs, and `/api/image/*` checks access and then redirects to a signed URL (see above). Scans are stored with a Cache-Control header on upload; for scans uploaded before that, run `npm run cache-headers:prod` once.
+
+The rating pages use composite indexes from `firestore.indexes.json` (deploy them with step 2). Until they are deployed the app still works, just with more reads. Firestore is in `nam5` (US), so `vercel.json` pins functions to `iad1` (US East): each page makes several database calls, and they should not cross an ocean. Full image exports can exceed the function time limit, so use `npm run export:prod -- --out ../data/akshara` for those; label-only exports work fine on the Export page. Add `--datasets si-initial` (comma-separated ids) to export only some datasets.
 
 `npm run env:prod` / `npm run env:emulators` switch what a local `npm run dev` talks to.
 

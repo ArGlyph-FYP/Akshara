@@ -356,8 +356,9 @@ export const CRITERIA: SiCriterion[] = [
     code: "A8b",
     labelEn: "Writing style consistency",
     label: "ශෛලියේ ඒකාකාරී බව",
+    hintEn: "Style consistency",
     kind: "level",
-    question: "එක් එක් අකුර මුළු ඡේදය පුරාම එකම ආකාරයට ලියා ඇත්ද?",
+    question: "එක් එක් අකුර මුළු ඡේදය පුරාම එකම ආකාරයට (එකම style එකෙන්) ලියා ඇත්ද?",
     lookFor:
       "ශෛලිය (style) යනු ලියන්නා එක් එක් අකුර ලියන ආකාරයයි. මෙහි බලන්නේ එකම අකුර මුළු ඡේදය පුරාම එකම ආකාරයට ලියා ඇත්ද යන්නයි. එක් අකුරක් වෙනස් නමුත් සම්පූර්ණ ආකාර දෙකකින් ලියා ඇත්නම් (උදා: එක් තැනක සරල කළ ආකාරය සහ වෙනත් තැනක සම්පූර්ණ ආකාරය), එය මෙහි සලකන්න. කුඩා ස්වාභාවික වෙනස්කම් හරි.",
     notJudged: "මෙහි නොබලන දේ: ඇලවීම (A8a), අසම්පූර්ණ කොටස් (A1), නරක ලෙස හැඩගැසූ අකුරු (A2).",
@@ -378,9 +379,10 @@ export const criterionText = (key: string) => CRITERIA.find((c) => c.key === key
  * One short line per question, in form order, then the three answer scales. Draft Sinhala: native check needed.
  */
 export const OVERVIEW = {
-  button: "නිර්ණායක",
-  title: "නිර්ණායක සාරාංශය",
-  intro: "එක් එක් ප්‍රශ්නයෙන් බලන්නේ කුමක්ද, කෙටියෙන්. එක් ගැටලුවක් එක් ප්‍රශ්නයක පමණක් සලකන්න.",
+  button: "Rubric",
+  title: "සම්පූර්ණ නිර්ණායක (Rubric)",
+  intro: "එක් එක් ප්‍රශ්නයෙන් බලන්නේ කුමක්ද. විස්තර, උදාහරණ සහ විකල්ප බැලීමට ප්‍රශ්නයක් ඔබන්න. එක් ගැටලුවක් එක් ප්‍රශ්නයක පමණක් සලකන්න.",
+  scalesTitle: "පිළිතුරු මට්ටම්",
   rows: [
     { code: "O", label: "සමස්ත අලංකාරය", line: "මුල් බැල්මට මුළු ඡේදයම කොතරම් ලස්සනද (first impression). පසුව වෙනස් නොකරන්න." },
     { code: "L", label: "කියවීමේ පහසුව", line: "ලියා ඇති ආකාරයටම කියවීම කොතරම් පහසුද. ලස්සනද යන්න නොවේ." },
@@ -394,7 +396,7 @@ export const OVERVIEW = {
     { code: "A6c", label: "පේළි අතර ඉඩ", line: "පේළි එකිනෙක ස්පර්ශ වන, හිර වූ හෝ ඉඩ අසමාන පේළි යුගල කීයද." },
     { code: "A7", label: "පෑන් රේඛා", line: "පෑනෙන් අඳින ඉරි (පේළි නොවේ) නොසැලී, සුමටව, පිළිවෙළට ඉවර කර ඇත්ද. පෑනේ තද බව නොසලකන්න." },
     { code: "A8a", label: "ඇලවීම (slant / italic)", line: "අකුරු ඇල වී ඇති ආකාරය මුළු ඡේදයේම එක හා සමානද. ස්ථිරව ඇල වීම වරදක් නොවේ." },
-    { code: "A8b", label: "ශෛලිය (style)", line: "එකම අකුර හැම තැනම එකම විදිහට ලියා ඇත්ද." },
+    { code: "A8b", label: "ශෛලියේ ඒකාකාරී බව (style)", line: "එකම අකුර හැම තැනම එකම විදිහට (එකම style එකෙන්) ලියා ඇත්ද." },
   ],
   scales: [
     { title: "O සහ L: 1–10", items: BAND_RANGES.map((r, i) => ({ name: r, line: BAND_NAMES[i] })) },
@@ -413,7 +415,7 @@ export const OVERVIEW = {
     },
   ],
   note: "අකුරක් අතහැරීම, අමතරව ලිවීම වැනි පිටපත් කිරීමේ වැරදි නොසලකා හරින්න; ඒ නිසා කිසිම ලකුණක් අඩු නොකරන්න.",
-  close: "වසන්න",
+  close: "Close",
 };
 
 /** "Which criterion a problem belongs to": each problem is counted once. */

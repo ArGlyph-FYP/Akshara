@@ -11,7 +11,7 @@
  * - A8b has no example yet (same gap as the rubric document).
  */
 
-export const GUIDE_VERSION = "si-guide-3";
+export const GUIDE_VERSION = "si-guide-4";
 
 export interface GuideTerm {
   term: string;
@@ -65,7 +65,7 @@ export const GUIDE_UI: GuideUi = {
   weaker: "දුර්වල",
   options: "විකල්ප",
   zoom: "විශාල කර බැලීමට රූපය tap කරන්න",
-  close: "වසන්න",
+  close: "Close",
 };
 
 const img = (name: string, w: number, h: number): GuideShot => ({ src: `/rubric/si/${name}.webp`, w, h });
@@ -285,8 +285,19 @@ export const SI_GUIDE: Record<string, CriterionGuide> = {
       { term: "ශෛලිය (style)", meaning: "ලියන්නා එක් එක් අකුර ලියන ආකාරය." },
       { term: "සම්පූර්ණ ආකාර දෙකක්", meaning: "එකම අකුර, දෙකම නිවැරදි නමුත් වෙනස් ආකාර දෙකකින් ලිවීම (උදා: එක් තැනක සරල කළ ආකාරය, වෙනත් තැනක සම්පූර්ණ ආකාරය)." },
     ],
-    examples: [],
-    pending: "උදාහරණය තවම එකතු කර නැත.",
+    examples: [
+      {
+        title: "ව අකුර වචන කිහිපයක",
+        stronger: {
+          shots: [img("a8b-good", 1400, 132)],
+          note: "ව අකුර (වසන්ත, සෘතුවේ, කැවිලි, ගල්වති) හැම තැනම එකම ආකාරයට ලියා ඇත.",
+        },
+        weaker: {
+          shots: [img("a8b-weak", 1400, 118)],
+          note: "එකම ව අකුර ආකාර දෙකකින්: නිල් – විශාල, විවෘත ව (වසන්ත); රතු – කුඩා, ඇතුළත වැසුණු වළල්ලක් සහිත ව (කැවුම්, සෘතුවේ, කැවිලි).",
+        },
+      },
+    ],
   },
 };
 
@@ -346,5 +357,6 @@ const HOW_TO: Record<string, string[]> = {
 
 export const siGuide = (key: string): CriterionGuide | null => {
   const g = SI_GUIDE[key];
-  return g ? { ...g, howTo: HOW_TO[key] } : null;
+  if (g) return { ...g, howTo: HOW_TO[key] };
+  return HOW_TO[key] ? { terms: [], examples: [], howTo: HOW_TO[key] } : null;
 };

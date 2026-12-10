@@ -11,6 +11,7 @@ import { adminBucket, storageEmulated } from "@/lib/firebase/admin";
 import { datasetOf, SCRIPT_LABEL, SCRIPT_PREFIX, SCRIPTS, type Participant, type Phase, type Sample, type Script } from "@/lib/types";
 
 const MAX_BYTES = 25 * 1024 * 1024;
+const SCAN_CACHE_CONTROL = "private, max-age=86400, immutable";
 
 export interface ScanMeta {
   code: string;
@@ -132,6 +133,7 @@ async function finalize(meta: ScanMeta, id: string, uploadedBy: string) {
     if (!hasPage) throw new Error("The original page did not reach storage; try again");
   }
 
+  await markCacheable([imagePath, hasThumb ? thumbPath : null, sourcePath]);
   const participant = await ensureParticipant(parsed, dataset.id, meta.phase, uploadedBy);
 
   if (old) {
@@ -172,6 +174,19 @@ async function finalize(meta: ScanMeta, id: string, uploadedBy: string) {
 }
 
 const thumbPathFor = (script: string, id: string) => `scans/${script}/${id}_thumb.jpg`;
+
+/**
+ * Lets browsers keep a scan they downloaded instead of asking Storage again (Storage's default for private
+ * files is max-age=0). Safe because every upload gets a new path; /api/image's signed URLs change every few hours.
+ * Older files: npm run cache-headers:prod.
+ */
+async function markCacheable(paths: (string | null)[]) {
+  await Promise.all(
+    paths
+      .filter((p): p is string => !!p)
+      .map((p) => adminBucket().file(p).setMetadata({ cacheControl: SCAN_CACHE_CONTROL }).catch(() => {})),
+  );
+}
 const pagePathFor = (script: string, pageId: string) => `scans/${script}/pages/${pageId}.jpg`;
 
 /**
@@ -374,6 +389,7 @@ async function finishRecrop(id: string, newImage: string, meta: RecropMeta) {
   if (!exists) throw new Error("Upload did not reach storage; try again");
   const thumbPath = thumbPathFor(sample.script, newImage);
   const [hasThumb] = await bucket.file(thumbPath).exists();
+  await markCacheable([imagePath, hasThumb ? thumbPath : null]);
   await col.samples().doc(id).update({
     imagePath,
     thumbPath: hasThumb ? thumbPath : null,

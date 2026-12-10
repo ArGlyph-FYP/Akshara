@@ -33,10 +33,13 @@ const clampBox = (g: Region) => ({ x: clamp(g.x), y: clamp(g.y), w: clamp(g.w), 
 /** Saves one main-study rating and marks the queue item done. */
 export async function submitRating(input: RatingInput) {
   const res = await run(async () => {
-    const s = await assertStaff();
+    // The rater waits on this before the next item opens, so database round trips are kept to three:
+    // session + item together, the study, then one write.
     const ref = col.assignments().doc(input.assignmentId);
-    const a = (await ref.get()).data() as Omit<Assignment, "id"> | undefined;
+    const [s, snap] = await Promise.all([assertStaff(), ref.get()]);
+    const a = snap.data() as Omit<Assignment, "id"> | undefined;
     if (!a || a.raterId !== s.uid) throw new Error("This item isn't assigned to you");
+    if (a.status !== "pending") throw new Error("Already submitted");
     const study = await getStudy(a.studyId);
     if (!study) throw new Error("This study no longer exists");
     if (!study.open) throw new Error("This study has been closed by the research team");
@@ -119,13 +122,19 @@ export async function submitRating(input: RatingInput) {
       };
     }
 
-    await db().runTransaction(async (tx) => {
-      const fresh = (await tx.get(ref)).data() as Omit<Assignment, "id"> | undefined;
-      if (!fresh) throw new Error("This item was removed by the research team");
-      if (fresh.status !== "pending") throw new Error("Already submitted");
-      tx.set(col.ratings().doc(newId()), rating);
-      tx.update(ref, { status: "done" });
-    });
+    // One atomic write instead of a transaction: it only goes through if the item is unchanged since it was
+    // read above (still pending, not removed), so a double click or a parallel submit can't save twice.
+    const batch = db().batch();
+    batch.create(col.ratings().doc(newId()), rating);
+    batch.update(ref, { status: "done" }, { lastUpdateTime: snap.updateTime! });
+    try {
+      await batch.commit();
+    } catch (e) {
+      const code = (e as { code?: number }).code;
+      if (code !== 9 /* FAILED_PRECONDITION */ && code !== 5 /* NOT_FOUND */) throw e;
+      const fresh = (await ref.get()).data();
+      throw new Error(fresh ? "Already submitted" : "This item was removed by the research team");
+    }
     // No revalidatePath here: the form moves on to the next item itself.
   });
   // run() never returns null; spreading keeps the return type non-null for the forms.
