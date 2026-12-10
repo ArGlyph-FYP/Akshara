@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ZoomIn } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { RichText } from "@/lib/rubric/rich";
 import type { CriterionGuide, GuideExample, GuideShot, GuideUi } from "@/lib/rubric/si-guide";
 import type { Option } from "@/lib/rubric/si";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 /**
  * Side panel opened from "බලන්න" next to a criterion: a few short "how to rate" lines and Stronger / Weaker example
  * crops (since the 7 Dec 2026 pilot: no word list and no long text; the options are on the form as cards). Without
- * how-to lines it falls back to the full "what to judge" text and the option list. Non-modal on purpose, so the rater can keep zooming and panning the scan beside it
+ * how-to lines (Tamil) it shows the full "what to judge" text, the `extra` content and the option list. Non-modal on purpose, so the rater can keep zooming and panning the scan beside it
  * (on a wide screen the panel covers only the form column). It closes with ✕ or Esc, not by touching the scan.
  */
 export function CriterionGuidePanel(props: {
@@ -28,6 +29,8 @@ export function CriterionGuidePanel(props: {
   options: Option[];
   guide: CriterionGuide | null;
   ui: GuideUi;
+  /** Shown after the look-for text (Tamil: the criterion's example pictures, which have their own layout). */
+  extra?: ReactNode;
 }) {
   const [zoom, setZoom] = useState<GuideShot | null>(null);
   const g = props.guide;
@@ -60,10 +63,12 @@ export function CriterionGuidePanel(props: {
           ) : (
             <section>
               <h3 className="mb-1.5 text-sm font-semibold">{props.ui.lookFor}</h3>
-              <p className="whitespace-pre-line">{props.lookFor}</p>
-              {props.notJudged && <p className="mt-2 text-muted-foreground">{props.notJudged}</p>}
+              <p className="whitespace-pre-line"><RichText text={props.lookFor} /></p>
+              {props.notJudged && <p className="mt-2 text-muted-foreground"><RichText text={props.notJudged} /></p>}
             </section>
           )}
+
+          {props.extra}
 
           {g && (g.examples.length > 0 || g.pending) && (
             <section>

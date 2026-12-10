@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SAVE_EXIT_EN, type SaveExitText } from "../save-exit";
 import type { Script } from "../types";
 import * as si from "./si";
 import * as ta from "./ta";
@@ -33,8 +34,8 @@ export interface ChoiceGroup {
 
 /**
  * Criteria answered by picking one described option (five levels, or four for the Tamil counts) instead of 1–10, with the
- * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes;
- * Tamil v0.5.1.5 adds C7, answered with the number of lines and of affected line gaps.
+ * problem-to-criterion table in the help. Sinhala v12 adds "not applicable" and copy_error / unscorable boxes.
+ * Tamil C7 was answered with the number of lines and of affected line gaps until v0.5.2.2; it now uses the four levels.
  */
 export interface ChoiceRubric {
   criterion: (key: string) => si.SiCriterion | null;
@@ -46,8 +47,6 @@ export interface ChoiceRubric {
   unscorable: typeof si.UNSCORABLE_Q | null;
   /** Options run worst → best, left to right (Tamil), like the 1–10 scale; Sinhala lists the best option first. */
   worstFirst: boolean;
-  /** The criterion answered with lines and affected line gaps (Tamil C7), and how those become its level. */
-  lineGaps: { key: string; level: (lines: number, affected: number) => number | null; text: typeof ta.LINE_GAPS } | null;
   required: string;
   withinBand: string;
   problemTitle: string;
@@ -56,8 +55,8 @@ export interface ChoiceRubric {
   tieBreaksTitle: string;
   tieBreaks: string[];
   /**
-   * When set, "look for" opens a side panel with key words, examples and options (Sinhala, from Dec 2026);
-   * when null, it expands the text inline under the criterion as before (Tamil).
+   * When set, "look for" opens a side panel (Sinhala and Tamil, from Dec 2026), so the form stays short and the scan
+   * stays in view; when null, it expands the text inline under the criterion.
    */
   guide?: { ui: GuideUi; get: (key: string) => CriterionGuide | null } | null;
   /** Example pictures for a criterion's help, in the form's language; null when it has none. */
@@ -70,8 +69,15 @@ export interface ChoiceExamples {
   /** Label for the full-size view of a picture. */
   enlarge: string;
   intro: string;
-  items: { src: string; tone: "good" | "weak"; tag: string; small: boolean }[];
+  /**
+   * `tag` is the green or red badge on the picture. Crops of writing carry their name (`title`) and what to notice
+   * (`caption`) underneath; small drawings carry their name on the tag.
+   */
+  items: { src: string; tone: "good" | "weak"; tag: string; small: boolean; title: string | null; caption: string | null }[];
+  /** A rule that applies to all the pictures (empty when there is none). */
   note: string;
+  /** Button that shows the rest of the pictures when only the first stronger and weaker ones are shown. */
+  more: (n: number) => string;
 }
 
 /** Everything the main-study form shows that depends on the script: rubric text, box tags and the form's own wording. */
@@ -186,6 +192,15 @@ export interface FormUi {
   part: string;
   note: string;
   ok: string;
+  /** Break prompt every few paragraphs: title, text (with the number rated so far), and its two buttons. */
+  breakTitle: string;
+  breakBody: (rated: number) => string;
+  breakContinue: string;
+  breakLater: string;
+  /** Toast when unsent answers on this paragraph are brought back from this device. */
+  draftRestored: string;
+  /** "Save & continue later" in the page header, and its dialog. */
+  saveExit: SaveExitText;
 }
 
 const SI: FormRubric = {
@@ -218,7 +233,6 @@ const SI: FormRubric = {
     // Copy-error and unscorable boxes removed from the Sinhala form (5 Dec 2026); ratings store both as false.
     copyError: null,
     unscorable: null,
-    lineGaps: null,
     required: "(අනිවාර්යයි)",
     withinBand: si.WITHIN_BAND_HOWTO,
     problemTitle: "ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටද?",
@@ -295,7 +309,23 @@ const SI: FormRubric = {
     issue: "ගැටලුව",
     part: "අකුරේ කොටස (අනිවාර්ය නොවේ)",
     note: "සටහන (අනිවාර්ය නොවේ)",
-    ok: "OK",
+    ok: "හරි",
+    breakTitle: "කෙටි විවේකයක් ගන්න",
+    breakBody: (n) => `ඔබ මේ වන විට ඡේද ${n}ක් ඇගයුවා. නැවුම් ඇසකින් බැලීමට, ඉදිරියට යාමට පෙර මිනිත්තු 5–10ක විවේකයක් ගන්න. ඔබ ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත.`,
+    breakContinue: "ඇගයීම දිගටම කරන්න",
+    breakLater: "පසුව දිගටම කරන්නම්",
+    draftRestored: "මෙම ඡේදයට ඔබ කලින් දුන් පිළිතුරු නැවත ලබා දුන්නා.",
+    // First draft: a native Sinhala reader must proofread these.
+    saveExit: {
+      button: "සුරකා පසුව දිගටම කරන්න",
+      title: "ඔබේ ප්‍රගතිය සුරකා පිටවෙනවාද?",
+      bodyLink:
+        "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම බ්‍රවුසරයේ සුරැකේ. නැවත පැමිණීමට, මෙම උපාංගයේම එම සබැඳිය නැවත විවෘත කරන්න; ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
+      bodyAccount:
+        "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම උපාංගයේ පමණක් සුරැකේ. නැවත ඇතුළු වූ විට, ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
+      keep: "ඇගයීම දිගටම කරන්න",
+      exit: "සුරකා පිටවන්න",
+    },
   },
 };
 
@@ -344,12 +374,12 @@ const TA_HELP: (HelpGroup & { titleEn: string; pointsEn: string[] })[] = [
     titleEn: "Three groups",
     points: [
       "மூன்று பிரிவுகளையும் இந்த வரிசையில் மதிப்பிடுங்கள்: எழுத்து வடிவம் → சொல், வரி அமைப்பு → பந்தியின் தோற்றம்.",
-      "பெரும்பாலான கேள்விகளுக்கு ஐந்து மதிப்பீட்டு நிலைகளில் ஒன்றைத் தேர்ந்தெடுங்கள். சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் இடைவெளிக் குறைகள் காணப்படும் இடங்களை எண்ணி, அதற்கேற்ற நிலையைத் தேர்ந்தெடுங்கள். வரி இடைவெளிக்கு, வரிகளின் எண்ணிக்கையை அமைத்து, குறையுள்ள ஒவ்வொரு இடைவெளியையும் தட்டுங்கள்.",
+      "பெரும்பாலான கேள்விகளுக்கு ஐந்து மதிப்பீட்டு நிலைகளில் ஒன்றைத் தேர்ந்தெடுங்கள். சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் இடைவெளிக் குறைகள் காணப்படும் இடங்களை எண்ணி, அதற்கேற்ற நிலையைத் தேர்ந்தெடுங்கள்.",
       "ஒவ்வொரு குறையையும் அதற்குரிய அளவுகோலில் ஒருமுறை மட்டுமே கணக்கிடுங்கள்.",
     ],
     pointsEn: [
       "Rate the three groups in order: Letter form → Spacing and lines → Look of the paragraph.",
-      "For most questions, choose one of five ratings. For spacing within and between words, count the problem areas and select the matching level. For line spacing, set the number of lines and tap each affected line gap.",
+      "For most questions, choose one of five ratings. For spacing within and between words, count the problem areas and select the matching level.",
       "Count each problem only once, under the appropriate criterion.",
     ],
   },
@@ -394,7 +424,6 @@ function taChoices(english: boolean): ChoiceRubric {
     na: null,
     copyError: null,
     unscorable: null,
-    lineGaps: { key: "c7", level: ta.lineGapLevel, text: english ? ta.LINE_GAPS_EN : ta.LINE_GAPS },
     required: english ? "(required)" : "(கட்டாயம்)",
     withinBand: english ? ta.WITHIN_BAND_HOWTO_EN : ta.WITHIN_BAND_HOWTO,
     problemTitle: english ? "Which criterion does a problem belong to?" : "எந்தக் குறை எந்த அளவுகோலுக்குரியது?",
@@ -405,7 +434,8 @@ function taChoices(english: boolean): ChoiceRubric {
     }),
     problemNote: english ? ta.PROBLEM_MAP_NOTE : ta.PROBLEM_MAP_NOTE_TA,
     tieBreaksTitle: english ? "Quick tie-breaks" : "விரைவுத் தீர்வுகள்",
-    guide: null,
+    // The side panel without guide data: it shows the full look-for text, the examples and the levels.
+    guide: { ui: english ? TA_GUIDE_UI_EN : TA_GUIDE_UI, get: () => null },
     tieBreaks: english ? ta.TIE_BREAKS : ta.TIE_BREAKS_TA,
     examples: (key) => {
       const e = ta.EXAMPLES[key];
@@ -416,14 +446,42 @@ function taChoices(english: boolean): ChoiceRubric {
         enlarge: english ? "Tap a picture to see it larger." : "பெரிதாகப் பார்க்கப் படத்தைத் தட்டுங்கள்.",
         intro: english ? e.introEn : e.intro,
         items: e.items.map((x) => {
-          const label = english ? x.labelEn : x.label;
-          return { src: x.src, tone: x.tone, tag: label ? `${tone[x.tone]} · ${label}` : tone[x.tone], small: !!x.small };
+          const label = (english ? x.labelEn : x.label) ?? null;
+          const caption = (english ? x.captionEn : x.caption) ?? null;
+          return x.small
+            ? { src: x.src, tone: x.tone, tag: label ? `${tone[x.tone]} · ${label}` : tone[x.tone], small: true, title: null, caption }
+            : { src: x.src, tone: x.tone, tag: tone[x.tone], small: false, title: label, caption };
         }),
         note: english ? e.noteEn : e.note,
+        more: (n) => (english ? `Show ${n} more examples` : `இன்னும் ${n} உதாரணங்களைக் காட்டு`),
       };
     },
   };
 }
+
+/** Section labels of the Tamil side panel (terms, how-to, stronger and weaker are Sinhala-only sections, unused here). */
+const TA_GUIDE_UI: GuideUi = {
+  terms: "சொற்களின் பொருள்",
+  howTo: "எப்படி மதிப்பிடுவது",
+  lookFor: "எதைக் கவனிக்க வேண்டும்",
+  examples: "உதாரணங்கள்",
+  stronger: "சிறந்தது",
+  weaker: "குறையுள்ளது",
+  options: "மதிப்பீட்டு நிலைகள்",
+  zoom: "பெரிதாகப் பார்க்கப் படத்தைத் தட்டுங்கள்.",
+  close: "மூடு",
+};
+const TA_GUIDE_UI_EN: GuideUi = {
+  terms: "Word meanings",
+  howTo: "How to rate",
+  lookFor: "What to look for",
+  examples: "Examples",
+  stronger: "Stronger",
+  weaker: "Weaker",
+  options: "Rating levels",
+  zoom: "Tap a picture to see it larger.",
+  close: "Close",
+};
 
 /** Tamil criterion text for the form, in Tamil or English. */
 const taCriterionText = (english: boolean) => (key: string) => {
@@ -522,6 +580,22 @@ const TA: FormRubric = {
     part: "எழுத்தின் பகுதி (கட்டாயமில்லை)",
     note: "குறிப்பு (கட்டாயமில்லை)",
     ok: "சரி",
+    breakTitle: "சிறிது ஓய்வு எடுங்கள்",
+    breakBody: (n) => `நீங்கள் இதுவரை ${n} பந்திகளை மதிப்பிட்டுள்ளீர்கள். கண்களுக்கு ஓய்வு தர, தொடர்வதற்கு முன் 5–10 நிமிடங்கள் இடைவேளை எடுங்கள். நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன.`,
+    breakContinue: "மதிப்பீட்டைத் தொடருங்கள்",
+    breakLater: "பின்னர் தொடர்கிறேன்",
+    draftRestored: "இந்தப் பந்திக்கு நீங்கள் முன்பு அளித்த பதில்கள் மீட்டெடுக்கப்பட்டன.",
+    // First draft: a native Tamil reader must proofread these.
+    saveExit: {
+      button: "சேமித்துப் பின்னர் தொடர்க",
+      title: "முன்னேற்றத்தைச் சேமித்து வெளியேற வேண்டுமா?",
+      bodyLink:
+        "இதுவரை நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன. திரையிலுள்ள பந்திக்கு அளித்த பதில்கள் இந்த உலாவியில் சேமிக்கப்படும். மீண்டும் தொடர, இதே சாதனத்தில் அதே இணைப்பைத் திறவுங்கள்; நீங்கள் நிறுத்திய பந்தியிலிருந்தே தொடரலாம்.",
+      bodyAccount:
+        "இதுவரை நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன. திரையிலுள்ள பந்திக்கு அளித்த பதில்கள் இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும். மீண்டும் உள்நுழைந்ததும், நீங்கள் நிறுத்திய பந்தியிலிருந்தே தொடரலாம்.",
+      keep: "மதிப்பீட்டைத் தொடருங்கள்",
+      exit: "சேமித்து வெளியேறு",
+    },
   },
 };
 
@@ -612,6 +686,12 @@ const TA_EN: FormRubric = {
     part: "Letter part (optional)",
     note: "Note (optional)",
     ok: "OK",
+    breakTitle: "Time for a short break",
+    breakBody: (n) => `You have rated ${n} paragraphs so far. Rest your eyes for 5–10 minutes before going on. Everything you submitted is saved.`,
+    breakContinue: "Keep rating",
+    breakLater: "Continue later",
+    draftRestored: "Your earlier answers on this paragraph were brought back.",
+    saveExit: SAVE_EXIT_EN,
   },
 };
 

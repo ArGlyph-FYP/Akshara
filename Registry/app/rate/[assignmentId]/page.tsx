@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireRater } from "@/lib/auth";
 import { col, criteriaFor, getSamplesByIds, getStudy } from "@/lib/data";
-import { itemContext } from "@/lib/queue";
+import { itemContext, ratedCount } from "@/lib/queue";
 import type { Assignment } from "@/lib/types";
 import { MainRatingForm } from "./MainRatingForm";
 import { RatingForm } from "./RatingForm";
@@ -58,6 +58,10 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
         script={study.script}
         block={block}
         blockChanged={blockChanged}
+        // Everything this rater has finished in the study, for the break prompt every few paragraphs.
+        rated={await ratedCount(s.uid, study.id)}
+        // Raters who took the intro tour have just read the instructions: don't open them again.
+        openHelp={position === 1 && s.user.training !== "done"}
         title={study.title}
         instructions={study.instructions}
         overallScale={study.overallScale}

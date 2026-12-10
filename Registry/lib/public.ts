@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { planBatch, type CoverageItem, type NewAssignment } from "./assign";
+import { planBatch, type BatchItem, type CoverageItem, type NewAssignment } from "./assign";
 import { col, db, getSamplesByIds, listAssignments } from "./data";
 import { isAccountsStudy, isSupportedStudy, MAIN_DEFAULTS, type Assignment, type Sample, type Study } from "./types";
 
@@ -47,6 +47,24 @@ export async function assignPublicReader(study: Study, uid: string): Promise<num
  * If they still have an unfinished form, nothing new is added and its remaining count is returned.
  */
 export async function assignNextBatch(study: Study, uid: string): Promise<number> {
+  const next = await planNextBatch(study, uid);
+  if (next.open) return next.open;
+  if (!next.planned.length) return 0;
+  const written = await writeItems(study, uid, next.planned);
+  return written ?? (await listAssignments({ studyId: study.id, raterId: uid })).filter((a) => a.status === "pending").length;
+}
+
+/**
+ * Main study: how many paragraphs the reader's next form would have (repeats included, as the form counts them),
+ * without handing it out. 0 when every sample is full or they have rated them all.
+ */
+export async function nextBatchCount(study: Study, uid: string): Promise<number> {
+  const next = await planNextBatch(study, uid);
+  return next.open || next.planned.length;
+}
+
+/** The reader's next form as assignNextBatch would write it, or the size of the form they still have open. */
+async function planNextBatch(study: Study, uid: string): Promise<{ open: number; planned: BatchItem[] }> {
   if (!isSupportedStudy(study)) throw new Error("Study not found");
   const snap = await col
     .assignments()
@@ -55,7 +73,7 @@ export async function assignNextBatch(study: Study, uid: string): Promise<number
     .get();
   const existing = snap.docs.map((d) => d.data() as CoverageItem);
   const open = existing.filter((a) => a.raterId === uid && a.status === "pending").length;
-  if (open) return open;
+  if (open) return { open, planned: [] };
   const samples = (await usableStudySamples(study)).map((s) => ({
     id: s.id,
     part: s.part ?? null,
@@ -71,9 +89,7 @@ export async function assignNextBatch(study: Study, uid: string): Promise<number
     repeatFraction: (study.repeatPct ?? 0) / 100,
     now: Date.now(),
   });
-  if (!planned.length) return 0;
-  const written = await writeItems(study, uid, planned);
-  return written ?? (await listAssignments({ studyId: study.id, raterId: uid })).filter((a) => a.status === "pending").length;
+  return { open: 0, planned };
 }
 
 /**

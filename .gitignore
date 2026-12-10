@@ -2,3 +2,4 @@
 Research/*/data/
 .venv/
 .claude/
+__pycache__/

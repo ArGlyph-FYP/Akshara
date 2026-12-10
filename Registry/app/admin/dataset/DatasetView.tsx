@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowLeft, Check, ChevronDown, ClipboardCheck, Download, ImagePlus, Plus, Trash2, X } from "lucide-react";
-import Link from "next/link";
+import { Check, ChevronDown, ClipboardCheck, Download, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { BackLink } from "@/components/admin/BackLink";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -109,9 +109,9 @@ export function DatasetView({
   return (
     <div>
       {confirmDialog}
-      <Link href="/admin/dataset" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> All datasets
-      </Link>
+      <BackLink href="/admin/dataset" className="mb-1.5">
+        All datasets
+      </BackLink>
       <PageHeader
         title={dataset.name}
         description={`${SCRIPT_LABEL[script]} handwriting scans in this dataset. Upload, check and browse them here, then select samples to add to a main-study survey.`}

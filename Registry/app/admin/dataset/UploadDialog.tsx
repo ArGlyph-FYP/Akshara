@@ -69,11 +69,12 @@ export function UploadDialog({
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const exampleName = script === "si" ? "SIN_001-1.png" : `${SCRIPT_PREFIX[script]}-001-1.png`;
 
   /** Reads name, dpi and size; nothing is cut or changed. */
   async function inspect(file: File): Promise<Row> {
     const key = `${file.name}-${file.size}-${file.lastModified}`;
-    const name = parseFinalName(file.name);
+    const name = parseFinalName(file.name, script);
     const fileProblems: string[] = [];
     let width = 0;
     let height = 0;
@@ -91,8 +92,7 @@ export function UploadDialog({
         fileProblems.push("Could not read the image");
       }
     }
-    if (!name) fileProblems.unshift("Name it like SIN_001-1.png (writer, then paragraph 1 or 2)");
-    else if (name.script !== script) fileProblems.unshift(`${name.code} is not a ${SCRIPT_LABEL[script]} code`);
+    if (!name) fileProblems.unshift(`Name it like ${exampleName} (writer, then paragraph 1 or 2)`);
     return { key, file, name, width, height, dpi, fileProblems, state: "ready" };
   }
 
@@ -193,8 +193,8 @@ export function UploadDialog({
           </DialogTitle>
           <DialogDescription>
             Paragraph images that are already cut and cleaned. Name each file like{" "}
-            <code className="rounded bg-muted px-1">{SCRIPT_PREFIX[script] === "SI" ? "SIN_001-1.png" : `${SCRIPT_PREFIX[script]}-001-1.png`}</code> (writer, then
-            paragraph 1 or 2). Nothing is cut or changed here, each file is only checked: {FINAL_DPI} dpi, {FINAL_FRAME.width}×{FINAL_FRAME.height} px, PNG or JPEG.
+            <code className="rounded bg-muted px-1">{exampleName}</code> (writer, then paragraph 1 or 2). The number is read as a{" "}
+            {SCRIPT_LABEL[script]} writer ({SCRIPT_PREFIX[script]}-001) whatever prefix the file has, so the SI number printed on the form works too. Nothing is cut or changed here, each file is only checked: {FINAL_DPI} dpi, {FINAL_FRAME.width}×{FINAL_FRAME.height} px, PNG or JPEG.
           </DialogDescription>
         </DialogHeader>
 
