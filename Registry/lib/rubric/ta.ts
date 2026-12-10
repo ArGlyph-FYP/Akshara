@@ -3,6 +3,7 @@
  * O and L as in the Sinhala rubric), rater-facing text.
  * Each paragraph gets 12 answers: O and L on 1–10; C1, C2, C3, C8, C6, D1, D2 one of five levels; C4, C5 and C7 one of four.
  * Until v0.5.2.2, C7 was answered with the number of lines and of affected line gaps (lineGaps on older ratings).
+ * v0.5.2.2 (10 Dec 2026): a ring-shaped pulli is accepted in C2.
  * Tamil text is taken from the rubric document. Where the document gives a passage only in English (most "what to judge"
  * text, several questions, the problem table), the English is kept for the English view and the Tamil view shows a draft
  * translation (lookForTa, notJudgedTa, questionTa, PROBLEM_MAP_TA, TIE_BREAKS_TA…); a native Tamil reviewer must check it.
@@ -113,11 +114,11 @@ export const CRITERIA: TaCriterion[] = [
     questionEn:
       "Are the pulli and vowel signs correctly placed? Are all components of each vowel sign clearly associated with the letter they belong to?",
     lookFor:
-      "• Check that each pulli or vowel sign, including all its components, clearly belongs to its intended letter (கொ, கோ, கௌ).\n• A vowel sign does not have to touch its letter.\n• Look for a small, solid pulli just above the middle of its letter, without touching it or drifting away.\n• The kombu should be closer to its intended letter than to the preceding letter (கெ, கே).\n• Vowel signs should be positioned appropriately for their respective letterforms (கி, கீ, கு, கூ, சு, சூ).",
+      "• Check that each pulli or vowel sign, including all its components, clearly belongs to its intended letter (கொ, கோ, கௌ).\n• A vowel sign does not have to touch its letter.\n• Look for a small pulli (a dot or a small ring) just above the middle of its letter, without touching it or drifting away.\n• The kombu should be closer to its intended letter than to the preceding letter (கெ, கே).\n• Vowel signs should be positioned appropriately for their respective letterforms (கி, கீ, கு, கூ, சு, சூ).",
     notJudged:
       "Exclude missing or extra marks caused by copying errors (checked separately by the research team). Assess contact with another line under Line spacing and paragraph layout, and relative sign size or length under Letter size and proportion.",
     lookForTa:
-      "• ஒவ்வொரு புள்ளியும் உயிர்க்குறியும், அவற்றின் அனைத்துப் பகுதிகளும் உரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிய வேண்டும் (கொ, கோ, கௌ).\n• உயிர்க்குறி அதற்குரிய எழுத்தைத் தொட வேண்டிய அவசியமில்லை.\n• புள்ளி எழுத்தின் நடுப்பகுதிக்குச் சற்று மேலே, எழுத்தைத் தொடாமலும் உரிய இடத்திலிருந்து விலகாமலும், உள்ளே வெற்றிடமில்லாத சிறிய புள்ளியாக அமைந்திருக்க வேண்டும்.\n• கொம்பு முந்தைய எழுத்தைவிட அதற்குரிய எழுத்துக்கு அருகில் இருக்க வேண்டும் (கெ, கே).\n• உயிர்க்குறிகள் அந்தந்த எழுத்தின் வடிவத்திற்கேற்ப உரிய இடத்தில் அமைந்திருக்க வேண்டும் (கி, கீ, கு, கூ, சு, சூ).",
+      "• ஒவ்வொரு புள்ளியும் உயிர்க்குறியும், அவற்றின் அனைத்துப் பகுதிகளும் உரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிய வேண்டும் (கொ, கோ, கௌ).\n• உயிர்க்குறி அதற்குரிய எழுத்தைத் தொட வேண்டிய அவசியமில்லை.\n• புள்ளி எழுத்தின் நடுப்பகுதிக்குச் சற்று மேலே, எழுத்தைத் தொடாமலும் உரிய இடத்திலிருந்து விலகாமலும் அமைந்திருக்க வேண்டும். சிறிய புள்ளி அல்லது சிறிய வட்ட வடிவப் புள்ளி ஏற்கத்தக்கது.\n• கொம்பு முந்தைய எழுத்தைவிட அதற்குரிய எழுத்துக்கு அருகில் இருக்க வேண்டும் (கெ, கே).\n• உயிர்க்குறிகள் அந்தந்த எழுத்தின் வடிவத்திற்கேற்ப உரிய இடத்தில் அமைந்திருக்க வேண்டும் (கி, கீ, கு, கூ, சு, சூ).",
     notJudgedTa:
       "நகலெடுக்கும்போது விடுபட்ட அல்லது கூடுதலாக எழுதப்பட்ட குறிகளை ஆய்வுக் குழு தனியாகச் சரிபார்க்கும். அடுத்த வரியைத் தொடும் குறிகளை “வரி இடைவெளியும் பந்தி அமைப்பும்” அளவுகோலிலும், குறிகளின் ஒப்பீட்டு அளவு அல்லது நீளத்தை “எழுத்துகளின் அளவும் விகிதமும்” அளவுகோலிலும் மதிப்பிடுங்கள்.",
     options: [
@@ -541,7 +542,7 @@ export const PROBLEM_MAP: { problem: string; code: string }[] = [
       "A part of a letter is missing, or a curve or loop is squeezed or distorted so that the letter starts to look like another (ண → ன, ல → வ, ழ → ம), or an extra line or curve is added",
     code: "C1",
   },
-  { problem: "A புள்ளி is hollow, touching its consonant, or drifting away from it", code: "C2" },
+  { problem: "A புள்ளி is touching its consonant, or drifting away from it", code: "C2" },
   { problem: "A vowel sign (கொம்பு, aravu/kaal, kokki, the u/ū signs) sits nearer the wrong consonant, or the two parts of கொ, கோ, கௌ drift apart", code: "C2" },
   {
     problem:
@@ -630,16 +631,16 @@ export const EXAMPLES: Record<
     noteEn: "",
   },
   c2: {
-    intro: "உண்மையான கையெழுத்து உதாரணங்களைத் தொடர்ந்து, க் என்ற எழுத்தில் ஒவ்வொரு குறைபாட்டையும் தனித்தனியாகக் காட்டும் மூன்று வரைபடங்கள் தரப்பட்டுள்ளன.",
-    introEn: "Real handwriting examples, followed by three drawings of க், each illustrating a different fault.",
+    intro: "உண்மையான கையெழுத்து உதாரணங்களைத் தொடர்ந்து, க் என்ற எழுத்தில் புள்ளியின் சரியான மற்றும் தவறான அமைவைக் காட்டும் மூன்று வரைபடங்கள் தரப்பட்டுள்ளன.",
+    introEn: "Real handwriting examples, followed by three drawings of க் showing acceptable and incorrect pulli placement.",
     items: [
       {
         src: "/rubric-examples/ta/c2-good.webp",
         tone: "good",
         label: "புள்ளி எழுத்தின் நடுப்பகுதிக்கு மேலே அமைந்துள்ளது",
         labelEn: "Pulli above the middle of its letter",
-        caption: "நண்பர்கள் என்ற சொல்லில் ண், ர், ள் ஆகிய எழுத்துகளில் புள்ளி அதற்குரிய எழுத்தின் நடுப்பகுதிக்கு மேலே, **உள்ளே வெற்றிடமில்லாத சிறிய புள்ளியாக** அமைந்துள்ளது.",
-        captionEn: "In நண்பர்கள், the pulli in ண், ர் and ள் is **a small solid dot** positioned above and close to its intended letter.",
+        caption: "நண்பர்கள் என்ற சொல்லில் ண், ர், ள் ஆகிய எழுத்துகளின் புள்ளிகள் அவற்றுக்குரிய எழுத்துகளின் நடுப்பகுதிக்கு மேலே, அருகில் அமைந்துள்ளன.",
+        captionEn: "In நண்பர்கள், the pulli in ண், ர் and ள் is positioned above and close to its intended letter.",
       },
       {
         src: "/rubric-examples/ta/c2-good-irattai.webp",
@@ -656,6 +657,14 @@ export const EXAMPLES: Record<
         labelEn: "Ottrai kombu (ஒற்றைக் கொம்பு) close to its intended letter",
         caption: "செய்து என்ற சொல்லில் செ என்பதிலுள்ள ஒற்றைக் கொம்பு ச என்ற எழுத்துக்கு அருகில், **அதன் இடப்புறத்தில்** அமைந்துள்ளது. எனவே, **அவை ஒரே எழுத்தாகத் தெளிவாகத் தோன்றுகின்றன**.",
         captionEn: "In செய்து, the ottrai kombu is positioned **just to the left of ச**, so **the components clearly form one letter**.",
+      },
+      {
+        src: "/rubric-examples/ta/c2-weak-hollow.webp",
+        tone: "good",
+        label: "ஏற்கத்தக்க வட்ட வடிவப் புள்ளி",
+        labelEn: "Acceptable ring-shaped pulli",
+        caption: "ர், க், ன் ஆகிய எழுத்துகளில் புள்ளி சிறிய வட்ட வடிவில் எழுதப்பட்டுள்ளது. அது உரிய இடத்தில் அமைந்து அதற்குரிய எழுத்தைச் சேர்ந்தது என்பது தெளிவாக இருந்தால் ஏற்கத்தக்கது.",
+        captionEn: "The pulli in ர், க் and ன் is written as a small ring. This is acceptable when it is correctly positioned and clearly belongs to its intended letter.",
       },
       {
         src: "/rubric-examples/ta/c2-weak.webp",
@@ -690,14 +699,6 @@ export const EXAMPLES: Record<
         captionEn: "In ஏராளமானோர், the irattai kombu of னோ touches மா, making it **appear associated with the wrong letter**.",
       },
       {
-        src: "/rubric-examples/ta/c2-weak-hollow.webp",
-        tone: "weak",
-        label: "வெற்றுப் புள்ளி (வளையம்)",
-        labelEn: "Hollow pulli",
-        caption: "**ர், க், ன்** ஆகியவற்றில், திண்மையான புள்ளிகளுக்குப் பதிலாக.",
-        captionEn: "In **ர், க் and ன்**, the pulli is drawn as a hollow circle rather than a solid dot.",
-      },
-      {
         src: "/rubric-examples/ta/c2-weak-side.webp",
         tone: "weak",
         label: "புள்ளி மெய்யெழுத்தின் நடுவுக்கு மேலே இல்லை",
@@ -706,8 +707,8 @@ export const EXAMPLES: Record<
         captionEn: "On ர் and ப், they are **short ticks** at the **upper right**.",
       },
       { src: "/rubric-examples/ta/c2-drawn-good.webp", small: true, tone: "good", label: "சரியான இடம்", labelEn: "Right place" },
+      { src: "/rubric-examples/ta/c2-drawn-hollow.webp", small: true, tone: "good", label: "ஏற்கத்தக்க வட்ட வடிவப் புள்ளி", labelEn: "Acceptable ring-shaped pulli" },
       { src: "/rubric-examples/ta/c2-drawn-high.webp", small: true, tone: "weak", label: "மிக உயரத்தில்", labelEn: "Too high" },
-      { src: "/rubric-examples/ta/c2-drawn-hollow.webp", small: true, tone: "weak", label: "வெற்றுப் புள்ளி", labelEn: "Hollow" },
     ],
     note: "",
     noteEn: "",
@@ -990,7 +991,7 @@ export const TIE_BREAKS: string[] = [
 /** The problem table, its note and the tie-breaks in Tamil (draft translation; a native Tamil reviewer must check them). */
 export const PROBLEM_MAP_TA: { problem: string; code: string }[] = [
   { problem: "எழுத்தின் ஒரு பகுதி விடுபட்டுள்ளது, அல்லது வளைவு அல்லது சுழி நெருக்கப்பட்டு அல்லது சிதைந்து எழுத்து வேறு எழுத்துப் போலத் தோன்றத் தொடங்குகிறது (ண → ன, ல → வ, ழ → ம), அல்லது கூடுதல் கோடு அல்லது வளைவு சேர்க்கப்பட்டுள்ளது", code: "C1" },
-  { problem: "புள்ளி வெற்றாக உள்ளது, மெய்யெழுத்தைத் தொடுகிறது, அல்லது அதிலிருந்து விலகுகிறது", code: "C2" },
+  { problem: "புள்ளி மெய்யெழுத்தைத் தொடுகிறது அல்லது அதிலிருந்து விலகுகிறது", code: "C2" },
   { problem: "உயிர்க்குறி (கொம்பு, அரவு/கால், கொக்கி, உ/ஊ குறிகள்) தவறான மெய்யெழுத்துக்கு அருகில் உள்ளது, அல்லது கொ, கோ, கௌ-வின் இரு பகுதிகளும் விலகியுள்ளன", code: "C2" },
   { problem: "எழுத்து உடற்பகுதியின் உயரம் மாறுகிறது, அல்லது கு, கூ-வின் வால்கள், கீ-யின் சுழி, கெ-வின் கொம்பு உடற்பகுதிக்கு ஏற்றதைவிட மிக நீளமாக, மிகக் குறுகியதாக அல்லது நசுங்கியதாக உள்ளன, அல்லது புள்ளி மெய்யெழுத்துக்கு மிகப் பெரியதாக உள்ளது", code: "C3" },
   { problem: "எழுத்து மேல் எழுதப்பட்டுள்ளது, கோடு நடுங்குகிறது, மீண்டும் வரையப்பட்டுள்ளது அல்லது அளவுக்கு மீறி நீள்கிறது, அல்லது கறை அல்லது தேவையற்ற குறி உள்ளது", code: "C8" },
@@ -1034,7 +1035,7 @@ export const ISSUE_TAGS: Record<string, { value: string; label: string }[]> = {
   ],
   c2: [
     { value: "pulli_misplaced", label: "புள்ளி தவறான இடத்தில்" },
-    { value: "pulli_hollow_or_touching", label: "புள்ளி வெற்று / எழுத்தைத் தொடுகிறது" },
+    { value: "pulli_hollow_or_touching", label: "புள்ளி எழுத்தைத் தொடுகிறது" },
     { value: "sign_misplaced", label: "உயிர்க்குறி தவறான இடத்தில்" },
     { value: "sign_drifts", label: "குறி அடுத்த எழுத்தை நெருங்குகிறது" },
     { value: "two_part_split", label: "இரு பகுதிக் குறி (கொ, கோ, கௌ) விலகியுள்ளது" },
@@ -1096,7 +1097,7 @@ export const ISSUE_TAGS_EN: Record<string, { value: string; label: string }[]> =
   ],
   c2: [
     { value: "pulli_misplaced", label: "Pulli misplaced" },
-    { value: "pulli_hollow_or_touching", label: "Pulli hollow / touching" },
+    { value: "pulli_hollow_or_touching", label: "Pulli touching" },
     { value: "sign_misplaced", label: "Vowel sign misplaced" },
     { value: "sign_drifts", label: "Sign drifts towards the next letter" },
     { value: "two_part_split", label: "Two-part sign (கொ, கோ, கௌ) split" },
