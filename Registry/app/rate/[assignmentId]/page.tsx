@@ -60,6 +60,8 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
         blockChanged={blockChanged}
         // Everything this rater has finished in the study, for the break prompt every few paragraphs.
         rated={await ratedCount(s.uid, study.id)}
+        // A required break still running (or just ended), from the rater's own record: no extra read.
+        breakUntil={s.user.breakUntil ?? null}
         // Raters who took the intro tour have just read the instructions: don't open them again.
         openHelp={position === 1 && s.user.training !== "done"}
         title={study.title}

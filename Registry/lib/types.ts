@@ -53,6 +53,10 @@ export interface UserDoc {
   /** Main study: whether the rater took the short tour before rating, or skipped it. */
   training?: "done" | "skipped" | null;
   consentedAt?: number | null;
+  /** Ratings submitted since the last required break (see lib/breaks.ts). */
+  ratedSinceBreak?: number;
+  /** End of the current required break (ms); no rating is accepted before it. */
+  breakUntil?: number | null;
 }
 
 export interface Participant {
