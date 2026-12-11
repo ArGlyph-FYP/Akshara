@@ -1380,17 +1380,19 @@ function LookForButton(props: { open: boolean; panel: boolean; onClick: () => vo
     <button
       type="button"
       onClick={props.onClick}
-      className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-xs text-primary"
+      className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs text-primary"
       aria-expanded={props.open}
       aria-haspopup={props.panel ? "dialog" : undefined}
     >
+      {/* A two-word label ("மேலதிக தகவல்", "More info") stacks one word per line, so it takes little width beside the title. */}
       {props.panel ? (
         <>
-          <Info className="size-3.5" aria-hidden /> {props.label}
+          <Info className="size-3.5 shrink-0" aria-hidden /> <span className="w-min text-left leading-tight">{props.label}</span>
         </>
       ) : (
         <>
-          {props.label} <ChevronDown className={cn("size-3.5 transition", props.open && "rotate-180")} />
+          <span className="w-min text-left leading-tight">{props.label}</span>{" "}
+          <ChevronDown className={cn("size-3.5 shrink-0 transition", props.open && "rotate-180")} />
         </>
       )}
     </button>
