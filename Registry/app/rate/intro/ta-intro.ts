@@ -37,7 +37,7 @@ export const TA_INTRO: TaIntroText = {
   counts:
     "சொல்லுக்குள்ளும் சொற்களுக்கிடையிலும் உள்ள இடைவெளிகளை மதிப்பிடும்போது, தெளிவாகக் காணப்படும் குறைகளை எண்ணி, அதற்கேற்ற மதிப்பீட்டு நிலையைத் தேர்ந்தெடுங்கள்.",
   page: [
-    "இடப்புறம் கையெழுத்துப் படம், வலப்புறம் கேள்விகள். படத்தை + / − மூலம் பெரிதாக்கி, இழுத்து நகர்த்தலாம்.",
+    "இடப்புறம் கையெழுத்துப் படம், வலப்புறம் கேள்விகள். படத்தை +\u00a0/\u00a0− மூலம் பெரிதாக்கி, இழுத்து நகர்த்தலாம்.",
     "குறைபாடுள்ள பகுதிகளைப் பெட்டியிட்டுக் குறிப்பது கட்டாயமில்லை.",
     "“அடுத்து” அழுத்தியதும் அந்தப் பந்தியின் பதில்கள் சேமிக்கப்படும். அதன் பின் அவற்றை மாற்ற முடியாது.",
   ],
@@ -61,7 +61,7 @@ export const TA_INTRO_EN: TaIntroText = {
   levels: "For most criteria, choose the rating level that best describes the paragraph.",
   counts: "For spacing within and between words, count the places with clearly visible problems and select the corresponding level.",
   page: [
-    "The handwriting is on the left and the questions on the right. Zoom the scan with + / − and drag to move it.",
+    "The handwriting is on the left and the questions on the right. Zoom the scan with +\u00a0/\u00a0− and drag to move it.",
     "Marking weak areas with boxes is optional.",
     "Your answers on a paragraph are saved when you press “Next”. After that they can't be changed.",
   ],
