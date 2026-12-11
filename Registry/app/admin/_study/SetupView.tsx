@@ -29,7 +29,6 @@ export function SetupView({ data }: { data: StudyPageData }) {
   );
   const [instructions, setInstructions] = useState("");
   const [perReader, setPerReader] = useState("");
-  const [repeatPct, setRepeatPct] = useState(10);
   const [targetPer, setTargetPer] = useState(String(MAIN_DEFAULTS.targetPerSample));
   const [maxPer, setMaxPer] = useState(String(MAIN_DEFAULTS.maxPerSample));
   const [access, setAccess] = useState<StudyAccess>("accounts");
@@ -77,7 +76,6 @@ export function SetupView({ data }: { data: StudyPageData }) {
       sampleIds: picked.map((row) => row.id),
       sampleMode,
       perReader: perReader.trim() ? Number(perReader) : null,
-      repeatPct,
       targetPerSample: targetPer.trim() ? Number(targetPer) : null,
       maxPerSample: maxPer.trim() ? Number(maxPer) : null,
     });
@@ -233,15 +231,6 @@ export function SetupView({ data }: { data: StudyPageData }) {
               <p className="-mt-2 text-xs text-muted-foreground">Ratings each sample should get, and the number at which it stops going out.</p>
             </>
           )}
-          <div>
-            <Label htmlFor="st-rep" className="mb-1.5">
-              Blinded repeats
-            </Label>
-            <div className="flex items-center gap-2">
-              <Input id="st-rep" type="number" min={0} max={50} className="w-20" value={repeatPct} onChange={(e) => setRepeatPct(Number(e.target.value))} />
-              <span className="text-sm text-muted-foreground">% of each reader&apos;s samples shown again later</span>
-            </div>
-          </div>
           <div className="rounded-lg bg-muted/60 p-3 text-sm">
             {data.script === "si"
               ? "Questions are fixed (Sinhala rubric, Sinhala version v2): overall look (O) and legibility (L) on 1–10; A1–A5, A7, A8b as Excellent … Very weak; A6a–A6c spacing and A8a slant as None / Rare / Some / Many; copy error and unscorable boxes; plus optional weak-spot boxes."

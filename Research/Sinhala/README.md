@@ -37,7 +37,7 @@ Run from the repository root:
 python -B -u Research/Sinhala/src/preprocessing/export_display_v3.py
 ```
 
-The private writer-named working copy is `data/paragraph-images/`, using `SIN_001-1.png` / `SIN_001-2.png`. It can be refreshed from the anonymous display_v3 set with `python -B -u Research/Sinhala/src/preprocessing/export_writer_paragraphs.py`. The utility validates the existing sample mapping, backs up the complete current folder under `data/02_intermediate/exports/`, stages the copies and verifies all 400 file hashes. The existing `sample_key.csv` is preserved; the anonymous display_v3 set remains unchanged.
+The private writer-named working copy is `data/paragraph-images/`, using `SIN_001-1.png` / `SIN_001-2.png`; it is the Registry upload set. `data/01_raw/trace_index.csv` links each SIN ID to its original SI code. Each file is the display_v3 PNG with a 600 dpi tag added (the Registry requires it); pixels are unchanged. Refresh it with `python -B -u Research/Sinhala/src/preprocessing/export_writer_paragraphs.py`. The utility validates the existing sample mapping, backs up the complete current folder under `data/02_intermediate/exports/`, checks pixels and dpi for all 400 files and keeps `sample_key.csv` as it is; the anonymous display_v3 set remains unchanged.
 
 The original pipeline notebooks reproduce `display_v2`; the accepted cleanup and batch export produce `display_v3`. Bind completeness/QC decisions to the selected display version before the rating-cohort export.
 

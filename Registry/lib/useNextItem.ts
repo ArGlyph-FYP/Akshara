@@ -22,8 +22,14 @@ export function useNextItem(next: { href: string; imageSrc: string | null }) {
         img.current.src = next.imageSrc;
       }
     }, 1500);
-    // A preloaded page is kept for 5 minutes; refresh it for readers who take longer.
-    const keep = setInterval(page, 4 * 60 * 1000);
+    // A preloaded page is kept for 5 minutes; refresh it for readers who take longer, but only while the tab is
+    // in view and at most 6 times (~25 min), so a form left open doesn't keep rendering pages on the server.
+    let refreshes = 0;
+    const keep = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      if (++refreshes > 6) return clearInterval(keep);
+      page();
+    }, 4 * 60 * 1000);
     return () => {
       clearTimeout(t);
       clearInterval(keep);

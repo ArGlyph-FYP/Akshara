@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useNextItem } from "@/lib/useNextItem";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CriterionGuidePanel } from "@/components/CriterionGuidePanel";
+import { CriterionGuidePanel, GuideExamples } from "@/components/CriterionGuidePanel";
 import { useSaveExitText } from "@/components/SaveExitButton";
+import { formatLeft, LONG_BREAK_EVERY, LONG_BREAK_MINUTES } from "@/lib/breaks";
 import { ImageAnnotator, FLAG_STYLE, colorFor, type Box } from "@/components/ImageAnnotator";
 import { ScoreButtons } from "@/components/ScoreButtons";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +41,10 @@ const FLAG_PREFIX = "flag:";
 type Mark = Region & { uid: number };
 const toRegion = ({ uid, ...r }: Mark): Region => (void uid, r);
 
-/** A break prompt after every this many finished paragraphs (tired eyes drift; see the usability review). */
+/**
+ * A short, optional break prompt after every this many ratings since the rater's last break (tired eyes drift; see
+ * the usability review). The count comes from the server with each saved rating, so it is exact and per rater.
+ */
 export const BREAK_EVERY = 20;
 
 /**
@@ -103,8 +107,8 @@ export function MainRatingForm(props: {
   blockChanged: boolean;
   position: number;
   total: number;
-  /** Paragraphs this rater has finished in the study (for the break prompt). */
-  rated: number;
+  /** End of the rater's required break (lib/breaks.ts), if one was set; the form waits while it runs. */
+  breakUntil: number | null;
   /** Open the instructions on arrival (first paragraph of a form, unless the rater just took the intro tour). */
   openHelp: boolean;
   next: { href: string; imageSrc: string | null };
@@ -180,28 +184,38 @@ export function MainRatingForm(props: {
   const [help, setHelp] = useState(props.openHelp);
   const [overviewOpen, setOverviewOpen] = useState(false);
 
-  // Break prompt: after every BREAK_EVERY finished paragraphs, once per milestone (remembered on this device, so
-  // coming back from the break doesn't show it again).
-  const breakKey = `akshara.break.${props.studyId}`;
-  const [pause, setPause] = useState(false);
+  // Short break prompt: shown right after the rating that reaches a multiple of BREAK_EVERY since the last break
+  // (the paragraph is already saved), before the next one opens. `pause` holds the count for the message.
+  const [pause, setPause] = useState<number | null>(null);
+  const endBreak = () => {
+    setPause(null);
+    next();
+  };
+
+  // Required break: set by the server after every LONG_BREAK_EVERY ratings. Shown on arrival while it runs, or
+  // right after the rating that started it; it can't be closed until the time is up.
+  const [restUntil, setRestUntil] = useState<number | null>(props.breakUntil);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (props.rated === 0 || props.rated % BREAK_EVERY !== 0) return;
-    try {
-      if (localStorage.getItem(breakKey) === String(props.rated)) return;
-    } catch {}
-    setHelp(false);
-    setPause(true);
+    if (restUntil === null) return;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [restUntil]);
+  // On arrival: a break that has already ended needs no dialog; during one, the instructions wait.
+  useEffect(() => {
+    if (props.breakUntil === null) return;
+    if (props.breakUntil <= Date.now()) setRestUntil(null);
+    else setHelp(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const breakSeen = () => {
-    try {
-      localStorage.setItem(breakKey, String(props.rated));
-    } catch {}
-  };
-  const endBreak = () => {
-    breakSeen();
-    setPause(false);
-    // The time in the prompt (or on the break) isn't time spent on this paragraph.
+  const resting = restUntil !== null;
+  const restOver = resting && now >= restUntil;
+  const endRest = () => {
+    setRestUntil(null);
+    // This paragraph was sent before the break: go on to the next one.
+    if (submitted.current) return next();
+    setBusy(false);
     started.current = Date.now() - elapsedBefore.current;
   };
 
@@ -346,6 +360,8 @@ export function MainRatingForm(props: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("input, textarea, select, [role=combobox]")) return;
+      // A dialog (break, help, overview) is on top: its keys aren't meant for the boxes behind it.
+      if (document.querySelector("[role=dialog]")) return;
       if (e.key === "d" && R.boxTool !== false) setDrawMode((v) => !v);
       if (e.key === "m") setDrawMode(false);
       if (e.key === "Escape") {
@@ -434,20 +450,38 @@ export function MainRatingForm(props: {
     }
     setBusy(true);
     setError(null);
-    const res = await submitRating({
-      assignmentId: props.assignmentId,
-      overall: unscorable ? null : overall,
-      legibility: unscorable ? null : legibility,
-      criterionScores: unscorable ? {} : scores,
-      notApplicable: unscorable ? [] : [...na],
-      copyError,
-      unscorable,
-      unscorableReason: unscorable ? unscorableReason : "",
-      regions: unscorable ? [] : regions.map(toRegion),
-      comment,
-      durationMs: Date.now() - started.current,
-    });
+    let res: Awaited<ReturnType<typeof submitRating>>;
+    try {
+      res = await submitRating({
+        assignmentId: props.assignmentId,
+        overall: unscorable ? null : overall,
+        legibility: unscorable ? null : legibility,
+        criterionScores: unscorable ? {} : scores,
+        notApplicable: unscorable ? [] : [...na],
+        copyError,
+        unscorable,
+        unscorableReason: unscorable ? unscorableReason : "",
+        regions: unscorable ? [] : regions.map(toRegion),
+        comment,
+        durationMs: Date.now() - started.current,
+      });
+    } catch {
+      // No answer from the server (connection lost, or the site was updated while this page was open). The answers
+      // are still kept on this device, so trying again is safe.
+      setBusy(false);
+      return setError(ui.sendFailed);
+    }
+    if (res.alreadyDone) {
+      // Saved earlier (another tab, or a repeated click): nothing to send, just go on.
+      submitted.current = true;
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {}
+      return next();
+    }
     if (res.error) {
+      // Refused because a required break is running: show it; the answers stay on this device for afterwards.
+      if (res.breakUntil) return setRestUntil(res.breakUntil);
       setBusy(false);
       return setError(res.error);
     }
@@ -455,6 +489,9 @@ export function MainRatingForm(props: {
     try {
       localStorage.removeItem(draftKey);
     } catch {}
+    // This rating completed a block: rest first (the form stays disabled until the break is over).
+    if (res.breakUntil) return setRestUntil(res.breakUntil);
+    if (res.sinceBreak && res.sinceBreak % BREAK_EVERY === 0) return setPause(res.sinceBreak);
     next();
   }
 
@@ -745,8 +782,9 @@ export function MainRatingForm(props: {
                 </Button>
               )}
             </div>
-            {/* Kept out of the instructions dialog so it stays short; open it here whenever a problem is hard to place. */}
-            {R.choices && <ProblemTable choices={R.choices} />}
+            {/* Kept out of the instructions dialog so it stays short; open it here whenever a problem is hard to place.
+                A form with a "Rubric" dialog (Sinhala) shows it there instead. */}
+            {R.choices && !R.overview && <ProblemTable choices={R.choices} />}
             {criteria.map((c) => {
               const text = R.criterionText(c.key);
               const choice = R.choices?.criterion(c.key);
@@ -852,19 +890,42 @@ export function MainRatingForm(props: {
         </section>
       </aside>
 
-      <Dialog open={pause} onOpenChange={(o) => !o && endBreak()}>
+      <Dialog open={pause !== null} onOpenChange={(o) => !o && endBreak()}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{ui.breakTitle}</DialogTitle>
-            <DialogDescription className="leading-relaxed">{ui.breakBody(props.rated)}</DialogDescription>
+            <DialogDescription className="leading-relaxed">{ui.breakBody(pause ?? BREAK_EVERY)}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" asChild>
-              <Link href="/rate" onClick={breakSeen}>
-                {ui.breakLater}
-              </Link>
+              <Link href="/rate">{ui.breakLater}</Link>
             </Button>
             <Button onClick={endBreak}>{ui.breakContinue}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={resting}>
+        <DialogContent
+          className="sm:max-w-md"
+          showCloseButton={false}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+        >
+          <DialogHeader>
+            <DialogTitle>{ui.longBreakTitle(LONG_BREAK_MINUTES)}</DialogTitle>
+            <DialogDescription className="leading-relaxed">{ui.longBreakBody(LONG_BREAK_EVERY, LONG_BREAK_MINUTES)}</DialogDescription>
+          </DialogHeader>
+          <p role="timer" aria-live="off" className="rounded-lg bg-muted/60 p-3 text-center text-base font-medium tabular-nums">
+            {restOver ? ui.longBreakOver : ui.longBreakLeft(formatLeft((restUntil ?? now) - now))}
+          </p>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/rate">{ui.breakLater}</Link>
+            </Button>
+            <Button onClick={endRest} disabled={!restOver}>
+              {ui.breakContinue}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1014,43 +1075,94 @@ function ScoreQuestion(props: {
   );
 }
 
-/** The whole rubric on one screen: one plain line per question (form order), then the answer scales. */
+/** The help dialog's short groups: a coloured card with a code badge, a title and one to three points each, plus the language switch. */
+/**
+ * The whole rubric (Sinhala "Rubric" button): one plain line per question in form order; tap a question to see its
+ * how-to lines, example crops and options. Then the answer scales and the problem-to-criterion table, which is no
+ * longer shown above the questions on a form that has this dialog.
+ */
 function OverviewDialog(props: { open: boolean; onOpenChange: (v: boolean) => void; overview: RubricOverview; showCodes: boolean }) {
+  const R = useContext(RubricCtx);
   const o = props.overview;
+  const ch = R.choices;
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="shrink-0 border-b px-4 pt-4 pr-12 pb-3">
           <DialogTitle>{o.title}</DialogTitle>
           <DialogDescription>{o.intro}</DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 text-sm">
-          <ul className="divide-y rounded-lg border">
-            {o.rows.map((r) => (
-              <li key={r.code} className="flex gap-3 px-3 py-2">
-                {props.showCodes && <span className="w-9 shrink-0 font-mono text-xs leading-6 text-muted-foreground">{r.code}</span>}
-                <div className="min-w-0">
-                  <p className="font-semibold">{r.label}</p>
-                  <p className="text-xs leading-relaxed text-muted-foreground">{r.line}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {o.scales.map((s) => (
-              <div key={s.title} className="rounded-lg bg-muted/60 p-2.5 text-xs">
-                <p className="mb-1.5 font-semibold">{s.title}</p>
-                <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
-                  {s.items.map((it) => (
-                    <div key={it.name} className="contents">
-                      <span className="font-medium tabular-nums">{it.name}</span>
-                      <span>{it.line}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="divide-y rounded-lg border">
+            {o.rows.map((r) => {
+              const key = r.code.toLowerCase();
+              const options = ch ? ch.options(key) : [];
+              const guide = ch?.guide?.get(key) ?? null;
+              const head = (
+                <>
+                  {props.showCodes && <span className="w-9 shrink-0 font-mono text-xs leading-6 text-muted-foreground">{r.code}</span>}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{r.label}</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{r.line}</p>
+                  </div>
+                </>
+              );
+              if (!options.length && !guide) {
+                return (
+                  <div key={r.code} className="flex gap-3 px-3 py-2">
+                    {head}
+                  </div>
+                );
+              }
+              return (
+                <details key={r.code} className="group">
+                  <summary className="flex cursor-pointer list-none gap-3 px-3 py-2 hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
+                    {head}
+                    <ChevronDown className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="space-y-3 border-t bg-muted/20 px-3 py-3 text-xs leading-relaxed">
+                    {guide?.howTo && guide.howTo.length > 0 && (
+                      <ul className="list-disc space-y-1 pl-5">
+                        {guide.howTo.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {guide && guide.examples.length > 0 && ch?.guide && <GuideExamples examples={guide.examples} ui={ch.guide.ui} />}
+                    {options.length > 0 && (
+                      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-card p-2.5">
+                        {options.map((op) => (
+                          <div key={op.value} className="contents">
+                            <dt className="font-medium whitespace-nowrap">{op.name}</dt>
+                            <dd>{op.description}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                </details>
+              );
+            })}
           </div>
+          <div>
+            <p className="mb-1.5 font-semibold">{o.scalesTitle}</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {o.scales.map((s) => (
+                <div key={s.title} className="rounded-lg bg-muted/60 p-2.5 text-xs">
+                  <p className="mb-1.5 font-semibold">{s.title}</p>
+                  <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
+                    {s.items.map((it) => (
+                      <div key={it.name} className="contents">
+                        <span className="font-medium tabular-nums">{it.name}</span>
+                        <span>{it.line}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {ch && <ProblemTable choices={ch} open />}
           <p className="text-xs text-muted-foreground">{o.note}</p>
         </div>
         <DialogFooter className="mx-0 mb-0 shrink-0">
@@ -1504,10 +1616,10 @@ function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
   );
 }
 
-function ProblemTable({ choices }: { choices: ChoiceRubric }) {
+function ProblemTable({ choices, open }: { choices: ChoiceRubric; open?: boolean }) {
   const { showCodes } = useContext(RubricCtx);
   return (
-    <details className="group rounded-lg border bg-muted/30 px-3 py-2 text-sm">
+    <details open={open} className="group rounded-lg border bg-muted/30 px-3 py-2 text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
         <Info className="size-4 shrink-0 text-primary" aria-hidden />
         <span className="min-w-0 flex-1">{choices.problemTitle}</span>

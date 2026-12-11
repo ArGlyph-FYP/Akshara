@@ -31,7 +31,7 @@ const sample = (id: string, extra: Partial<Sample> = {}): Sample => ({
 });
 const input: Parameters<typeof startStudy>[0] = {
   script: "si", datasetId: dataset.id, type: "rubric", access: "accounts", title: "Main study", instructions: "",
-  sampleIds: [], sampleMode: "all", perReader: null, repeatPct: 10,
+  sampleIds: [], sampleMode: "all", perReader: null,
 };
 
 beforeEach(() => {

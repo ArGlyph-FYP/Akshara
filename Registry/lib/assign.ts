@@ -26,11 +26,7 @@ export interface AssignInput {
   raterIds: string[];
   existing: ExistingAssignment[];
   ratersPerSample: number;
-  /** 0–0.5: share of each rater's new items repeated later, blinded. */
-  repeatFraction: number;
   seed: string;
-  /** Minimum number of items between an item and its repeat. */
-  minRepeatGap?: number;
 }
 
 export interface AssignResult {
@@ -41,13 +37,10 @@ export interface AssignResult {
 /**
  * Plans new rating assignments for one script, adding to what already exists:
  * - each sample is topped up to `ratersPerSample` distinct raters, least-loaded raters first
- * - a share of each rater's new items is repeated later in their queue (kind "repeat")
- * The plan is deterministic for a given seed.
+ * The plan is deterministic for a given seed. No repeats are planned; "repeat" items exist only in older studies.
  */
 export function planAssignments(input: AssignInput): AssignResult {
   const rand = seededRandom(input.seed);
-  const gap = input.minRepeatGap ?? 5;
-  const repeatFraction = Math.min(Math.max(input.repeatFraction, 0), 0.5);
   const warnings: string[] = [];
   const raterIds = [...new Set(input.raterIds)];
 
@@ -55,7 +48,7 @@ export function planAssignments(input: AssignInput): AssignResult {
     return { assignments: [], warnings: ["No active raters for this script."] };
   }
 
-  const has = new Set<string>(); // raterId:sampleId for every non-repeat item
+  const has = new Set<string>(); // raterId:sampleId for every non-repeat item (repeats: older studies only)
   const coverage = new Map<string, Set<string>>(); // sampleId -> raters (normal)
   const load = new Map<string, number>(raterIds.map((r) => [r, 0]));
   const maxPos = new Map<string, number>(raterIds.map((r) => [r, -1]));
@@ -99,21 +92,8 @@ export function planAssignments(input: AssignInput): AssignResult {
   const assignments: NewAssignment[] = [];
   for (const r of raterIds) {
     const normals = shuffle(newNormals.get(r)!, rand);
-    const seq: { sampleId: string; kind: AssignmentKind }[] = normals.map((id) => ({ sampleId: id, kind: "normal" as const }));
-
-    // Repeat originals come from the first half of the normal items so there is room for a gap.
-    const repeatCount = Math.round(normals.length * repeatFraction);
-    const firstHalf = normals.slice(0, Math.ceil(normals.length / 2));
-    const repeats = shuffle(firstHalf, rand).slice(0, repeatCount);
-    for (const sampleId of repeats) {
-      const orig = seq.findIndex((x) => x.sampleId === sampleId && x.kind === "normal");
-      const earliest = Math.min(orig + gap + 1, seq.length);
-      const at = earliest + Math.floor(rand() * (seq.length - earliest + 1));
-      seq.splice(at, 0, { sampleId, kind: "repeat" });
-    }
-
     const base = maxPos.get(r)! + 1;
-    seq.forEach((x, i) => assignments.push({ raterId: r, sampleId: x.sampleId, kind: x.kind, position: base + i }));
+    normals.forEach((sampleId, i) => assignments.push({ raterId: r, sampleId, kind: "normal", position: base + i }));
   }
 
   return { assignments, warnings };
@@ -186,8 +166,7 @@ export function sampleCoverage(items: CoverageItem[], now: number): Map<string, 
  * - Half text 1 (part 1), half text 2 (part 2); if one text runs short the other fills in.
  * - Least-covered samples first, random among ties; samples at `maxPerSample` are not handed out.
  * - Avoids both paragraphs of one writer in the same form when other samples are available.
- * - Order: the text-1 block, then the text-2 block, each shuffled.
- *   A share of items (`repeatFraction`) is shown again, blinded, at the end of its own block.
+ * - Order: the text-1 block, then the text-2 block, each shuffled. No repeats.
  */
 export function planBatch(input: {
   samples: BatchSample[];
@@ -197,7 +176,6 @@ export function planBatch(input: {
   batchSize: number;
   maxPerSample: number | null;
   seed: string;
-  repeatFraction?: number;
   now: number;
 }): BatchItem[] {
   const rand = seededRandom(input.seed);
@@ -247,18 +225,5 @@ export function planBatch(input: {
 
   const block1 = shuffle(a1.map((s) => s.id), rand);
   const block2 = shuffle(a2.map((s) => s.id), rand);
-  const normals = [...block1, ...block2];
-  if (normals.length === 0) return [];
-  // Repeats come from the start of each block so a few items sit between an item and its repeat.
-  const early = [...block1.slice(0, Math.max(0, block1.length - 2)), ...block2.slice(0, Math.max(0, block2.length - 2))];
-  const repeatCount = Math.min(early.length, Math.round(normals.length * Math.min(Math.max(input.repeatFraction ?? 0, 0), 0.5)));
-  const repeats = new Set(shuffle(early, rand).slice(0, repeatCount));
-
-  type Step = { sampleId: string; kind: AssignmentKind };
-  const blockSeq = (ids: string[]): Step[] => [
-    ...ids.map((id) => ({ sampleId: id, kind: "normal" as const })),
-    ...ids.filter((id) => repeats.has(id)).map((id) => ({ sampleId: id, kind: "repeat" as const })),
-  ];
-  const seq: Step[] = [...blockSeq(block1), ...blockSeq(block2)];
-  return seq.map((x, i) => ({ raterId: input.readerId, sampleId: x.sampleId, kind: x.kind, position: base + i, batch }));
+  return [...block1, ...block2].map((sampleId, i) => ({ raterId: input.readerId, sampleId, kind: "normal" as const, position: base + i, batch }));
 }

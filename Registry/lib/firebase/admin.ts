@@ -30,7 +30,12 @@ export function adminDb(): Firestore {
   if (!g.__aksharaDb) {
     const db = getFirestore(app());
     try {
-      db.settings({ ignoreUndefinedProperties: true });
+      db.settings({
+        ignoreUndefinedProperties: true,
+        // HTTP instead of gRPC: much quicker cold starts on serverless (the gRPC stack is never loaded),
+        // and nothing here needs gRPC-only features (realtime listeners). Kept off for the local emulators.
+        preferRest: !process.env.FIRESTORE_EMULATOR_HOST,
+      });
     } catch {
       // Already configured by another copy of this module.
     }

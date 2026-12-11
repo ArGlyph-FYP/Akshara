@@ -94,15 +94,10 @@ describe("planBatch", () => {
     expect(plan.slice(0, 8).every((a) => a.sampleId.endsWith("-1"))).toBe(true);
   });
 
-  it("adds a blinded repeat at the end of its own block", () => {
-    const plan = planBatch({ ...base, samples: writers(20), existing: [], repeatFraction: 0.1 });
-    const rep = plan.filter((a) => a.kind === "repeat");
-    expect(rep).toHaveLength(1);
-    const at = plan.indexOf(rep[0]);
-    const orig = plan.findIndex((a) => a.sampleId === rep[0].sampleId && a.kind === "normal");
-    expect(at - orig).toBeGreaterThan(2);
-    const sameText = (id: string) => id.slice(-1);
-    expect(sameText(plan[at - 1].sampleId)).toBe(sameText(rep[0].sampleId));
+  it("hands out no repeats: each sample once per form", () => {
+    const plan = planBatch({ ...base, samples: writers(20), existing: [] });
+    expect(plan.every((a) => a.kind === "normal")).toBe(true);
+    expect(new Set(plan.map((a) => a.sampleId)).size).toBe(plan.length);
   });
 
   it("is deterministic for a seed", () => {

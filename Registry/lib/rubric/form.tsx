@@ -122,6 +122,7 @@ export interface RubricOverview {
   button: string;
   title: string;
   intro: string;
+  scalesTitle: string;
   rows: { code: string; label: string; line: string }[];
   scales: { title: string; items: { name: string; line: string }[] }[];
   note: string;
@@ -196,6 +197,13 @@ export interface FormUi {
   breakBody: (rated: number) => string;
   breakContinue: string;
   breakLater: string;
+  /** Required break (lib/breaks.ts): title and text with the minutes, time left, and the line once it is over. */
+  longBreakTitle: (minutes: number) => string;
+  longBreakBody: (rated: number, minutes: number) => string;
+  longBreakLeft: (time: string) => string;
+  longBreakOver: string;
+  /** The answers couldn't be sent (no connection, or the site was updated): try again. */
+  sendFailed: string;
   /** Toast when unsent answers on this paragraph are brought back from this device. */
   draftRestored: string;
   /** "Save & continue later" in the page header, and its dialog. */
@@ -252,7 +260,7 @@ const SI: FormRubric = {
   ui: {
     block: (n) => `පාඨය ${n}`,
     paragraph: (at, of) => `ඡේදය ${at} / ${of}`,
-    help: "උපදෙස්",
+    help: "Help",
     blockChanged: (
       <>
         මෙතැන් සිට ඇත්තේ <b>වෙනත් පාඨයකි (පාඨය 2)</b>. එකම පාඨය විවිධ අය ලියූ ඡේද ඔබට පෙනේ.
@@ -270,28 +278,28 @@ const SI: FormRubric = {
     removedOne: "කොටුව ඉවත් කළා",
     missing: "තවම පිළිතුරු නොදුන්: ",
     answered: (done, of) => `පිළිතුරු දුන්: ${done} / ${of}`,
-    showScan: "රූපය පෙන්වන්න",
-    hideScan: "රූපය සඟවන්න",
-    meaningsShow: "තේරුම් සමඟ පෙන්වන්න",
-    meaningsHide: "නම් පමණක් පෙන්වන්න",
+    showScan: "Show scan",
+    hideScan: "Hide scan",
+    meaningsShow: "Show meanings",
+    meaningsHide: "Names only",
     partOf: (i, of) => `කොටස ${i} / ${of}`,
-    problemsWhere: (t) => `ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටදැයි විශ්වාස නැද්ද? ප්‍රශ්නවලට ඉහළින් ඇති “${t}” විවෘත කරන්න.`,
+    problemsWhere: () => "ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටදැයි විශ්වාස නැද්ද? ඉහළින් ඇති “Rubric” බොත්තම ඔබන්න.",
     weakTitle: "දුර්වල තැන්",
     weakHint: "— එකක් tap කර විස්තර තෝරන්න",
-    clearAll: "සියල්ල clear කරන්න",
+    clearAll: "Clear all",
     severity: "බරපතලකම",
-    clearBox: "කොටුව clear කරන්න",
+    clearBox: "Clear box",
     optional: "(අනිවාර්ය නොවේ)",
-    finish: "අවසන් කරන්න",
-    next: "ඊළඟ",
+    finish: "Finish",
+    next: "Next",
     helpTitle: "ඇගයීමට පෙර කියවන්න",
     switchLang: "English",
-    start: "හරි, ආරම්භ කරමු",
-    lookFor: "බලන්න",
-    details: "විස්තර",
+    start: "Start",
+    lookFor: "Guide",
+    details: "Details",
     moreFlags: "+ වෙනත් ලකුණු (කියවිය නොහැකි අකුර, කපා හැරීම)",
-    show: "පෙන්වන්න",
-    hide: "සඟවන්න",
+    show: "Show",
+    hide: "Hide",
     layers: "ස්ථර",
     layersOpen: "ස්ථර පෙන්වන්න",
     layersOpenTitle: "ස්ථර (layers) පෙන්වන්න",
@@ -313,10 +321,17 @@ const SI: FormRubric = {
     breakBody: (n) => `ඔබ මේ වන විට ඡේද ${n}ක් ඇගයුවා. නැවුම් ඇසකින් බැලීමට, ඉදිරියට යාමට පෙර මිනිත්තු 5–10ක විවේකයක් ගන්න. ඔබ ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත.`,
     breakContinue: "ඇගයීම දිගටම කරන්න",
     breakLater: "පසුව දිගටම කරන්නම්",
+    // First draft: a native Sinhala reader must proofread these.
+    longBreakTitle: (m) => `මිනිත්තු ${m}ක විවේකයක් ගන්න`,
+    longBreakBody: (n, m) =>
+      `ඔබ ඡේද ${n}ක් ඇගයුවා. ඔබේ ඇගයීම් නිවැරදිව තබා ගැනීමට, ඉදිරියට යාමට පෙර අවම වශයෙන් මිනිත්තු ${m}ක විවේකයක් ගන්න. ඔබ ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත; ඔබට මෙම පිටුව වසා පසුව නැවත පැමිණිය හැක.`,
+    longBreakLeft: (t) => `ඉතිරි කාලය: ${t}`,
+    longBreakOver: "විවේකය අවසන්. ඔබට දැන් ඇගයීම දිගටම කළ හැක.",
+    sendFailed: "පිළිතුරු යැවීමට නොහැකි විය. ඔබේ පිළිතුරු සුරැකී ඇත; අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න. දිගටම සිදුවේ නම්, පිටුව refresh කරන්න.",
     draftRestored: "මෙම ඡේදයට ඔබ කලින් දුන් පිළිතුරු නැවත ලබා දුන්නා.",
     // First draft: a native Sinhala reader must proofread these.
     saveExit: {
-      button: "සුරකා පසුව දිගටම කරන්න",
+      button: "Save and Continue Later",
       title: "ඔබේ ප්‍රගතිය සුරකා පිටවෙනවාද?",
       bodyLink:
         "ඔබ මෙතෙක් ඉදිරිපත් කළ සියලු පිළිතුරු සුරැකී ඇත. තිරයේ ඇති ඡේදයට දුන් පිළිතුරු මෙම බ්‍රවුසරයේ සුරැකේ. නැවත පැමිණීමට, මෙම උපාංගයේම එම සබැඳිය නැවත විවෘත කරන්න; ඔබ නැවැත්වූ ඡේදයෙන්ම ඉදිරියට යා හැක.",
@@ -583,6 +598,13 @@ const TA: FormRubric = {
     breakBody: (n) => `நீங்கள் இதுவரை ${n} பந்திகளை மதிப்பிட்டுள்ளீர்கள். கண்களுக்கு ஓய்வு தர, தொடர்வதற்கு முன் 5–10 நிமிடங்கள் இடைவேளை எடுங்கள். நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன.`,
     breakContinue: "மதிப்பீட்டைத் தொடருங்கள்",
     breakLater: "பின்னர் தொடர்கிறேன்",
+    // First draft: a native Tamil reader must proofread these.
+    longBreakTitle: (m) => `${m} நிமிட ஓய்வு எடுங்கள்`,
+    longBreakBody: (n, m) =>
+      `நீங்கள் ${n} பந்திகளை மதிப்பிட்டுள்ளீர்கள். உங்கள் மதிப்பீடுகள் துல்லியமாக இருக்க, தொடர்வதற்கு முன் குறைந்தது ${m} நிமிடங்கள் ஓய்வு எடுங்கள். நீங்கள் சமர்ப்பித்த பதில்கள் அனைத்தும் சேமிக்கப்பட்டுள்ளன; இந்தப் பக்கத்தை மூடிவிட்டுப் பின்னர் திரும்பி வரலாம்.`,
+    longBreakLeft: (t) => `மீதமுள்ள நேரம்: ${t}`,
+    longBreakOver: "ஓய்வு முடிந்தது. இப்போது மதிப்பீட்டைத் தொடரலாம்.",
+    sendFailed: "பதில்களை அனுப்ப முடியவில்லை. உங்கள் பதில்கள் சேமிக்கப்பட்டுள்ளன; இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள். தொடர்ந்து நடந்தால், பக்கத்தை refresh செய்யுங்கள்.",
     draftRestored: "இந்தப் பந்திக்கு நீங்கள் முன்பு அளித்த பதில்கள் மீட்டெடுக்கப்பட்டன.",
     // First draft: a native Tamil reader must proofread these.
     saveExit: {
@@ -689,6 +711,12 @@ const TA_EN: FormRubric = {
     breakBody: (n) => `You have rated ${n} paragraphs so far. Rest your eyes for 5–10 minutes before going on. Everything you submitted is saved.`,
     breakContinue: "Keep rating",
     breakLater: "Continue later",
+    longBreakTitle: (m) => `Take a ${m}-minute break`,
+    longBreakBody: (n, m) =>
+      `You have rated ${n} paragraphs. To keep your ratings reliable, rest for at least ${m} minutes before going on. Everything you submitted is saved; you can close this page and come back.`,
+    longBreakLeft: (t) => `Time left: ${t}`,
+    longBreakOver: "Your break is over. You can keep rating now.",
+    sendFailed: "Your answers couldn't be sent. They are kept on this device; check your connection and try again. If it keeps happening, refresh the page.",
     draftRestored: "Your earlier answers on this paragraph were brought back.",
     saveExit: SAVE_EXIT_EN,
   },

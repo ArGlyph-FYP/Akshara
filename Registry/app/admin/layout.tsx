@@ -1,19 +1,23 @@
 import { Sidebar, type StudyBadge } from "@/components/admin/Sidebar";
 import { requireAdmin } from "@/lib/auth";
-import { col, listDatasets, listStudies } from "@/lib/data";
+import { col, indexed, listDatasets, listStudies } from "@/lib/data";
 import { currentScript } from "@/lib/script";
 import type { StudyType, UserDoc } from "@/lib/types";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const s = await requireAdmin();
   const script = await currentScript(s.user);
-  const [datasets, studies, admins, raterDocs] = await Promise.all([
+  // Rater logins only: counted on the server, since every survey-link reader is also a "rater" user doc.
+  const raterLogins = col.users().where("role", "==", "rater");
+  const [datasets, studies, admins, raters] = await Promise.all([
     listDatasets(script),
     listStudies(script),
     col.users().where("role", "==", "admin").get(),
-    col.users().where("role", "==", "rater").get(),
+    indexed(
+      async () => (await raterLogins.where("active", "==", true).where("username", ">", "").count().get()).data().count,
+      async () => (await raterLogins.get()).docs.filter((d) => d.get("username") && d.get("active")).length,
+    ),
   ]);
-  const raters = raterDocs.docs.filter((d) => d.get("username") && d.get("active")).length;
   // "Live" while any survey of the type is running.
   const badge = (type: StudyType): StudyBadge => {
     const of = studies.filter((x) => x.type === type);

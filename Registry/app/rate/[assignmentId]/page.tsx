@@ -2,8 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireRater } from "@/lib/auth";
-import { col, criteriaFor, getSamplesByIds, getStudy, raterQueue } from "@/lib/data";
-import { isAccountsStudy, type Assignment } from "@/lib/types";
+import { col, criteriaFor, getSamplesByIds, getStudy } from "@/lib/data";
+import { itemContext } from "@/lib/queue";
+import type { Assignment } from "@/lib/types";
 import { MainRatingForm } from "./MainRatingForm";
 import { RatingForm } from "./RatingForm";
 
@@ -13,7 +14,7 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
   const a = snap.exists ? ({ id: snap.id, ...snap.data() } as Assignment) : null;
   if (!a || a.raterId !== s.uid) redirect("/rate");
   if (a.status !== "pending") redirect(`/rate/next?study=${a.studyId}`);
-  const [study, queue] = await Promise.all([getStudy(a.studyId), raterQueue(s.uid, a.studyId)]);
+  const study = await getStudy(a.studyId);
   if (!study || !study.open) {
     return (
       <main className="mx-auto max-w-md px-4 py-16 text-center">
@@ -25,17 +26,18 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
       </main>
     );
   }
-  // The item that comes after this one, so the form can load it in the background and go straight there.
+  // Place in the current 10-sample form (accounts studies: across everything the rater was given), the item
+  // before it, and the item after it, so the form can load that one in the background and go straight there.
   // Without one, /rate/next decides (thank-you screen or the study list).
-  const after = queue.items.find((x) => x.status === "pending" && x.id !== a.id);
+  const [{ position, total, prev, after }, [sample]] = await Promise.all([itemContext(a, study), getSamplesByIds([a.sampleId])]);
   const common = {
     assignmentId: a.id,
     studyId: study.id,
     // Only the opaque sample ID reaches the browser. Participant codes and repeat status are never sent.
     imageSrc: `/api/image/${a.sampleId}`,
     // Place in the queue (not the done count), so a page loaded ahead of time shows the right number.
-    position: queue.items.findIndex((x) => x.id === a.id) + 1,
-    total: queue.items.length,
+    position,
+    total,
     next: after
       ? { href: `/rate/${after.id}`, imageSrc: `/api/image/${after.sampleId}` }
       : { href: `/rate/next?study=${study.id}`, imageSrc: null },
@@ -44,28 +46,22 @@ export default async function RateItem({ params }: { params: Promise<{ assignmen
   const criteria = criteriaFor(study.script);
 
   if (study.script === "si" || study.script === "ta") {
-    // Progress counts within the current 10-sample form (accounts studies: across everything the rater was given);
-    // the block (text 1 / text 2) comes from the paragraph number.
-    const batch = a.batch ?? 1;
-    const form = isAccountsStudy(study) ? queue.items : queue.items.filter((x) => (x.batch ?? 1) === batch);
-    const at = form.findIndex((x) => x.id === a.id);
-    const parts = new Map((await getSamplesByIds([...new Set(form.map((x) => x.sampleId))])).map((x) => [x.id, x.part ?? null]));
-    const blockOf = (x: Assignment) => (parts.get(x.sampleId) === 2 ? 2 : 1);
-    const block = blockOf(a);
-    const prev = at > 0 ? form[at - 1] : null;
+    // The block (text 1 / text 2) comes from the paragraph number. The sample before is read only on a text 2
+    // item, to tell whether this is where text 2 starts.
+    const block = sample?.part === 2 ? 2 : 1;
+    const prevSample = block === 2 && prev ? (await getSamplesByIds([prev.sampleId]))[0] : null;
+    const blockChanged = block === 2 && !!prev && prevSample?.part !== 2;
     return (
       <MainRatingForm
         key={a.id}
         {...common}
         script={study.script}
-        position={at + 1}
-        total={form.length}
         block={block}
-        blockChanged={block === 2 && !!prev && blockOf(prev) !== 2}
-        // Everything this rater has finished in the study, for the break prompt every few paragraphs.
-        rated={queue.items.filter((x) => x.status !== "pending").length}
+        blockChanged={blockChanged}
+        // A required break still running (or just ended), from the rater's own record: no extra read.
+        breakUntil={s.user.breakUntil ?? null}
         // Raters who took the intro tour have just read the instructions: don't open them again.
-        openHelp={at === 0 && s.user.training !== "done"}
+        openHelp={position === 1 && s.user.training !== "done"}
         title={study.title}
         instructions={study.instructions}
         overallScale={study.overallScale}

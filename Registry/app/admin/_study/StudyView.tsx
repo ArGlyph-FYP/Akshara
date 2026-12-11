@@ -596,7 +596,6 @@ function SettingsDialog({
     title: string;
     instructions: string;
     perReader: number | null;
-    repeatPct?: number;
     targetPerSample?: number | null;
     maxPerSample?: number | null;
   }) => Promise<boolean>;
@@ -604,7 +603,6 @@ function SettingsDialog({
   const [title, setTitle] = useState(study.title);
   const [instructions, setInstructions] = useState(study.instructions);
   const [perReader, setPerReader] = useState(study.perReader ? String(study.perReader) : "");
-  const [repeatPct, setRepeatPct] = useState(study.repeatPct ?? 10);
   const accounts = isAccountsStudy(study);
   const capOf = (st: Study) => (st.maxPerSample === undefined ? String(MAIN_DEFAULTS.maxPerSample) : st.maxPerSample ? String(st.maxPerSample) : "");
   const [targetPer, setTargetPer] = useState(String(study.targetPerSample ?? MAIN_DEFAULTS.targetPerSample));
@@ -614,7 +612,6 @@ function SettingsDialog({
     setTitle(study.title);
     setInstructions(study.instructions);
     setPerReader(study.perReader ? String(study.perReader) : "");
-    setRepeatPct(study.repeatPct ?? 10);
     setTargetPer(String(study.targetPerSample ?? MAIN_DEFAULTS.targetPerSample));
     setMaxPer(capOf(study));
   }, [open, study]);
@@ -625,7 +622,7 @@ function SettingsDialog({
         <DialogHeader>
           <DialogTitle>Survey settings</DialogTitle>
           <DialogDescription>
-            {accounts ? "Changes to repeats apply to samples handed out from now on." : "Changes to samples per reader and repeats apply to readers who join from now on."}
+            {accounts ? "Changes apply from now on." : "Changes to samples per form apply to readers who join from now on."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -672,12 +669,6 @@ function SettingsDialog({
                 </div>
               </>
             )}
-            <div>
-              <Label htmlFor="set-rep" className="mb-1.5">
-                Blinded repeats %
-              </Label>
-              <Input id="set-rep" type="number" min={0} max={50} className="w-20" value={repeatPct} onChange={(e) => setRepeatPct(Number(e.target.value))} />
-            </div>
           </div>
         </div>
         <DialogFooter>
@@ -690,7 +681,6 @@ function SettingsDialog({
                 title,
                 instructions,
                 perReader: perReader.trim() ? Number(perReader) : null,
-                repeatPct,
                 targetPerSample: targetPer.trim() ? Number(targetPer) : null,
                 maxPerSample: maxPer.trim() ? Number(maxPer) : null,
               });

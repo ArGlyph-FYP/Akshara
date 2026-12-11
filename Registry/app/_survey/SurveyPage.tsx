@@ -21,8 +21,7 @@ export async function SurveyPage({ script, token }: { script: Script; token: str
       const mine = await listAssignments({ studyId: study.id, raterId: session.uid });
       if (mine.length) redirect(`/rate/next?study=${study.id}`);
     }
-    const n = (await usableStudySamples(study)).length;
-    const count = n + Math.round(n * Math.min(50, study.repeatPct ?? 0) / 100);
+    const count = (await usableStudySamples(study)).length;
     return (
       <Shell>
         <RaterLogin
@@ -49,14 +48,12 @@ export async function SurveyPage({ script, token }: { script: Script; token: str
     const mine = await listAssignments({ studyId: study.id, raterId: session.uid });
     if (mine.length) redirect(`/rate/next?study=${study.id}`);
   }
-  // What one new reader will get: their share of the samples + blinded repeats.
+  // What one new reader will get: their share of the samples.
   // Main study: one form of 10 (more can be asked for at the end).
   const usable = await usableStudySamples(study);
   const others = usable.length;
   const perReader = formSize(study);
-  const share = perReader ? Math.min(perReader, others) : others;
-  const repeats = Math.round(share * Math.min(50, study.repeatPct ?? 0) / 100);
-  const count = share + repeats;
+  const count = perReader ? Math.min(perReader, others) : others;
   return (
     <Shell>
       <JoinForm
