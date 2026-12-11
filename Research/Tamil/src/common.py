@@ -1,8 +1,8 @@
-"""Paths and small helpers shared by the Tamil preprocessing steps (01 inspect -> 02 register -> 03 extract -> 04 split).
+"""Paths and small helpers shared by the Tamil preprocessing notebooks (notebooks/01_preprocessing: 01 inspection ->
+02 registration -> 03 extraction -> 04 segmentation -> 06 quality control).
 
-Every step is a plain Python script with `# %%` cells: run it from a terminal (`python 03_extract.py`) or cell by cell
-in VS Code / Jupyter. Figures are saved to the step's `review/` folder, never only shown, so a terminal run leaves
-everything needed for the checks.
+Each notebook's first cell puts this folder on the import path. Figures are saved to the step's `review/` folder,
+never only shown, so a run with no display (`jupyter nbconvert --execute`) leaves everything needed for the checks.
 
 The method is the Sinhala one (Research/Sinhala/notebooks/01_preprocessing, display_v2). What differs for the Tamil
 form is written next to the setting that changes.

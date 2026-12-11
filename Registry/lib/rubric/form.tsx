@@ -109,7 +109,8 @@ export interface FormRubric {
   hints: { move: Hint[]; draw: Hint[] } | null;
   /**
    * Show the weak-region box tool (Move / draw toggle) on the scan. Default true. Off for Sinhala after the Dec 2026
-   * pilot: readers found it confusing, it is optional, and boxes come from 2 annotators on a subset instead.
+   * pilot: readers found it confusing, it is optional, and boxes come from 2 annotators on a subset instead. Off for
+   * Tamil too (11 Dec 2026), for the same reason.
    */
   boxTool?: boolean;
   /** The whole rubric on one screen in plain words, opened from a button above the scan; null or missing = no button. */
@@ -512,7 +513,6 @@ const TA: FormRubric = {
     move: [
       { icon: "zoom", text: "அளவை மாற்ற: +\u00a0/\u00a0− அல்லது இரு விரல்கள்" },
       { icon: "drag", text: "இழுத்து நகர்த்தவும்" },
-      { icon: "optional", text: "குறிப்பது கட்டாயமில்லை" },
     ],
     draw: [
       { icon: "draw", text: "இழுத்துப் பெட்டி வரையவும்" },
@@ -522,6 +522,7 @@ const TA: FormRubric = {
   },
   bandHowto: ta.BAND_HOWTO,
   bandNames: ta.BAND_NAMES,
+  boxTool: false,
   overall: ta.OVERALL,
   legibility: ta.LEGIBILITY,
   legibilityFirst: true,
@@ -628,7 +629,6 @@ const TA_EN: FormRubric = {
     move: [
       { icon: "zoom", text: "Zoom: +\u00a0/\u00a0− or pinch" },
       { icon: "drag", text: "Drag to move" },
-      { icon: "optional", text: "Marking is optional" },
     ],
     draw: [
       { icon: "draw", text: "Drag to draw a box" },
