@@ -39,7 +39,7 @@ export const TA_INTRO: TaIntroText = {
   page: [
     "இடப்புறம் கையெழுத்துப் படம், வலப்புறம் கேள்விகள். படத்தை +\u00a0/\u00a0− மூலம் பெரிதாக்கி, இழுத்து நகர்த்தலாம்.",
     "குறைபாடுள்ள பகுதிகளைப் பெட்டியிட்டுக் குறிப்பது கட்டாயமில்லை.",
-    "“அடுத்து” அழுத்தியதும் அந்தப் பந்தியின் பதில்கள் சேமிக்கப்படும். அதன் பின் அவற்றை மாற்ற முடியாது.",
+    "“அடுத்து” பொத்தானை அழுத்தியதும் அந்தப் பந்தியின் பதில்கள் சேமிக்கப்படும். அதன் பின் அவற்றை மாற்ற முடியாது.",
   ],
   allAtOnce:
     "இந்த ஆய்வின் எல்லாப் பந்திகளும் உங்களுக்கு வழங்கப்பட்டுள்ளன. எப்போது வேண்டுமானாலும் நிறுத்திவிட்டு, மீண்டும் உள்நுழைந்து நிறுத்திய இடத்திலிருந்து தொடரலாம்.",
@@ -63,7 +63,7 @@ export const TA_INTRO_EN: TaIntroText = {
   page: [
     "The handwriting is on the left and the questions on the right. Zoom the scan with +\u00a0/\u00a0− and drag to move it.",
     "Marking weak areas with boxes is optional.",
-    "Your answers on a paragraph are saved when you press “Next”. After that they can't be changed.",
+    "Your answers on a paragraph are saved when you press the Next button. After that they can't be changed.",
   ],
   allAtOnce:
     "You have every paragraph in this study. You can stop at any time, sign in again later and carry on where you stopped.",
