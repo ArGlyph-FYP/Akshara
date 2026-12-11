@@ -532,8 +532,8 @@ export const LEGIBILITY_EN: ScoreQuestion = {
   ],
 };
 
-export const CRITERIA_INTRO = "மூன்று பிரிவுகளிலுள்ள அளவுகோல்களை வரிசையாக மதிப்பிடுங்கள். ஒவ்வொரு அளவுகோலுக்கும் பொருத்தமான மதிப்பீட்டு நிலையைத் தேர்ந்தெடுங்கள். மதிப்பிட வேண்டிய அம்சங்களை அறிய “கவனிக்க” என்பதைத் தட்டுங்கள்.";
-export const CRITERIA_INTRO_EN = "Rate the criteria in the three groups in order. Select one rating for each criterion. Tap “Look for” to see what to assess.";
+export const CRITERIA_INTRO = "மூன்று பிரிவுகளிலுள்ள அளவுகோல்களை வரிசையாக மதிப்பிடுங்கள். ஒவ்வொரு அளவுகோலுக்கும் பொருத்தமான மதிப்பீட்டு நிலையைத் தேர்ந்தெடுங்கள். மதிப்பிட வேண்டிய அம்சங்களை அறிய “மேலதிக தகவல்” பொத்தானைத் தட்டுங்கள்.";
+export const CRITERIA_INTRO_EN = "Rate the criteria in the three groups in order. Select one rating for each criterion. Tap the “More info” button to see what to assess.";
 
 /** Which criterion owns a problem (help dialog). The rubric gives this table in English. */
 export const PROBLEM_MAP: { problem: string; code: string }[] = [
