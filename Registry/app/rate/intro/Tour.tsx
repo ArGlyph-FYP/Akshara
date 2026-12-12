@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, GraduationCap, Loader2, SquareDashedMousePointer } from "lucide-react";
+import { ArrowLeft, ArrowRight, GraduationCap, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ScoreButtons } from "@/components/ScoreButtons";
@@ -120,16 +120,7 @@ export function Tour({ studyId, allAtOnce = false }: { studyId: string; /** Acco
             <li>
               <b>A1–A8</b> (A6 ප්‍රශ්න තුනක් සමඟ).
             </li>
-            <li>
-              අවශ්‍ය නම් <b>පිටපත් කිරීමේ දෝෂ</b> ලකුණු කරන්න. රූපය බොඳ වී, කැපී ගොස් හෝ වැඩි කොටසක් කපා හැර ඇත්නම් <b>ඇගයිය නොහැක</b> තෝරා හේතුව ලියන්න; එවිට ඉතිරි
-              කොටස හිස්ව තබන්න.
-            </li>
           </ol>
-          <p>
-            <SquareDashedMousePointer className="mr-1 inline size-4 text-primary" />
-            <b>“දුර්වල තැනක් සලකුණු කරන්න”</b> tap කර, රූපයේ දුර්වල තැන වටා කොටුවක් අඳින්න. ඉන්පසු නිර්ණායකය, ගැටලුව සහ බරපතලකම (2 = පැහැදිලිව පෙනේ, 3 =
-            වචනය හෝ පේළිය නරක් කරයි) තෝරන්න. මෙය <b>අනිවාර්ය නොවේ</b>.
-          </p>
           {allAtOnce ? (
             <p>
               ඔබට මෙම සමීක්ෂණයේ සියලු ඡේද ඇගයීමට ඇත: මුලින් <b>පාඨය 1</b> ඡේද, පසුව <b>පාඨය 2</b> ඡේද. එකම පාඨය විවිධ අය ලියා ඇත. සෑම ඡේදයකම පිළිතුරු
