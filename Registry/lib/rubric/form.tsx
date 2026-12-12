@@ -73,7 +73,7 @@ export interface ChoiceExamples {
    * `tag` is the green or red badge on the picture. Crops of writing carry their name (`title`) and what to notice
    * (`caption`) underneath; small drawings carry their name on the tag.
    */
-  items: { src: string; tone: "good" | "weak"; tag: string; small: boolean; title: string | null; caption: string | null }[];
+  items: { src: string; tone: "good" | "mid" | "weak"; tag: string; small: boolean; title: string | null; caption: string | null }[];
   /** A rule that applies to all the pictures (empty when there is none). */
   note: string;
   /** Button that shows the rest of the pictures when only the first stronger and weaker ones are shown. */
@@ -455,7 +455,7 @@ function taChoices(english: boolean): ChoiceRubric {
     examples: (key) => {
       const e = ta.EXAMPLES[key];
       if (!e) return null;
-      const tone = { good: english ? "Stronger" : "சிறந்தது", weak: english ? "Weaker" : "குறையுள்ளது" };
+      const tone = { good: english ? "Stronger" : "சிறந்தது", mid: english ? "Middle" : "நடுத்தரம்", weak: english ? "Weaker" : "குறையுள்ளது" };
       return {
         title: english ? "Examples" : "உதாரணங்கள்",
         enlarge: english ? "Tap a picture to see it larger." : "பெரிதாகப் பார்க்கப் படத்தைத் தட்டுங்கள்.",
@@ -463,9 +463,11 @@ function taChoices(english: boolean): ChoiceRubric {
         items: e.items.map((x) => {
           const label = (english ? x.labelEn : x.label) ?? null;
           const caption = (english ? x.captionEn : x.caption) ?? null;
+          // O and L name their band (or how easy the writing is to read) on the badge instead of Stronger / Weaker.
+          const name = (english ? x.tagEn : x.tag) ?? tone[x.tone];
           return x.small
-            ? { src: x.src, tone: x.tone, tag: label ? `${tone[x.tone]} · ${label}` : tone[x.tone], small: true, title: null, caption }
-            : { src: x.src, tone: x.tone, tag: tone[x.tone], small: false, title: label, caption };
+            ? { src: x.src, tone: x.tone, tag: label ? `${name} · ${label}` : name, small: true, title: null, caption }
+            : { src: x.src, tone: x.tone, tag: name, small: false, title: label, caption };
         }),
         note: english ? e.noteEn : e.note,
         more: (n) => (english ? `Show ${n} more examples` : `இன்னும் ${n} உதாரணங்களைக் காட்டு`),
