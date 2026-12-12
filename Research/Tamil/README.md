@@ -54,6 +54,10 @@ Final run on the 200 pages (11 Dec 2026): ~40 scans (mostly TA_191-238) are squa
 sits ~20 px off the reference; step 03 now centres its bottom-line search on each page's own line. Layout E's faint
 left box line is at x ~280, not at the writers' margin (`REF_SIDE`). Print specks under the box were dropped by hand
 (04 `STRAY_DECISION`, 03 `BLANK`), each checked against the scan.
+On 5 pages (TA_082, 124, 180, 207, 228) paragraph 1's last word, "நனைந்திருந்தன", or its end sat alone on a short line,
+and the cut put it in paragraph 2 (12 Dec 2026). `SPLIT_CHOICE` now also takes a cut drawn by hand (a list of (x, y)
+points on the 03 canvas); those 5 pages use one. To find more: a paragraph 2 whose first line is short and set apart by
+a gap much bigger than its line spacing.
 
 A page is only aligned to a page of its own layout (aligning across layouts would resize the handwriting). A new
 printing needs a new rule in notebook 01 (`layout()`).

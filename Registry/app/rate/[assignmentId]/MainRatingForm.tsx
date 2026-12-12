@@ -517,6 +517,7 @@ export function MainRatingForm(props: {
       onChange={setLegibility}
       low={R.legibility.low}
       high={R.legibility.high}
+      examples={R.choices?.examples("l")}
     />
   );
 
@@ -767,6 +768,7 @@ export function MainRatingForm(props: {
             low={R.overall.low}
             high={R.overall.high}
             note={R.choices?.withinBand}
+            examples={R.choices?.examples("o")}
           />
           {R.legibilityFirst && legibilityQuestion}
         </section>
@@ -1027,6 +1029,8 @@ function ScoreQuestion(props: {
   high?: string;
   /** Shown under the bands in the help (e.g. how to pick inside a band). */
   note?: string;
+  /** Example paragraphs (Tamil O and L), shown only once the help is opened, after the first impression. */
+  examples?: ChoiceExamples | null;
 }) {
   const { bandNames, ui, showCodes } = useContext(RubricCtx);
   const [open, setOpen] = useState(false);
@@ -1063,6 +1067,7 @@ function ScoreQuestion(props: {
             </dl>
           )}
           {props.note && <p className="text-muted-foreground">{props.note}</p>}
+          {props.examples && <ExampleStrip examples={props.examples} />}
         </div>
       )}
       <ScoreButtons compact scale={props.scale} value={props.value} onChange={props.onChange} lowLabel={props.low} highLabel={props.high} />
@@ -1545,10 +1550,10 @@ function ExampleStrip({ examples }: { examples: ChoiceExamples }) {
   const drawings = examples.items.filter((x) => x.small);
   const firsts = [crops.find((x) => x.tone === "good"), crops.find((x) => x.tone === "weak")].filter((x) => x !== undefined);
   const shown = all || crops.length <= EXAMPLES_AT_ONCE ? crops : firsts;
-  const tag = (tone: "good" | "weak") =>
+  const tag = (tone: "good" | "mid" | "weak") =>
     cn(
       "m-1 inline-block rounded px-1.5 py-0.5 text-left text-[10px] leading-tight font-semibold text-white",
-      tone === "good" ? "bg-emerald-700" : "bg-red-700",
+      tone === "good" ? "bg-emerald-700" : tone === "mid" ? "bg-amber-700" : "bg-red-700",
     );
   const caption = (x: ChoiceExamples["items"][number]) =>
     (x.title || x.caption) && (
