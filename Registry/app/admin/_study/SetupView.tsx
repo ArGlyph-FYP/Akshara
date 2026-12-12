@@ -233,8 +233,8 @@ export function SetupView({ data }: { data: StudyPageData }) {
           )}
           <div className="rounded-lg bg-muted/60 p-3 text-sm">
             {data.script === "si"
-              ? "Questions are fixed (Sinhala rubric, Sinhala version v2): overall look (O) and legibility (L) on 1–10; A1–A5, A7, A8b as Excellent … Very weak; A6a–A6c spacing and A8a slant as None / Rare / Some / Many; copy error and unscorable boxes; plus optional weak-spot boxes."
-              : "Questions are fixed (Tamil rubric v0.5.2.2, in Tamil with an English switch): O and L on 1–10; C1, C2, C3, C8, C6, D1, D2 as Excellent … Very weak; C4, C5, C7 as None / Rare / Some / Many; plus optional weak-spot boxes."}
+              ? "Questions are fixed (Sinhala rubric, Sinhala version v2): overall look (O) and legibility (L) on 1–10; A1–A5, A7, A8b as Excellent … Very weak; A6a–A6c spacing and A8a slant as None / Rare / Some / Many."
+              : "Questions are fixed (Tamil rubric v0.5.2.2, in Tamil with an English switch): O and L on 1–10; C1, C2, C3, C8, C6, D1, D2 as Excellent … Very weak; C4, C5, C7 as None / Rare / Some / Many."}
           </div>
         </>
 
