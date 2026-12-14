@@ -25,8 +25,8 @@ export const RUBRIC_DOC_VERSION = "si-v2";
  * asked a yes/no question ("ඒකාකාරීද?"), so "0: නැත" could be read as "no, not even" although 0 means no problem
  * places. A6 now gives one shared instruction (look for places where the spacing is clearly smaller or larger than
  * elsewhere in this paragraph), the sub-items are short (එකම වචනයක අකුරු අතර / වචන අතර / යාබද පේළි අතර පරතරය),
- * A6a and A6b buttons show the place ranges (ගැටලු නැත · තැන් 1–2ක් · තැන් 3–5ක් · තැන් 6ක් හෝ ඊට වැඩි), and A6c keeps
- * the level names with 0 renamed ගැටලු නැත. "ඉඩ" → "පරතරය" for A6 throughout.
+ * all three keep the same buttons (ගැටලු නැත · කලාතුරකින් · තැන් කිහිපයක · බොහෝ තැන්වල); the line under the chosen
+ * button gives the place range (A6a, A6b) or the share of line gaps (A6c). "ඉඩ" → "පරතරය" for A6 throughout.
  */
 export const RUBRIC_VERSION = 16;
 
@@ -65,8 +65,6 @@ export const LEVEL_NAMES_EN = ["Excellent", "Good", "Average", "Weak", "Very wea
 
 /** Count levels (0 None … 3 Many): A6a–A6c (and A8a up to rubric version 13). */
 export const COUNT_NAMES = ["ගැටලු නැත", "කලාතුරකින්", "තැන් කිහිපයක", "බොහෝ තැන්වල"] as const;
-/** A6a and A6b buttons: the place ranges themselves (same stored values 0–3). A6c keeps COUNT_NAMES (share of line gaps). */
-export const PLACE_COUNT_NAMES = ["ගැටලු නැත", "තැන් 1–2ක්", "තැන් 3–5ක්", "තැන් 6ක් හෝ ඊට වැඩි"] as const;
 export const COUNT_NAMES_EN = ["None", "Rare", "Some", "Many"] as const;
 
 export interface SiCriterion {
@@ -87,8 +85,6 @@ export interface SiCriterion {
   options: string[];
   /** A6a–A6c sit under the A6 heading. */
   group?: "a6";
-  /** Count criteria only: the button names, 0 first (default COUNT_NAMES). */
-  optionNames?: readonly string[];
   /** A short English name shown under the Sinhala label, for a criterion raters found hard to follow (A7). */
   hintEn?: string;
 }
@@ -104,7 +100,7 @@ export function optionsFor(c: SiCriterion): Option[] {
   return c.options.map((description, i) =>
     c.kind === "level"
       ? { value: 5 - i, name: LEVEL_NAMES[i], description }
-      : { value: i, name: `${i}: ${(c.optionNames ?? COUNT_NAMES)[i]}`, description },
+      : { value: i, name: `${i}: ${COUNT_NAMES[i]}`, description },
   );
 }
 
@@ -279,12 +275,11 @@ export const CRITERIA: SiCriterion[] = [
     lookFor:
       "අකුරු එකිනෙක ස්පර්ශ වේ හෝ එකක් මත එකක් වැටේ; අකුරු දෙකක් කොතරම් ළං ද යත් ඒවා පිල්ලක් හෝ වෙනත් අකුරක් ලෙස කියවේ; හෝ පරතරයක් කොතරම් පළල ද යත් එක් වචනයක් වචන දෙකක් මෙන් පෙනේ. ව්‍යංජනාක්ෂරය සහ එහි ලකුණු (උදා: කොම්බුව) එක් ඒකකයක් ලෙස සලකන්න. සම්බන්ධ කර ලිවීමට ඉඩ ඇති අකුරු, උදා: ක්‍ෂ (අපේක්‍ෂාවෙන්) සහ රේඵය (ආශීර්‍වාද), ගැටලු නොවේ.",
     notJudged: "තනි අකුරක් ඇතුළත ඉඩ A2 ට අයත් වේ.",
-    optionNames: PLACE_COUNT_NAMES,
     options: [
       "ගැටලු නැත.",
-      "තැන් 1–2ක.",
-      "තැන් 3–5ක.",
-      "තැන් 6ක හෝ ඊට වැඩි ගණනක.",
+      "තැන් 1–2ක්.",
+      "තැන් 3–5ක්.",
+      "තැන් 6ක් හෝ ඊට වැඩි.",
     ],
   },
   {
@@ -298,12 +293,11 @@ export const CRITERIA: SiCriterion[] = [
     lookFor:
       "වචන දෙකක් එකට එක් වී ඇත (පරතරය අකුරු අතර පරතරයට වඩා පළල නැත), හෝ එක් වචන පරතරයක් අනෙක් ඒවාට වඩා බොහෝ පළලයි.",
     notJudged: "විරාම ලකුණු අසල ඇති සාමාන්‍ය පරතරය නොසලකා හරින්න.",
-    optionNames: PLACE_COUNT_NAMES,
     options: [
       "ගැටලු නැත.",
-      "තැන් 1–2ක.",
-      "තැන් 3–5ක.",
-      "තැන් 6ක හෝ ඊට වැඩි ගණනක.",
+      "තැන් 1–2ක්.",
+      "තැන් 3–5ක්.",
+      "තැන් 6ක් හෝ ඊට වැඩි.",
     ],
   },
   {
@@ -420,9 +414,9 @@ export const OVERVIEW = {
       title: "A6a–A6c: ගැටලු පෙනෙන තැන් (අඩු වන තරමට පරතරය වඩා හොඳයි)",
       items: [
         { name: "0", line: "ගැටලු නැත" },
-        { name: "1", line: "A6a, A6b: තැන් 1–2ක් · A6c: කලාතුරකින්" },
-        { name: "2", line: "A6a, A6b: තැන් 3–5ක් · A6c: තැන් කිහිපයක" },
-        { name: "3", line: "A6a, A6b: තැන් 6ක් හෝ ඊට වැඩි · A6c: බොහෝ තැන්වල" },
+        { name: "1", line: "කලාතුරකින් (A6a, A6b: තැන් 1–2ක්)" },
+        { name: "2", line: "තැන් කිහිපයක (A6a, A6b: තැන් 3–5ක්)" },
+        { name: "3", line: "බොහෝ තැන්වල (A6a, A6b: තැන් 6ක් හෝ ඊට වැඩි)" },
       ],
     },
   ],
