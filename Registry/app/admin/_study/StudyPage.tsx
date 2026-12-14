@@ -1,12 +1,11 @@
 "use client";
 
-import { ChevronRight, ClipboardList, Copy, FolderOpen, Loader2, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, ClipboardList, Copy, FolderOpen, Loader2, Plus } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/admin/BackLink";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition, type MouseEvent } from "react";
 import { toast } from "sonner";
-import { useConfirm } from "@/components/admin/Confirm";
 import { EmptyState, PageHeader } from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,11 +16,10 @@ import type { DatasetOption } from "@/lib/dataset-types";
 import { formatDate } from "@/lib/dates";
 import { SCRIPT_LABEL, STUDY_PATH, surveyPath, type Script, type StudyType } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { deleteStudy } from "./actions";
 import { COPY } from "./copy";
 import type { StudyPageData, SurveySummary } from "./load";
 import { SetupView } from "./SetupView";
-import { deleteDescription, STATUS } from "./status";
+import { STATUS } from "./status";
 import { StudyView } from "./StudyView";
 
 /** List screen: every survey of one type for the script, with a button to make a new one. */
@@ -40,7 +38,7 @@ export function SurveyList(props: {
     </Button>
   );
   const list = props.surveys.length ? (
-    <div className="divide-y rounded-xl border bg-card">
+    <div className="divide-y overflow-hidden rounded-xl border bg-card">
       {props.surveys.map((s) => (
         <SurveyRow key={s.id} survey={s} script={props.script} href={`${path}/${s.id}`} />
       ))}
@@ -65,24 +63,17 @@ export function SurveyList(props: {
   );
 }
 
+/**
+ * One survey in the list. The whole card is a single link into the survey:
+ * it highlights on hover, darkens while pressed, and shows a spinner the moment
+ * it is clicked. Deleting a survey is done from inside the survey, not here.
+ */
 function SurveyRow({ survey: s, script, href }: { survey: SurveySummary; script: Script; href: string }) {
   const router = useRouter();
-  const [confirmDialog, ask] = useConfirm();
+  const [opening, setOpening] = useState(false);
   const pct = s.total ? Math.round((100 * s.done) / s.total) : 0;
-  const remove = () =>
-    ask({
-      title: `Delete “${s.title}”?`,
-      description: deleteDescription(s.done),
-      confirmLabel: s.done ? `Delete survey and ${s.done} response(s)` : "Delete survey",
-      destructive: true,
-      onConfirm: async () => {
-        const r = await deleteStudy(s.id, { withResponses: s.done > 0 });
-        if (!r.ok) return void toast.error(r.error ?? "Something went wrong");
-        toast.success("Survey deleted");
-        router.refresh();
-      },
-    });
-  async function copyLink() {
+  async function copyLink(e: MouseEvent) {
+    e.stopPropagation();
     try {
       await navigator.clipboard.writeText(`${window.location.origin}${surveyPath(script, s.token!)}`);
       toast.success("Link copied");
@@ -91,11 +82,29 @@ function SurveyRow({ survey: s, script, href }: { survey: SurveySummary; script:
     }
   }
   return (
-    <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition hover:bg-muted/40">
+    <div
+      // Start loading the survey page as soon as the pointer is on the card.
+      onMouseEnter={() => router.prefetch(href)}
+      aria-busy={opening}
+      className={cn(
+        "group relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors duration-150",
+        "before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary before:opacity-0 before:transition-opacity",
+        "hover:bg-primary/5 hover:before:opacity-100 active:bg-primary/10",
+        opening && "pointer-events-none bg-primary/10 before:opacity-100",
+      )}
+    >
       <div className="min-w-0 flex-1 basis-60">
         <div className="flex items-center gap-2">
-          {/* The link covers the whole row; the copy button sits above it. */}
-          <Link href={href} className="truncate font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
+          {/* The link covers the whole card; only the copy button sits above it. */}
+          <Link
+            href={href}
+            onClick={(e) => {
+              // Ctrl/Cmd/middle-click opens a new tab: no spinner for this tab.
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              setOpening(true);
+            }}
+            className="truncate font-medium transition-colors after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+          >
             {s.title}
           </Link>
           <Badge variant={s.status === "open" ? "default" : "outline"}>{STATUS[s.status].label}</Badge>
@@ -124,19 +133,12 @@ function SurveyRow({ survey: s, script, href }: { survey: SurveySummary; script:
         >
           <Copy /> Copy link
         </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={remove}
-          aria-label={`Delete ${s.title}`}
-          title="Delete survey"
-          className="relative z-10 text-muted-foreground hover:text-destructive"
-        >
-          <Trash2 />
-        </Button>
-        <ChevronRight className="size-4 text-muted-foreground" />
+        {opening ? (
+          <Loader2 className="size-4 animate-spin text-primary" aria-label="Opening survey" />
+        ) : (
+          <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+        )}
       </div>
-      {confirmDialog}
     </div>
   );
 }
