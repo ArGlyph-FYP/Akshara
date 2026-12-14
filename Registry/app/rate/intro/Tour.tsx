@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ScoreButtons } from "@/components/ScoreButtons";
 import { Button } from "@/components/ui/button";
-import { BAND_NAMES, BAND_RANGES, COUNT_NAMES, CRITERIA, LEVEL_NAMES, OVERALL, bandIndex } from "@/lib/rubric/si";
+import { BAND_NAMES, BAND_RANGES, COUNT_NAMES, CRITERIA, LEVEL_NAMES, OVERALL, PLACE_COUNT_NAMES, bandIndex } from "@/lib/rubric/si";
 import { cn } from "@/lib/utils";
 import { recordTraining } from "../actions";
 
@@ -93,13 +93,17 @@ export function Tour({ studyId, allAtOnce = false }: { studyId: string; /** Acco
       body: (
         <div className="space-y-3">
           <p>
-            <b>A1–A5, A7, A8b</b> සඳහා ඡේදයට වඩාත්ම ගැළපෙන විස්තරය ඇති විකල්පය තෝරන්න:
+            <b>A1–A5, A7, A8a, A8b</b> සඳහා ඡේදයට වඩාත්ම ගැළපෙන විස්තරය ඇති විකල්පය තෝරන්න:
           </p>
           <p className="rounded-lg bg-muted/60 p-3">{LEVEL_NAMES.join(" · ")}</p>
           <p>
-            <b>A6 පරතරය</b> හි කෙටි ප්‍රශ්න තුනක් ඇත (අකුරු අතර, වචන අතර, පේළි අතර). A6a–A6c සහ <b>A8a ඇලවීම</b> සඳහා, පැහැදිලිව පෙනෙන ගැටලු ඇති තැන් ගණන අනුව මට්ටමක් තෝරන්න:
+            <b>A6 පරතරය</b> හි කොටස් තුනක් ඇත (එකම වචනයක අකුරු අතර, වචන අතර, යාබද පේළි අතර). මේ ඡේදයේ අනෙක් තැන්වලට වඩා පරතරය පැහැදිලිවම අඩු හෝ වැඩි තැන් බලා, එක් එක් කොටසට ගැළපෙන පිළිතුර තෝරන්න. ගැටලු පෙනෙන තැන් අඩු වන තරමට පරතරය වඩා හොඳයි:
           </p>
-          <p className="rounded-lg bg-muted/60 p-3">{COUNT_NAMES.map((n, i) => `${i}: ${n}`).join(" · ")}</p>
+          <p className="rounded-lg bg-muted/60 p-3">
+            A6a, A6b: {PLACE_COUNT_NAMES.map((n, i) => `${i}: ${n}`).join(" · ")}
+            <br />
+            A6c: {COUNT_NAMES.map((n, i) => `${i}: ${n}`).join(" · ")}
+          </p>
           <p className="text-muted-foreground">
             “බලන්න” tap කළ විට බලන්නේ කුමක්ද යන්න සහ සෑම විකල්පයකම විස්තරය පෙනේ. ඇගයීමට කිසිවක් නැති විට පමණක් “අදාළ නොවේ” තෝරන්න (උදා: එක් පේළියක ඡේදයක A6c).
           </p>
