@@ -21,8 +21,14 @@ export const RUBRIC_DOC_VERSION = "si-v2";
  * A7 "pen strokes, not lines of text"; A8a "slant / italic"), and A6a–A6c back to the four place-count levels of v13
  * (0 None, 1 Rare = 1–2 places, 2 Some = 3–5, 3 Many = 6+; A6c by thirds of line gaps), Adeepa's decision after the pilot.
  * A8a stays on five levels. Bumped so ratings made with the old wording and scale can be told apart.
+ * 16 = 14 Dec 2026: wording only; same 13 answers, scales and stored values (A6a–A6c still 0–3). The A6 heading
+ * asked a yes/no question ("ඒකාකාරීද?"), so "0: නැත" could be read as "no, not even" although 0 means no problem
+ * places. A6 now gives one shared instruction (look for places where the spacing is clearly smaller or larger than
+ * elsewhere in this paragraph), the sub-items are short (එකම වචනයක අකුරු අතර / වචන අතර / යාබද පේළි අතර පරතරය),
+ * A6a and A6b buttons show the place ranges (ගැටලු නැත · තැන් 1–2ක් · තැන් 3–5ක් · තැන් 6ක් හෝ ඊට වැඩි), and A6c keeps
+ * the level names with 0 renamed ගැටලු නැත. "ඉඩ" → "පරතරය" for A6 throughout.
  */
-export const RUBRIC_VERSION = 15;
+export const RUBRIC_VERSION = 16;
 
 /** Five bands, best first: 9–10, 7–8, 5–6, 3–4, 1–2 (O and L). */
 export type Bands = [string, string, string, string, string];
@@ -58,7 +64,9 @@ export const LEVEL_NAMES = ["විශිෂ්ටයි", "හොඳයි", "�
 export const LEVEL_NAMES_EN = ["Excellent", "Good", "Average", "Weak", "Very weak"] as const;
 
 /** Count levels (0 None … 3 Many): A6a–A6c (and A8a up to rubric version 13). */
-export const COUNT_NAMES = ["නැත", "කලාතුරකින්", "තැන් කිහිපයක", "බොහෝ තැන්වල"] as const;
+export const COUNT_NAMES = ["ගැටලු නැත", "කලාතුරකින්", "තැන් කිහිපයක", "බොහෝ තැන්වල"] as const;
+/** A6a and A6b buttons: the place ranges themselves (same stored values 0–3). A6c keeps COUNT_NAMES (share of line gaps). */
+export const PLACE_COUNT_NAMES = ["ගැටලු නැත", "තැන් 1–2ක්", "තැන් 3–5ක්", "තැන් 6ක් හෝ ඊට වැඩි"] as const;
 export const COUNT_NAMES_EN = ["None", "Rare", "Some", "Many"] as const;
 
 export interface SiCriterion {
@@ -79,6 +87,8 @@ export interface SiCriterion {
   options: string[];
   /** A6a–A6c sit under the A6 heading. */
   group?: "a6";
+  /** Count criteria only: the button names, 0 first (default COUNT_NAMES). */
+  optionNames?: readonly string[];
   /** A short English name shown under the Sinhala label, for a criterion raters found hard to follow (A7). */
   hintEn?: string;
 }
@@ -94,7 +104,7 @@ export function optionsFor(c: SiCriterion): Option[] {
   return c.options.map((description, i) =>
     c.kind === "level"
       ? { value: 5 - i, name: LEVEL_NAMES[i], description }
-      : { value: i, name: `${i}: ${COUNT_NAMES[i]}`, description },
+      : { value: i, name: `${i}: ${(c.optionNames ?? COUNT_NAMES)[i]}`, description },
   );
 }
 
@@ -105,7 +115,7 @@ export const INSTRUCTIONS: string[] = [
   "O (සමස්ත අලංකාරය): ඡේදය තත්පර 10ක් පමණ බලා, ඔබේ පළමු හැඟීම අනුව 1 සිට 10 දක්වා ලකුණක් දෙන්න. අනෙක් ප්‍රශ්නවලට පිළිතුරු දුන් පසු මෙම ලකුණ වෙනස් නොකරන්න.",
   "L (කියවීමේ පහසුව): 1 සිට 10 දක්වා ලකුණක් දෙන්න. මෙහිදී බලන්නේ කියවීම කොතරම් පහසුද යන්න පමණි; ලස්සනද යන්න නොවේ.",
   "A1–A5, A7, A8a සහ A8b සඳහා, ඡේදයට වඩාත්ම ගැළපෙන විස්තරය ඇති විකල්පය එකක් තෝරන්න (විශිෂ්ටයි, හොඳයි, සාමාන්‍යයි, දුර්වලයි හෝ ඉතා දුර්වලයි).",
-  "A6 හි කෙටි ප්‍රශ්න තුනක් ඇත (එකම වචනයේ අකුරු අතර ඉඩ, වචන අතර ඉඩ, පේළි අතර ඉඩ). එක් එක් ප්‍රශ්නයට, ගැටලු පෙනෙන තැන් ගණන අනුව මට්ටමක් තෝරන්න (නැත, කලාතුරකින්, තැන් කිහිපයක, බොහෝ තැන්වල).",
+  "A6 පරතරය හි කොටස් තුනක් ඇත (එකම වචනයක අකුරු අතර, වචන අතර සහ යාබද පේළි අතර පරතරය). මේ ඡේදයේ අනෙක් තැන්වලට වඩා පරතරය පැහැදිලිවම අඩු හෝ වැඩි තැන් බලා, එක් එක් කොටසට ගැළපෙන පිළිතුර තෝරන්න. ගැටලු පෙනෙන තැන් අඩු වන තරමට පරතරය වඩා හොඳයි.",
   "මුළු ඡේදයේම සාමාන්‍යයෙන් පෙනෙන දේ අනුව ඇගයීම කරන්න. එක් තැනක ඇති තනි වරදක් නිසා පමණක් ලකුණ අඩු නොකරන්න; නමුත් නැවත නැවත පෙනෙන හෝ බරපතළ ගැටලු සලකා බලන්න.",
   "ලියා ඇති දේ පමණක් ඇගයීමට ලක් කරන්න. දී ඇති පාඨයට සාපේක්ෂව අකුරක් හෝ ලකුණක් අතහැර ඇත්නම්, අමතරව ලියා ඇත්නම් හෝ වැරදි නම්, එය නොසලකා හරින්න; ඒ නිසා O සහ L ඇතුළු කිසිම ලකුණක් අඩු නොකරන්න.",
   "සෑම ගැටලුවක්ම එක් වරක් පමණක්, එය අයත් නිර්ණායකය යටතේ සලකන්න (පහත ඇති “ගැටලුවක් අයත් වන්නේ කුමන නිර්ණායකයටද?” වගුව බලන්න).",
@@ -157,7 +167,7 @@ export const CRITERIA_INTRO =
 export const A6_GROUP = {
   code: "A6",
   label: "පරතරය",
-  question: "අකුරු, වචන සහ පේළි අතර පරතරය ඒකාකාරීද?",
+  question: "මේ ඡේදයේ අනෙක් තැන්වලට වඩා පරතරය පැහැදිලිවම අඩු හෝ වැඩි තැන් බලන්න. එක් එක් කොටසට ගැළපෙන පිළිතුර තෝරන්න.",
   lookFor:
     "යම් පරමාදර්ශී පරතරයක් සමඟ නොව, ලියන්නාගේම පරතර රිද්මය සමඟ සසඳන්න. ගැටලුවක් යනු එම රිද්මය පැහැදිලිවම බිඳෙන තැනකි. සාමාන්‍ය බැලීමේ ප්‍රමාණයෙන් පැහැදිලිව පෙනෙන ගැටලු පමණක් ගණන් කර, මට්ටම ලකුණු කරන්න. නිවැරදි ගණන ලිවීම අවශ්‍ය නැත.",
 };
@@ -265,10 +275,11 @@ export const CRITERIA: SiCriterion[] = [
     label: "අකුරු අතර පරතරය",
     kind: "count",
     group: "a6",
-    question: "එකම වචනයේ අකුරු අතර ඉඩ",
+    question: "එකම වචනයක අකුරු අතර පරතරය",
     lookFor:
       "අකුරු එකිනෙක ස්පර්ශ වේ හෝ එකක් මත එකක් වැටේ; අකුරු දෙකක් කොතරම් ළං ද යත් ඒවා පිල්ලක් හෝ වෙනත් අකුරක් ලෙස කියවේ; හෝ පරතරයක් කොතරම් පළල ද යත් එක් වචනයක් වචන දෙකක් මෙන් පෙනේ. ව්‍යංජනාක්ෂරය සහ එහි ලකුණු (උදා: කොම්බුව) එක් ඒකකයක් ලෙස සලකන්න. සම්බන්ධ කර ලිවීමට ඉඩ ඇති අකුරු, උදා: ක්‍ෂ (අපේක්‍ෂාවෙන්) සහ රේඵය (ආශීර්‍වාද), ගැටලු නොවේ.",
     notJudged: "තනි අකුරක් ඇතුළත ඉඩ A2 ට අයත් වේ.",
+    optionNames: PLACE_COUNT_NAMES,
     options: [
       "ගැටලු නැත.",
       "තැන් 1–2ක.",
@@ -283,10 +294,11 @@ export const CRITERIA: SiCriterion[] = [
     label: "වචන අතර පරතරය",
     kind: "count",
     group: "a6",
-    question: "වචන අතර ඉඩ",
+    question: "වචන අතර පරතරය",
     lookFor:
       "වචන දෙකක් එකට එක් වී ඇත (පරතරය අකුරු අතර පරතරයට වඩා පළල නැත), හෝ එක් වචන පරතරයක් අනෙක් ඒවාට වඩා බොහෝ පළලයි.",
     notJudged: "විරාම ලකුණු අසල ඇති සාමාන්‍ය පරතරය නොසලකා හරින්න.",
+    optionNames: PLACE_COUNT_NAMES,
     options: [
       "ගැටලු නැත.",
       "තැන් 1–2ක.",
@@ -301,9 +313,9 @@ export const CRITERIA: SiCriterion[] = [
     label: "පේළි අතර පරතරය",
     kind: "count",
     group: "a6",
-    question: "පේළි අතර ඉඩ (එක් පේළියක් සහ ඊළඟ පේළිය අතර; line spacing)",
+    question: "යාබද පේළි අතර පරතරය",
     lookFor:
-      "එක් පේළියක රේඛා හෝ ලකුණු (උදා: ඉස්පිල්ල, පාපිල්ල, රකාරාංශය, හෝ උස සහ වලිග සහිත අකුරු) ඊළඟ පේළිය ස්පර්ශ කරයි; පේළි දෙකක් එකිනෙකට හිර වී ඇත; හෝ ලියන්නාගේ අනෙක් පේළි පරතරවලට වඩා පරතරයක් පැහැදිලිවම පළල හෝ පටුයි.\nඋදාහරණය: පේළි 6ක ඡේදයක පේළි යුගල (පේළි අතර ඉඩ) 5ක් ඇත. 1ක් බලපා ඇත්නම් → කලාතුරකින්; 2–3ක් → තැන් කිහිපයක; 4–5ක් → බොහෝ තැන්වල.",
+      "එක් පේළියක රේඛා හෝ ලකුණු (උදා: ඉස්පිල්ල, පාපිල්ල, රකාරාංශය, හෝ උස සහ වලිග සහිත අකුරු) ඊළඟ පේළිය ස්පර්ශ කරයි; පේළි දෙකක් එකිනෙකට හිර වී ඇත; හෝ ලියන්නාගේ අනෙක් පේළි පරතරවලට වඩා පරතරයක් පැහැදිලිවම පළල හෝ පටුයි.\nඋදාහරණය: පේළි 6ක ඡේදයක පේළි යුගල (පේළි අතර පරතර) 5ක් ඇත. 1ක් බලපා ඇත්නම් → කලාතුරකින්; 2–3ක් → තැන් කිහිපයක; 4–5ක් → බොහෝ තැන්වල.",
     notJudged: "",
     options: [
       "සියලුම පේළි පැහැදිලිව සහ ඒකාකාරීව වෙන් වී ඇත.",
@@ -391,9 +403,9 @@ export const OVERVIEW = {
     { code: "A3", label: "ප්‍රමාණය සහ සමානුපාතය", line: "අකුරුවල මැද කොටසේ උස සමානද; උඩට සහ පහළට යන කොටස් (වලිග) ඉතා දිග හෝ කෙටි නැද්ද." },
     { code: "A4", label: "පේළි පිහිටීම (Baseline alignment)", line: "පේළි කෙළින් තිබෙනවාද, අකුරු එකම මට්ටමක සිටිනවාද." },
     { code: "A5", label: "පිල්ලම් (පිලි) සහ ලකුණු", line: "පිල්ලම් හරි තැනක, හරි ප්‍රමාණයෙන් ලියා ඇත්ද; දිගු සහ කෙටි පිල්ලම් වෙනස්ව පෙනේද." },
-    { code: "A6a", label: "එකම වචනයේ අකුරු අතර ඉඩ", line: "අකුරු ස්පර්ශ වන හෝ වචනය කෑලි දෙකක් වගේ ඈත් වන තැන් කීයද." },
-    { code: "A6b", label: "වචන අතර ඉඩ", line: "වචන එකට ඇලී ඇති හෝ ඉතා ඈත් වූ තැන් කීයද." },
-    { code: "A6c", label: "පේළි අතර ඉඩ", line: "පේළි එකිනෙක ස්පර්ශ වන, හිර වූ හෝ ඉඩ අසමාන පේළි යුගල කීයද." },
+    { code: "A6a", label: "එකම වචනයක අකුරු අතර පරතරය", line: "අකුරු ස්පර්ශ වන හෝ වචනය කෑලි දෙකක් වගේ ඈත් වන තැන් කීයද." },
+    { code: "A6b", label: "වචන අතර පරතරය", line: "වචන එකට ඇලී ඇති හෝ ඉතා ඈත් වූ තැන් කීයද." },
+    { code: "A6c", label: "යාබද පේළි අතර පරතරය", line: "පේළි එකිනෙක ස්පර්ශ වන, හිර වූ හෝ පරතරය අසමාන පේළි යුගල කීයද." },
     { code: "A7", label: "පෑන් රේඛා", line: "පෑනෙන් අඳින ඉරි (පේළි නොවේ) නොසැලී, සුමටව, පිළිවෙළට ඉවර කර ඇත්ද. පෑනේ තද බව නොසලකන්න." },
     { code: "A8a", label: "ඇලවීම (slant / italic)", line: "අකුරු ඇල වී ඇති ආකාරය මුළු ඡේදයේම එක හා සමානද. ස්ථිරව ඇල වීම වරදක් නොවේ." },
     { code: "A8b", label: "ශෛලියේ ඒකාකාරී බව (style)", line: "එකම අකුර හැම තැනම එකම විදිහට (එකම style එකෙන්) ලියා ඇත්ද." },
@@ -405,12 +417,12 @@ export const OVERVIEW = {
       items: LEVEL_NAMES.map((n, i) => ({ name: String(5 - i), line: n })),
     },
     {
-      title: "A6a–A6c: ගැටලු පෙනෙන තැන් ගණන",
+      title: "A6a–A6c: ගැටලු පෙනෙන තැන් (අඩු වන තරමට පරතරය වඩා හොඳයි)",
       items: [
-        { name: "0", line: "නැත" },
-        { name: "1", line: "කලාතුරකින් (තැන් 1–2)" },
-        { name: "2", line: "තැන් කිහිපයක (තැන් 3–5)" },
-        { name: "3", line: "බොහෝ තැන්වල (තැන් 6+)" },
+        { name: "0", line: "ගැටලු නැත" },
+        { name: "1", line: "A6a, A6b: තැන් 1–2ක් · A6c: කලාතුරකින්" },
+        { name: "2", line: "A6a, A6b: තැන් 3–5ක් · A6c: තැන් කිහිපයක" },
+        { name: "3", line: "A6a, A6b: තැන් 6ක් හෝ ඊට වැඩි · A6c: බොහෝ තැන්වල" },
       ],
     },
   ],
