@@ -6,6 +6,8 @@
  * v0.5.2.2 (10 Dec 2026): a ring-shaped pulli is accepted in C2.
  * v0.5.2.3–v0.5.2.5 (12 Dec 2026): examples from the 200-writer collection, now also for O and L; the criterion text
  * is the website's own wording (unchanged here). Answers are unchanged, so RUBRIC_VERSION stays 5.
+ * 15 Dec 2026: C2's question, levels and More info reworded by the team so a sign that is clearly displaced counts as a
+ * placement fault even when it is clear which letter it belongs to (Weak: many displaced signs *or* some unclear ones).
  * Tamil text is taken from the rubric document. Where the document gives a passage only in English (most "what to judge"
  * text, several questions, the problem table), the English is kept for the English view and the Tamil view shows a draft
  * translation (lookForTa, notJudgedTa, questionTa, PROBLEM_MAP_TA, TIE_BREAKS_TA…); a native Tamil reviewer must check it.
@@ -112,30 +114,30 @@ export const CRITERIA: TaCriterion[] = [
     group: "letter",
     kind: "level",
     question:
-      "புள்ளிகளும் உயிர்க்குறிகளும் சரியான இடங்களில் அமைந்துள்ளனவா? உயிர்க்குறிகளின் அனைத்துப் பகுதிகளும் அவற்றுக்குரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிகிறதா?",
+      "புள்ளிகளும் உயிர்க்குறிகளும் அவற்றுக்குரிய எழுத்துகளுடன் சரியான இடங்களில் அமைந்துள்ளனவா? அவை எந்த எழுத்துக்குரியவை என்பது தெளிவாகத் தெரிந்தாலும், அவற்றின் அமைவு உரிய இடத்திலிருந்து விலகியுள்ளதா?",
     questionEn:
-      "Are the pulli and vowel signs correctly placed? Are all components of each vowel sign clearly associated with the letter they belong to?",
+      "Are pulli and vowel signs appropriately positioned relative to their respective letters? Are there any placement irregularities, even when it is clear which letter each sign belongs to?",
     lookFor:
-      "• Check that each pulli or vowel sign, including all its components, clearly belongs to its intended letter (கொ, கோ, கௌ).\n• A vowel sign does not have to touch its letter.\n• Look for a small pulli (a dot or a small ring) just above the middle of its letter, without touching it or drifting away.\n• The kombu should be closer to its intended letter than to the preceding letter (கெ, கே).\n• Vowel signs should be positioned appropriately for their respective letterforms (கி, கீ, கு, கூ, சு, சூ).",
+      "• Check that each pulli or vowel sign, including all its components, clearly belongs to its intended letter (கொ, கோ, கௌ).\n• A vowel sign does not have to touch its letter.\n• The pulli should sit above the body of its letter, within its width, in its proper place without touching the letter. It does not need to be exactly in the middle. A small dot or a small ring is acceptable.\n• The kombu should be closer to its intended letter than to the preceding letter (கெ, கே).\n• Vowel signs should be positioned appropriately for their respective letterforms (கி, கீ, கு, கூ, சு, சூ).\n• A sign that is noticeably displaced from its appropriate position must be considered a placement irregularity, even if it is clear which letter it belongs to. Minor natural handwriting variations should not be considered faults.",
     notJudged:
       "Exclude missing or extra marks caused by copying errors (checked separately by the research team). Assess contact with another line under Line spacing and paragraph layout, and relative sign size or length under Letter size and proportion.",
     lookForTa:
-      "• ஒவ்வொரு புள்ளியும் உயிர்க்குறியும், அவற்றின் அனைத்துப் பகுதிகளும் உரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிய வேண்டும் (கொ, கோ, கௌ).\n• உயிர்க்குறி அதற்குரிய எழுத்தைத் தொட வேண்டிய அவசியமில்லை.\n• புள்ளி எழுத்தின் நடுப்பகுதிக்குச் சற்று மேலே, எழுத்தைத் தொடாமலும் உரிய இடத்திலிருந்து விலகாமலும் அமைந்திருக்க வேண்டும். சிறிய புள்ளி அல்லது சிறிய வட்ட வடிவப் புள்ளி ஏற்கத்தக்கது.\n• கொம்பு முந்தைய எழுத்தைவிட அதற்குரிய எழுத்துக்கு அருகில் இருக்க வேண்டும் (கெ, கே).\n• உயிர்க்குறிகள் அந்தந்த எழுத்தின் வடிவத்திற்கேற்ப உரிய இடத்தில் அமைந்திருக்க வேண்டும் (கி, கீ, கு, கூ, சு, சூ).",
+      "• ஒவ்வொரு புள்ளியும் உயிர்க்குறியும், அவற்றின் அனைத்துப் பகுதிகளும் உரிய எழுத்தைச் சேர்ந்தவை என்பது தெளிவாகத் தெரிய வேண்டும் (கொ, கோ, கௌ).\n• உயிர்க்குறி அதற்குரிய எழுத்தைத் தொட வேண்டிய அவசியமில்லை.\n• புள்ளி எழுத்தின் உடற்பகுதிக்கு மேலே, அதன் அகலத்திற்குள், எழுத்தைத் தொடாமல் உரிய இடத்தில் அமைந்திருக்க வேண்டும். புள்ளி சரியாக நடுவில் இருக்க வேண்டிய அவசியமில்லை. சிறிய புள்ளி அல்லது சிறிய வட்ட வடிவப் புள்ளி ஏற்கத்தக்கது.\n• கொம்பு முந்தைய எழுத்தைவிட அதற்குரிய எழுத்துக்கு அருகில் இருக்க வேண்டும் (கெ, கே).\n• உயிர்க்குறிகள் அந்தந்த எழுத்தின் வடிவத்திற்கேற்ப உரிய இடத்தில் அமைந்திருக்க வேண்டும் (கி, கீ, கு, கூ, சு, சூ).\n• ஒரு குறி எந்த எழுத்துக்குரியது என்பது தெளிவாகத் தெரிந்தாலும், அது உரிய இடத்திலிருந்து குறிப்பிடத்தக்க அளவில் விலகி அமைந்திருந்தால், அது அமைவுக் குறைபாடாகக் கருதப்பட வேண்டும். இயல்பான சிறிய கையெழுத்து வேறுபாடுகள் குறைபாடாகக் கருதப்பட வேண்டியதில்லை.",
     notJudgedTa:
       "நகலெடுக்கும்போது விடுபட்ட அல்லது கூடுதலாக எழுதப்பட்ட குறிகளை ஆய்வுக் குழு தனியாகச் சரிபார்க்கும். அடுத்த வரியைத் தொடும் குறிகளை “வரி இடைவெளியும் பந்தி அமைப்பும்” அளவுகோலிலும், குறிகளின் ஒப்பீட்டு அளவு அல்லது நீளத்தை “எழுத்துகளின் அளவும் விகிதமும்” அளவுகோலிலும் மதிப்பிடுங்கள்.",
     options: [
-      "பந்தி முழுவதும் புள்ளிகளும் உயிர்க்குறிகளும் உரிய இடங்களில் அமைந்துள்ளன; அவை எந்த மெய்யெழுத்துக்குரியவை என்பதும் தெளிவாகத் தெரிகிறது.",
-      "பெரும்பாலான குறிகள் உரிய இடங்களில் அமைந்துள்ளன; சில இடங்களில் மட்டும் சிறிய அமைவுக் குறைபாடுகள் காணப்படுகின்றன.",
-      "பல இடங்களில் குறிகளின் அமைவு சீரற்றுள்ளது; இருப்பினும் பெரும்பாலான குறிகள் எந்த மெய்யெழுத்துக்குரியவை என்பது தெளிவாகத் தெரிகிறது.",
-      "பல குறிகள் உரிய இடங்களில் அமையாமல் அல்லது அருகிலுள்ள வேறு எழுத்துகளுக்குரியவை போலத் தோன்றி, அவை எந்த எழுத்துக்குரியவை என்பதில் குழப்பம் ஏற்படுகிறது.",
-      "பந்தியின் பெரும்பகுதியில் புள்ளிகளும் உயிர்க்குறிகளும் தவறான இடங்களில் அமைந்துள்ளன அல்லது அவை எந்த மெய்யெழுத்துக்குரியவை என்பது தெளிவாகத் தெரியவில்லை.",
+      "பந்தி முழுவதும் புள்ளிகளும் உயிர்க்குறிகளும் அவற்றுக்குரிய இடங்களில் அமைந்துள்ளன. குறிப்பிடத்தக்க அமைவுக் குறைபாடுகள் இல்லை.",
+      "பெரும்பாலான குறிகள் உரிய இடங்களில் அமைந்துள்ளன. சில இடங்களில் மட்டும் சிறிய அமைவுக் குறைபாடுகள் காணப்படுகின்றன. குறிகள் எந்த எழுத்துக்குரியவை என்பது தெளிவாகத் தெரிகிறது.",
+      "பல இடங்களில் குறிகள் உரிய இடங்களிலிருந்து விலகிச் சீரற்ற முறையில் அமைந்துள்ளன. இருப்பினும், பெரும்பாலான குறிகள் எந்த எழுத்துக்குரியவை என்பது தெளிவாகத் தெரிகிறது.",
+      "பல குறிகள் உரிய இடங்களிலிருந்து குறிப்பிடத்தக்க அளவில் விலகி அமைந்துள்ளன அல்லது சில குறிகள் எந்த எழுத்துக்குரியவை என்பதில் குழப்பம் ஏற்படுகிறது.",
+      "பந்தியின் பெரும்பகுதியில் குறிகள் உரிய இடங்களிலிருந்து பெருமளவில் விலகி அமைந்துள்ளன அல்லது பல குறிகள் எந்த எழுத்துக்குரியவை என்பதைக் கண்டறிவது கடினமாக உள்ளது.",
     ],
     optionsEn: [
-      "All signs are correctly positioned and clearly associated with their consonants throughout the paragraph.",
-      "Most signs are correctly positioned and clearly associated with their consonants, with only a few minor placement irregularities.",
-      "Sign placement is irregular in several places, but it is still clear which consonant most signs belong to.",
-      "Many signs are misplaced or appear to belong to neighbouring letters, making their association unclear.",
-      "Throughout most of the paragraph, signs are badly positioned or it is unclear which consonants they belong to.",
+      "Throughout the paragraph, pulli and vowel signs are in their proper places, with no noticeable placement irregularities.",
+      "Most signs are in their proper places. Only a few places show minor placement irregularities, and it is clear which letter each sign belongs to.",
+      "Placement irregularities occur in several places, although most signs can still be associated with their intended letters.",
+      "Many signs show substantial positional deviations, or some signs could be mistaken for belonging to other letters.",
+      "Across most of the paragraph, signs are far from their proper places, or it is difficult to tell which letter many signs belong to.",
     ],
   },
   {
