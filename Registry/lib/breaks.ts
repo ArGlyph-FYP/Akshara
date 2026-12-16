@@ -3,8 +3,7 @@
  * the rater must rest at least LONG_BREAK_MINUTES before the next rating is accepted. A gap of at least that long
  * between two ratings (the rater left and came back) counts as the break, so the count starts again: 40, a long
  * pause, then 10 more is no break. The server keeps the count, the last rating time and the end time on the rater's
- * user record (`ratedSinceBreak`, `lastRatedAt`, `breakUntil`), so reloading or another tab can't skip it. The short
- * optional prompt every few paragraphs is separate (BREAK_EVERY in MainRatingForm).
+ * user record (`ratedSinceBreak`, `lastRatedAt`, `breakUntil`), so reloading or another tab can't skip it.
  */
 export const LONG_BREAK_EVERY = 100;
 export const LONG_BREAK_MINUTES = 30;
