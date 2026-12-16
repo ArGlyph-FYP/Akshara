@@ -18,7 +18,6 @@ export interface TaIntroText {
   counts: string;
   page: string[];
   allAtOnce: string;
-  breaks: (every: number) => string;
 }
 
 export const TA_INTRO: TaIntroText = {
@@ -42,7 +41,6 @@ export const TA_INTRO: TaIntroText = {
   ],
   allAtOnce:
     "இந்த ஆய்வின் எல்லாப் பந்திகளும் உங்களுக்கு வழங்கப்பட்டுள்ளன. எப்போது வேண்டுமானாலும் நிறுத்திவிட்டு, மீண்டும் உள்நுழைந்து நிறுத்திய இடத்திலிருந்து தொடரலாம்.",
-  breaks: (every) => `ஒவ்வொரு ${every} பந்திகளுக்குப் பிறகும் சிறிது ஓய்வு எடுங்கள். களைப்படைந்த கண்கள் மதிப்பீட்டை மாற்றிவிடும்.`,
 };
 
 export const TA_INTRO_EN: TaIntroText = {
@@ -65,5 +63,4 @@ export const TA_INTRO_EN: TaIntroText = {
   ],
   allAtOnce:
     "You have every paragraph in this study. You can stop at any time, sign in again later and carry on where you stopped.",
-  breaks: (every) => `Take a short break after every ${every} paragraphs. Tired eyes change how you rate.`,
 };

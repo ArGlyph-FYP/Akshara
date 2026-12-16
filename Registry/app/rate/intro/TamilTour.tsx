@@ -9,7 +9,7 @@ import { formRubric, formRubricEnglish } from "@/lib/rubric/form";
 import { BAND_RANGES, bandIndex } from "@/lib/rubric/si";
 import { COUNT_NAMES, COUNT_NAMES_EN, GROUPS, LEVEL_NAMES, LEVEL_NAMES_EN } from "@/lib/rubric/ta";
 import { cn } from "@/lib/utils";
-import { BREAK_EVERY, HelpGroups } from "../[assignmentId]/MainRatingForm";
+import { HelpGroups } from "../[assignmentId]/MainRatingForm";
 import { recordTraining } from "../actions";
 import { TA_INTRO, TA_INTRO_EN } from "./ta-intro";
 
@@ -88,7 +88,6 @@ export function TamilTour({
             <p key={p}>{p}</p>
           ))}
           {allAtOnce && <p>{t.allAtOnce}</p>}
-          <p className="rounded-lg bg-brand-soft p-3">{t.breaks(BREAK_EVERY)}</p>
         </div>
       ),
     },

@@ -42,12 +42,6 @@ type Mark = Region & { uid: number };
 const toRegion = ({ uid, ...r }: Mark): Region => (void uid, r);
 
 /**
- * A short, optional break prompt after every this many ratings since the rater's last break (tired eyes drift; see
- * the usability review). The count comes from the server with each saved rating, so it is exact and per rater.
- */
-export const BREAK_EVERY = 20;
-
-/**
  * Answers on a paragraph that isn't submitted yet, kept in this browser so a refresh, a closed tab or "Save & continue
  * later" doesn't lose them. Removed on submit; old ones are cleared after DRAFT_DAYS.
  */
@@ -183,14 +177,6 @@ export function MainRatingForm(props: {
   const [busy, setBusy] = useState(false);
   const [help, setHelp] = useState(props.openHelp);
   const [overviewOpen, setOverviewOpen] = useState(false);
-
-  // Short break prompt: shown right after the rating that reaches a multiple of BREAK_EVERY since the last break
-  // (the paragraph is already saved), before the next one opens. `pause` holds the count for the message.
-  const [pause, setPause] = useState<number | null>(null);
-  const endBreak = () => {
-    setPause(null);
-    next();
-  };
 
   // Required break: set by the server after every LONG_BREAK_EVERY ratings. Shown on arrival while it runs, or
   // right after the rating that started it; it can't be closed until the time is up.
@@ -491,7 +477,6 @@ export function MainRatingForm(props: {
     } catch {}
     // This rating completed a block: rest first (the form stays disabled until the break is over).
     if (res.breakUntil) return setRestUntil(res.breakUntil);
-    if (res.sinceBreak && res.sinceBreak % BREAK_EVERY === 0) return setPause(res.sinceBreak);
     next();
   }
 
@@ -891,21 +876,6 @@ export function MainRatingForm(props: {
           </Button>
         </section>
       </aside>
-
-      <Dialog open={pause !== null} onOpenChange={(o) => !o && endBreak()}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{ui.breakTitle}</DialogTitle>
-            <DialogDescription className="leading-relaxed">{ui.breakBody(pause ?? BREAK_EVERY)}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" asChild>
-              <Link href="/rate">{ui.breakLater}</Link>
-            </Button>
-            <Button onClick={endBreak}>{ui.breakContinue}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={resting}>
         <DialogContent
